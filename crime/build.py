@@ -204,7 +204,7 @@ def render():
     for i, (s, n, v, b) in enumerate(p['shots']):
         fade = f'afade=t=in:d=0.05,afade=t=out:st={n / FPS - .25:.2f}:d=0.25'
         if not b:
-            if v[1] in BED: add(PACK / f'b{i:03d}.wav', s, f'loudnorm=I=-31:TP=-12:LRA=7,{fade}')
+            if v[1] in BED: add(PACK / f'b{i:03d}.wav', s, f'loudnorm=I=-31:TP=-9:LRA=7,{fade}')
             continue
         if b[0] in ('crime_porch',):   # keep real dynamics: raise the peak only
             r = subprocess.run(['ffmpeg', '-i', str(PACK / f'b{i:03d}.wav'), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
