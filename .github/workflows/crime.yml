@@ -9,9 +9,9 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
-      WF_PACK: ${{ runner.temp }}/pack
+      WF_PACK: /tmp/wf/pack
       WF_FONTS: ${{ github.workspace }}/crime/fonts
-      WF_OUT: ${{ runner.temp }}/out.mp4
+      WF_OUT: /tmp/wf/out.mp4
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
