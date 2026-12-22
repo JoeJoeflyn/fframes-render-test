@@ -65,13 +65,13 @@ SHOTS = {
 }
 # Original sound: (sentence it follows, source, in, out, picture or None for its own, subtitles).
 BITES = [
-    (None, 'crime_porch', 0.6, 11.5, None, [(0.1, 2.4, '(Tiếng hét)'), (4.0, 5.9, '(Tiếng súng)'), (10.1, 10.9, '(Tiếng súng)')]),
+    (None, 'crime_porch', 0.6, 11.5, None, []),
     (None, 'call_911', 62.4, 71.6, P('emergency'), [(0, 3.4, '"Bạn tôi đang ở nhờ nhà tôi.'), (3.4, 9.2, 'Tôi vừa về thì thấy cô ấy nằm trên sàn phòng tắm, máu me khắp nơi."')]),
-    (None, 'bodycam_cash', 8, 22, None, [(0.5, 4, '(Cảnh sát tới hiện trường)')]),
+    (None, 'bodycam_cash', 8, 22, None, []),
     ('01_03', 'colin_raw', 50.6, 55.2, None, [(0.3, 4.0, '"Đêm qua cô ấy mất rồi."')]),
     ('06_05', 'interview_raw', 1946.4, 1949.6, None, [(0, 3.2, '"Cô không bị bắt nữa."')]),
     ('06_05', 'interview_raw', 2017.4, 2025.6, None, [(0, 1.5, '"Tôi muốn về lắm chứ.'), (1.5, 8.2, 'Họ còng tay tôi ngay trước nhà, hàng xóm ai cũng thấy."')]),
-    ('06_06', 'interview_raw', 2227.0, 2231.2, None, [(0, 4.2, '"Có người thấy xe của cô ở ngay cạnh nhà Moriah."')]),
+    ('06_06', 'interview_raw', 2227.0, 2231.2, None, [(0, 4.2, '"Có người thấy xe của cô ở ngay cạnh nhà Wilson."')]),
     ('06_06', 'interview_raw', 2291.0, 2294.2, None, [(0, 3.2, '"Được về thì tôi về."')]),
     ('12_01', 'gplcGOPE0l0', 58.0, 68.6, None, [(0, 10.6, '"Bồi thẩm đoàn kết luận bị cáo Kaitlin Armstrong phạm tội giết người."')]),
 ]
@@ -114,6 +114,7 @@ def plan():
     end = 0
     for s, n, *_ in shots: assert s == end and n >= 20, ('gap or flash', s, end, n); end = s + n
     assert end == at
+    assert not [t for *_, t in subs if t.startswith('(') or 'Moriah' in t], 'no sound labels; the narrator says Wilson'
     used, cards = {}, set()
     for s, n, (k, src, t, _), _b in shots:
         if k == 'card': assert src not in cards, f'card twice: {src}'; cards.add(src); continue
