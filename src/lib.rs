@@ -1,7 +1,7 @@
-//! Nguyên lý đòn bẩy của Archimedes: Vox-style paper collage, 1080x1920 @ 30 fps.
-//! Flow cutouts on kraft paper, stepped (12 fps) motion, cream caption strip.
+//! Tai nghe chống ồn: Vox-style paper collage, 1080x1920 @ 30 fps.
+//! Flow cutouts on kraft paper, stepped (10 fps) motion, captions changing sentence by sentence.
 //! Cue times are scene-local seconds = 0.15 s audio offset + Whisper t0
-//! (apps/tech-short/timings/don-bay-archimedes-vox.json).
+//! (apps/tech-short/timings/tai-nghe-chong-on-vox.json).
 use fframes::{
     AudioMap, AudioTimestamp::*, AudioTrack, Color, Duration, FFramesContext, FontQuery, Frame,
     Overlap, Scene, Scenes, Svgr, Video, include_media_dir,
@@ -14,11 +14,11 @@ pub const HEIGHT: usize = 1920;
 
 const TITLE: &str = "Oswald";
 const HAND: &str = "Shantell Sans";
-const SANS: &str = "Be Vietnam Pro";
 
 const RED: &str = "#B8372A";
 const ARROW: &str = "#D4402B";
 const CREAM: &str = "#F6EBD3";
+const BLUE: &str = "#1F5F99";
 const INK: &str = "#3A2614";
 
 const VO: f32 = 0.15; // voice track start inside each scene
@@ -64,22 +64,22 @@ fn ease(t: f32, at: f32, dur: f32) -> f32 {
 
 fn dims(name: &str) -> (f32, f32) {
     match name {
-        "archimedes.png" => (269.0, 328.0),
-        "bottle.png" => (116.0, 329.0),
-        "boulder.png" => (393.0, 244.0),
-        "child.png" => (288.0, 259.0),
-        "crowbar.png" => (581.0, 154.0),
-        "earth.png" => (328.0, 329.0),
-        "father.png" => (384.0, 325.0),
-        "fist.png" => (333.0, 210.0),
-        "hand_flat.png" => (415.0, 191.0),
-        "opener.png" => (492.0, 179.0),
-        "pebble.png" => (192.0, 98.0),
-        "plank.png" => (592.0, 94.0),
-        "pliers.png" => (464.0, 196.0),
-        "scissors.png" => (512.0, 286.0),
-        "seesaw.png" => (560.0, 235.0),
-        "wedge.png" => (399.0, 199.0),
+        "car.png" => (462.0, 266.0),
+        "chip.png" => (332.0, 331.0),
+        "cup.png" => (255.0, 329.0),
+        "door.png" => (196.0, 362.0),
+        "ear.png" => (391.0, 630.0),
+        "lady.png" => (470.0, 686.0),
+        "man.png" => (471.0, 705.0),
+        "mic.png" => (324.0, 323.0),
+        "phones.png" => (304.0, 325.0),
+        "pilot.png" => (390.0, 327.0),
+        "plane.png" => (590.0, 176.0),
+        "scooter.png" => (448.0, 327.0),
+        "seat.png" => (347.0, 330.0),
+        "speaker.png" => (329.0, 330.0),
+        "talker.png" => (398.0, 325.0),
+        "woman.png" => (646.0, 656.0),
         _ => (100.0, 100.0),
     }
 }
@@ -151,6 +151,10 @@ fn title<'a>(t: f32, text: &'static str, seed: u32) -> Svgr<'a> {
 
 /// Handwritten note, popping in at `at`.
 fn note<'a>(t: f32, text: &'static str, x: f32, y: f32, size: f32, rot: f32, at: f32) -> Svgr<'a> {
+    note_c(t, text, x, y, size, rot, at, INK)
+}
+
+fn note_c<'a>(t: f32, text: &'static str, x: f32, y: f32, size: f32, rot: f32, at: f32, color: &'static str) -> Svgr<'a> {
     if t < at {
         return empty();
     }
@@ -159,13 +163,17 @@ fn note<'a>(t: f32, text: &'static str, x: f32, y: f32, size: f32, rot: f32, at:
     let tr = format!("translate({x} {y}) rotate({rot}) scale({s})");
     fframes::svgr!(
         <g transform={tr} opacity={o}>
-            <text x="0" y="0" font-family={HAND} font-size={size} font-weight="700" fill={INK} text-anchor="middle">{text}</text>
+            <text x="0" y="0" font-family={HAND} font-size={size} font-weight="700" fill={color} text-anchor="middle">{text}</text>
         </g>
     )
 }
 
 /// Red marker arrow drawn on from (x1,y1) to (x2,y2) over 0.4 s starting at `at`.
 fn arrow<'a>(t: f32, x1: f32, y1: f32, x2: f32, y2: f32, at: f32) -> Svgr<'a> {
+    arrow_c(t, x1, y1, x2, y2, at, ARROW)
+}
+
+fn arrow_c<'a>(t: f32, x1: f32, y1: f32, x2: f32, y2: f32, at: f32, color: &'static str) -> Svgr<'a> {
     if t < at {
         return empty();
     }
@@ -179,45 +187,111 @@ fn arrow<'a>(t: f32, x1: f32, y1: f32, x2: f32, y2: f32, at: f32) -> Svgr<'a> {
             "{x2},{y2} {},{} {},{}",
             x2 + 34.0 * a1.cos(), y2 + 34.0 * a1.sin(), x2 + 34.0 * a2.cos(), y2 + 34.0 * a2.sin()
         );
-        fframes::svgr!(<polygon points={pts} fill={ARROW} />)
+        fframes::svgr!(<polygon points={pts} fill={color} />)
     } else {
         empty()
     };
     fframes::svgr!(
         <g>
-            <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={ARROW} stroke-width="10" stroke-linecap="round" />
+            <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} stroke-width="10" stroke-linecap="round" />
             {head}
         </g>
     )
 }
 
-/// Red marker arc around (cx, cy) of radius r from angle a0 to a1 (degrees), drawn on.
-fn arc<'a>(t: f32, cx: f32, cy: f32, r: f32, a0: f32, a1: f32, at: f32) -> Svgr<'a> {
+/// Points of a sound wave drawn from x0 to x1; `f` gives the height at a distance along it.
+fn wave_path(x0: f32, x1: f32, y: f32, f: impl Fn(f32) -> f32) -> String {
+    let n = 90;
+    let mut d = String::new();
+    for i in 0..=n {
+        let x = x0 + (x1 - x0) * i as f32 / n as f32;
+        d.push_str(&format!("{}{x},{} ", if i == 0 { "M" } else { "L" }, y + f((x - x0).abs())));
+    }
+    d
+}
+
+/// Steady sound wave travelling from x0 towards x1. `phase` is in turns: 0.5 is the exact opposite wave.
+fn wave<'a>(t: f32, x0: f32, x1: f32, y: f32, amp: f32, len: f32, phase: f32, color: &'static str, at: f32) -> Svgr<'a> {
     if t < at {
         return empty();
     }
-    let p = ease(t, at, 0.5);
-    let steps = 24;
-    let mut d = String::new();
-    for i in 0..=steps {
-        let a = (a0 + (a1 - a0) * p * i as f32 / steps as f32).to_radians();
-        let (x, y) = (cx + r * a.cos(), cy + r * a.sin());
-        d.push_str(&format!("{}{x},{y} ", if i == 0 { "M" } else { "L" }));
+    let end = x0 + (x1 - x0) * ease(t, at, 0.5).max(0.02);
+    let d = wave_path(x0, end, y, |s| amp * ((s / len - t * 1.4 + phase) * std::f32::consts::TAU).sin());
+    fframes::svgr!(<path d={d} fill="none" stroke={color} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />)
+}
+
+/// Uneven sound: speech keeps changing, a horn (`burst`) is silence and then a jolt.
+fn rough<'a>(t: f32, x0: f32, x1: f32, y: f32, amp: f32, burst: bool, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
     }
-    fframes::svgr!(<path d={d} fill="none" stroke={ARROW} stroke-width="9" stroke-linecap="round" stroke-dasharray="1 18" />)
+    let end = x0 + (x1 - x0) * ease(t, at, 0.5).max(0.02);
+    let d = wave_path(x0, end, y, |s| {
+        let u = s / 100.0 - t * 1.2;
+        if burst {
+            let k = (u / 3.2).rem_euclid(1.0);
+            if k > 0.62 { amp * (u * 22.0).sin() } else { 0.0 }
+        } else {
+            amp * 0.45 * ((u * 5.1).sin() + (u * 8.7 + 1.0).sin() * (u * 1.7).cos() + 0.5 * (u * 13.3).sin())
+        }
+    });
+    fframes::svgr!(<path d={d} fill="none" stroke={RED} stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />)
+}
+
+/// Ear canal in cross-section: two skin-coloured walls leading to the eardrum.
+fn canal<'a>(t: f32, at: f32) -> Svgr<'a> {
+    let (_, o) = drop_in(t, at);
+    fframes::svgr!(
+        <g opacity={o}>
+            <path d="M60,985 Q400,1010 745,995 L745,960 Q400,975 60,940 Z" fill="#D99A7C" filter="url(#sh)" />
+            <path d="M60,1275 Q400,1250 745,1265 L745,1300 Q400,1285 60,1320 Z" fill="#D99A7C" filter="url(#sh)" />
+        </g>
+    )
+}
+
+/// Eardrum seen from the side: a thin skin bulging by `push` px.
+fn eardrum<'a>(t: f32, x: f32, y: f32, h: f32, push: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let (_, o) = drop_in(t, at);
+    let d = format!("M{x},{} Q{},{y} {x},{}", y - h / 2.0, x + 2.0 * push, y + h / 2.0);
+    fframes::svgr!(
+        <g opacity={o}>
+            <path d={d.clone()} fill="none" stroke={CREAM} stroke-width="34" stroke-linecap="round" filter="url(#sh)" />
+            <path d={d} fill="none" stroke="#B9604A" stroke-width="20" stroke-linecap="round" />
+        </g>
+    )
+}
+
+fn floor_line<'a>(y: f32) -> Svgr<'a> {
+    fframes::svgr!(<line x1="40" y1={y} x2="1040" y2={y} stroke={INK} stroke-width="8" stroke-linecap="round" opacity="0.6" />)
+}
+
+/// Door standing on (hinge x, floor y): edge-on when shut, swinging towards the viewer as `open` goes to 1.
+fn door<'a>(ctx: &FFramesContext<'a, '_>, x: f32, floor: f32, h: f32, open: f32) -> Svgr<'a> {
+    let img = ctx.get_image("door.png").expect("media/door.png").href();
+    let w = 58.0 + 250.0 * open;
+    let tr = format!("translate({x} {floor}) skewY({})", 9.0 * open);
+    fframes::svgr!(
+        <g transform={tr}>
+            <image href={img} x="0" y={-h} width={w} height={h} preserveAspectRatio="none" filter="url(#sh)" />
+        </g>
+    )
 }
 
 /// Cream caption strip, bottom anchored 180 px from the frame bottom, words wrapped.
-fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, text: &'static str) -> Svgr<'a> {
-    const SIZE: usize = 38;
-    const MAXW: f32 = 920.0;
-    let _font = FontQuery { family: SANS, size: SIZE, weight: 600, ..Default::default() };
+fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, chunks: &'static [(f32, &'static str)]) -> Svgr<'a> {
+    let text = chunks.iter().rev().find(|(at, _)| t >= *at).map_or(chunks[0].1, |(_, s)| *s);
+    const SIZE: usize = 46;
+    const MAXW: f32 = 900.0;
+    let _font = FontQuery { family: TITLE, size: SIZE, weight: 600, ..Default::default() };
     let mut lines: Vec<String> = Vec::new();
     let mut cur = String::new();
     for w in text.split_whitespace() {
         let cand = if cur.is_empty() { w.to_string() } else { format!("{cur} {w}") };
         // shortcut: char-count estimate (text_width needs a context-lifetime str); switch if lines overflow
-        let width = cand.chars().count() as f32 * SIZE as f32 * 0.55;
+        let width = cand.chars().count() as f32 * SIZE as f32 * 0.42;
         if width > MAXW && !cur.is_empty() {
             lines.push(cur);
             cur = w.to_string();
@@ -228,7 +302,7 @@ fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, text: &'static s
     if !cur.is_empty() {
         lines.push(cur);
     }
-    let lh = 52.0;
+    let lh = 62.0;
     let h = lines.len() as f32 * lh + 44.0;
     let bottom = HEIGHT as f32 - 180.0;
     let top = bottom - h;
@@ -236,8 +310,8 @@ fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, text: &'static s
         .into_iter()
         .enumerate()
         .map(|(i, l)| {
-            let y = top + 22.0 + 38.0 + i as f32 * lh;
-            fframes::svgr!(<text x="540" y={y} font-family={SANS} font-size={SIZE} font-weight="700" fill={INK} text-anchor="middle">{l}</text>)
+            let y = top + 20.0 + 46.0 + i as f32 * lh;
+            fframes::svgr!(<text x="540" y={y} font-family={TITLE} font-size={SIZE} font-weight="700" fill={INK} text-anchor="middle">{l}</text>)
         })
         .collect();
     fframes::svgr!(
@@ -246,31 +320,6 @@ fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, text: &'static s
             {rows}
         </g>
     )
-}
-
-/// A plank lever pivoting on (px, py) at `angle` degrees; `left` is how far the plank
-/// extends left of the pivot. Children are drawn in plank coordinates (pivot = 0,0, plank top y = 0).
-fn lever<'a>(
-    ctx: &FFramesContext<'a, '_>, px: f32, py: f32, len: f32, left: f32, angle: f32,
-    kids: Vec<Svgr<'a>>,
-) -> Svgr<'a> {
-    let plank = ctx.get_image("plank.png").expect("media/plank.png").href();
-    let h = 46.0;
-    let tr = format!("translate({px} {py}) rotate({angle})");
-    fframes::svgr!(
-        <g transform={tr}>
-            <image href={plank} x={-left} y="0" width={len} height={h} preserveAspectRatio="none" filter="url(#sh)" />
-            {kids}
-        </g>
-    )
-}
-
-/// Image placed in lever coordinates: bottom-centre at (x, 0), sitting on the plank.
-fn on_plank<'a>(ctx: &FFramesContext<'a, '_>, name: &'static str, x: f32, w: f32, lift: f32) -> Svgr<'a> {
-    let Some(img) = ctx.get_image(name) else { return empty() };
-    let (iw, ih) = dims(name);
-    let h = w * ih / iw;
-    fframes::svgr!(<image href={img.href()} x={x - w / 2.0} y={-h + 6.0 - lift} width={w} height={h} filter="url(#sh)" />)
 }
 
 /// Camera push 1 → 1.07 with slight vertical drift; captions stay outside.
@@ -301,8 +350,9 @@ macro_rules! scene {
             }
             fn render_frame<'a>(&'a self, mut frame: Frame, $ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
                 let $t = stepped(&frame);
+                let frame_t = $t;
                 let layers: Vec<Svgr<'a>> = $body;
-                let cap = caption(&mut frame, $ctx, $cap);
+                let cap = caption(&mut frame, $ctx, frame_t, $cap);
                 fframes::svgr!(
                     <g>
                         {backdrop($ctx)}
@@ -316,214 +366,264 @@ macro_rules! scene {
 }
 
 // Scene lengths (audio + offset + tail) for the camera push.
-const D1: f32 = 8.32 + VO + TAIL;
-const D2: f32 = 6.72 + VO + TAIL;
-const D3: f32 = 6.24 + VO + TAIL;
-const D4: f32 = 10.16 + VO + TAIL;
-const D5: f32 = 8.56 + VO + TAIL;
-const D6: f32 = 6.48 + VO + TAIL;
-const D7: f32 = 8.80 + VO + TAIL;
-const D8: f32 = 8.00 + VO + TAIL;
+const D1: f32 = 5.60 + VO + TAIL;
+const D2: f32 = 12.34 + VO + TAIL;
+const D3: f32 = 7.04 + VO + TAIL;
+const D4: f32 = 10.27 + VO + TAIL;
+const D5: f32 = 7.92 + VO + TAIL;
+const D6: f32 = 10.52 + VO + TAIL;
+const D7: f32 = 6.72 + VO + TAIL;
+const D8: f32 = 14.15 + VO + TAIL;
+const D9: f32 = 10.64 + VO + TAIL;
 
-// ─── 1. Hook: "cho tôi một điểm tựa…" ───────────────────────────────────
-scene!(Hook, "s01_hook.wav", D1, "Hơn 2.000 năm trước, Ác-xi-mét nói: “Cho tôi một điểm tựa, tôi sẽ nhấc bổng cả Trái Đất.” Ông ấy dựa vào đâu mà nói thế?", |t, ctx| {
-    // Earth sits on the long end; the lever tips Earth up after "nhấc bổng".
-    let tip = -6.0 * ease(t, c(5.06), 0.6);
-    let lev = if t >= c(3.86) {
-        let (e, o) = drop_in(t, c(3.86));
-        let kids = vec![if t >= c(5.68) { on_plank(ctx, "earth.png", 330.0, 210.0, 0.0) } else { empty() }];
-        let g = lever(ctx, 540.0, 1180.0 + (1.0 - e) * -120.0, 860.0, 430.0, tip, kids);
-        fframes::svgr!(<g opacity={o}>{g}</g>)
-    } else {
-        empty()
-    };
+const CAP1: &[(f32, &str)] = &[
+    (0.00, "Tai nghe chống ồn thật ra đang phát thêm âm thanh vào tai bạn, thế mà bạn lại thấy im hơn."),
+    (4.74, "Nghe vô lý đúng không?"),
+];
+const CAP2: &[(f32, &str)] = &[
+    (0.00, "Muốn hiểu thì phải biết tiếng động là gì đã."),
+    (2.72, "Khi xe máy nổ, nó làm không khí xung quanh rung lên."),
+    (5.60, "Không khí rung tới tai, cứ đẩy vào rồi lại kéo ra cái màng nhĩ, là lớp da mỏng nằm bên trong tai."),
+    (10.04, "Màng nhĩ rung theo, thế là bạn nghe thấy tiếng."),
+];
+const CAP3: &[(f32, &str)] = &[
+    (0.00, "Giờ bạn thử nghĩ tới một cánh cửa."),
+    (2.08, "Một người đẩy thì cửa mở ra."),
+    (3.30, "Nhưng nếu có người đứng bên kia đẩy lại, mạnh y như vậy, thì cánh cửa đứng yên."),
+];
+const CAP4: &[(f32, &str)] = &[
+    (0.00, "Tai nghe chống ồn cũng làm như thế."),
+    (2.16, "Trên tai nghe có mấy cái micro nhỏ xíu để nghe tiếng ồn xung quanh."),
+    (5.78, "Con chip bên trong tính thật nhanh, rồi cho loa phát ra một âm thanh ngược hẳn với tiếng ồn đó."),
+];
+const CAP5: &[(f32, &str)] = &[
+    (0.00, "Tiếng ồn đẩy màng nhĩ vào thì âm thanh kia kéo ra, tiếng ồn kéo ra thì nó lại đẩy vào."),
+    (4.76, "Hai bên bù cho nhau, màng nhĩ gần như đứng yên, nên bạn thấy im."),
+];
+const CAP6: &[(f32, &str)] = &[
+    (0.00, "Thế sao đeo rồi mà vẫn nghe người bên cạnh nói chuyện?"),
+    (2.54, "Vì tiếng động cơ máy bay cứ ù ù đều đều, nên tai nghe dễ chặn."),
+    (6.26, "Còn tiếng nói thì thay đổi liên tục, tiếng còi xe thì bất ngờ, con chip không theo kịp."),
+];
+const CAP7: &[(f32, &str)] = &[
+    (0.00, "Mấy tiếng đó chủ yếu phải nhờ miếng đệm bịt kín quanh tai cản bớt."),
+    (3.60, "Cho nên đeo không khít thì tai nghe đắt tiền mấy cũng chống ồn kém đi."),
+];
+const CAP8: &[(f32, &str)] = &[
+    (0.00, "Năm 1978, ông Bose,"),
+    (2.26, "chủ hãng loa Bose, đeo tai nghe trên máy bay mà tiếng động cơ ồn quá, nghe nhạc rất chán."),
+    (7.10, "Thế là ông nảy ra ý làm tai nghe chống ồn."),
+    (9.64, "Hơn 10 năm sau, hãng của ông mới bán ra chiếc đầu tiên, và đó là loại dành cho phi công."),
+];
+const CAP9: &[(f32, &str)] = &[
+    (0.00, "Tóm lại, tai nghe chống ồn không chỉ bịt tai bạn lại,"),
+    (2.96, "mà còn phát ra một âm thanh ngược với tiếng ồn để hai bên xóa nhau."),
+    (6.76, "Lần tới đeo vào mà thấy im, thì bạn nhớ là nó vẫn đang phát tiếng vào tai bạn đấy."),
+];
+
+// ─── 1. Hook ─────────────────────────────────────────────────────────────
+scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
+    // Noise reaches both ears; the headphones add blue sound and everything goes quiet.
+    let calm = 1.0 - ease(t, c(3.76), 0.6);
     vec![
-        title(t, "ÁC-XI-MÉT", 1),
-        piece(ctx, t, "archimedes.png", 300.0, 560.0, 330.0, -3.0, c(2.28), 2),
-        note(t, "“Cho tôi một điểm tựa…”", 720.0, 500.0, 46.0, 3.0, c(3.36)),
-        note(t, "…tôi nhấc bổng cả Trái Đất”", 720.0, 600.0, 42.0, 3.0, c(4.7)),
-        piece(ctx, t, "wedge.png", 540.0, 1262.0, 210.0, 0.0, c(3.86), 3),
-        lev,
-        note(t, "?", 900.0, 850.0, 150.0, 8.0, c(6.6)),
+        title(t, "TAI NGHE CHỐNG ỒN", 1),
+        wave(t, 10.0, 330.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.0, RED, 0.0),
+        wave(t, 1070.0, 750.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.0, RED, 0.0),
+        wave(t, 330.0, 10.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.34)),
+        wave(t, 750.0, 1070.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.34)),
+        piece(ctx, t, "woman.png", 540.0, 960.0, 640.0, 0.0, 0.0, 2),
+        note_c(t, "tiếng ồn", 170.0, 780.0, 58.0, -4.0, 0.3, RED),
+        note_c(t, "thêm âm thanh", 540.0, 520.0, 72.0, -2.0, c(1.34), BLUE),
+        note(t, "mà lại im hơn?", 540.0, 1410.0, 80.0, -2.0, c(3.76)),
     ]
 });
 
-// ─── 2. What a lever is ──────────────────────────────────────────────────
-scene!(Lever, "s02_lever.wav", D2, "Ông ấy dựa vào đòn bẩy đấy. Đòn bẩy chỉ là một thanh cứng kê lên một điểm, gọi là điểm tựa. Ấn một đầu xuống thì đầu kia bật lên.", |t, ctx| {
-    // Press the left end at "Ấn" → left end goes down, right end up.
-    let ang = -12.0 * ease(t, c(5.2), 0.5);
-    let hand = if t >= c(4.86) {
-        let down = 40.0 * ease(t, c(4.86), 0.3);
-        on_plank(ctx, "hand_flat.png", -330.0, 260.0, 40.0 - down)
-    } else {
-        empty()
-    };
-    let lev = if t >= c(2.56) {
-        let (e, o) = drop_in(t, c(2.56));
-        let g = lever(ctx, 540.0, 1100.0 + (1.0 - e) * -120.0, 900.0, 450.0, ang, vec![hand]);
-        fframes::svgr!(<g opacity={o}>{g}</g>)
-    } else {
-        empty()
-    };
+// ─── 2. What sound is ────────────────────────────────────────────────────
+scene!(Sound, "s02_sound.wav", D2, CAP2, |t, ctx| {
+    let shake = if t >= c(9.94) || t >= c(6.48) { (t * 9.0).sin() } else { 0.0 };
+    let zoom = t >= c(5.50);
     vec![
-        title(t, "ĐÒN BẨY", 4),
-        note(t, "thanh cứng", 300.0, 960.0, 52.0, -4.0, c(2.56)),
-        piece(ctx, t, "wedge.png", 540.0, 1190.0, 220.0, 0.0, c(3.4), 5),
-        lev,
-        note(t, "điểm tựa", 790.0, 1400.0, 56.0, 3.0, c(4.14)),
-        arrow(t, 700.0, 1360.0, 590.0, 1260.0, c(4.14)),
-        arrow(t, 950.0, 940.0, 950.0, 790.0, c(6.16)),
-        note(t, "bật lên!", 900.0, 740.0, 54.0, 5.0, c(6.16)),
+        title(t, "TIẾNG ĐỘNG LÀ GÌ?", 3),
+        piece(ctx, t, "scooter.png", 270.0, 620.0, 440.0, 0.0, 0.0, 4),
+        piece(ctx, t, "ear.png", 890.0, 610.0, 230.0, 0.0, 0.0, 5),
+        wave(t, 500.0, 770.0, 610.0, 55.0, 100.0, 0.0, RED, c(3.78)),
+        note(t, "không khí rung", 620.0, 480.0, 54.0, -2.0, c(3.78)),
+        if zoom { canal(t, c(5.50)) } else { empty() },
+        wave(t, 110.0, 640.0, 1130.0, 60.0, 150.0, 0.0, RED, c(5.50)),
+        eardrum(t, 720.0, 1130.0, 250.0, 34.0 * shake, c(5.50)),
+        note(t, "đẩy vào", 330.0, 920.0, 56.0, -3.0, c(6.56)),
+        note(t, "kéo ra", 580.0, 920.0, 56.0, 3.0, c(7.16)),
+        note(t, "màng nhĩ", 880.0, 1410.0, 68.0, 3.0, c(7.66)),
+        arrow(t, 850.0, 1345.0, 755.0, 1235.0, c(7.66)),
+        note(t, "nghe thấy tiếng!", 400.0, 1420.0, 62.0, -3.0, c(11.46)),
     ]
 });
 
-// ─── 3. Seesaw: father ×2 weight, child ×2 distance ──────────────────────
-scene!(Seesaw, "s03_seesaw.wav", D3, "Cái bập bênh ở sân chơi chính là đòn bẩy. Bố nặng gấp đôi con, nhưng nếu con ngồi xa điểm tựa gấp đôi bố, thì hai bên cân nhau.", |t, ctx| {
-    // Father alone tips the plank down on his side; the child moving out levels it.
-    let tilt_down = -9.0 * ease(t, c(2.08), 0.4);
-    let level = 9.0 * ease(t, c(5.36), 0.6);
-    let ang = tilt_down + level;
-    let mut kids = Vec::new();
-    if t >= c(2.08) {
-        kids.push(on_plank(ctx, "father.png", -200.0, 240.0, 0.0));
+// ─── 3. Two people, one door ─────────────────────────────────────────────
+scene!(Door, "s03_door.wav", D3, CAP3, |t, ctx| {
+    // Pushed from one side the door swings open; pushed from both sides it stays shut.
+    let back = c(4.64);
+    let open = ease(t, c(2.58), 0.5) * (1.0 - ease(t, back, 0.4));
+    let lean = 46.0 * open;
+    let lady_x = 1300.0 - 505.0 * ease(t, c(4.22), 0.4);
+    vec![
+        title(t, "HAI NGƯỜI ĐẨY CỬA", 6),
+        floor_line(1360.0),
+        door(ctx, 515.0, 1355.0, 720.0, open),
+        if t >= c(1.98) { piece(ctx, t, "man.png", 285.0 + lean, 1040.0, 440.0, 0.0, c(1.98), 7) } else { empty() },
+        if t >= c(4.22) { piece(ctx, t, "lady.png", lady_x, 1045.0, 440.0, 0.0, 0.0, 8) } else { empty() },
+        if t < c(4.22) { note(t, "đẩy: cửa mở", 760.0, 560.0, 68.0, 3.0, c(2.58)) } else { empty() },
+        arrow_c(t, 250.0, 620.0, 480.0, 620.0, c(4.64), RED),
+        arrow_c(t, 840.0, 620.0, 610.0, 620.0, c(4.64), BLUE),
+        note(t, "mạnh bằng nhau", 540.0, 530.0, 68.0, -2.0, c(5.32)),
+        note(t, "cửa đứng yên!", 540.0, 1460.0, 76.0, -2.0, c(6.22)),
+    ]
+});
+
+// ─── 4. Mic → chip → speaker ─────────────────────────────────────────────
+scene!(Chip, "s04_chip.wav", D4, CAP4, |t, ctx| {
+    vec![
+        title(t, "BÊN TRONG TAI NGHE", 9),
+        piece(ctx, t, "phones.png", 540.0, 610.0, 470.0, 0.0, 0.0, 10),
+        piece(ctx, t, "mic.png", 185.0, 1060.0, 220.0, -3.0, c(3.02), 11),
+        note(t, "micro: nghe", 190.0, 1235.0, 54.0, -2.0, c(3.02)),
+        arrow(t, 305.0, 1060.0, 400.0, 1060.0, c(5.68)),
+        piece(ctx, t, "chip.png", 540.0, 1060.0, 240.0, 2.0, c(5.68), 12),
+        note(t, "chip: tính", 540.0, 1235.0, 54.0, 2.0, c(5.68)),
+        arrow(t, 675.0, 1060.0, 770.0, 1060.0, c(7.64)),
+        piece(ctx, t, "speaker.png", 895.0, 1060.0, 230.0, -2.0, c(7.64), 13),
+        note(t, "loa: phát", 895.0, 1235.0, 54.0, -2.0, c(7.64)),
+        wave(t, 60.0, 1020.0, 1370.0, 55.0, 190.0, 0.0, RED, c(4.28)),
+        wave(t, 60.0, 1020.0, 1370.0, 55.0, 190.0, 0.5, BLUE, c(7.98)),
+        note_c(t, "tiếng ồn", 200.0, 1490.0, 52.0, -2.0, c(4.28), RED),
+        note_c(t, "âm thanh ngược hẳn", 760.0, 1490.0, 52.0, 1.5, c(8.90), BLUE),
+    ]
+});
+
+// ─── 5. The two waves cancel at the eardrum ──────────────────────────────
+scene!(Cancel, "s05_cancel.wav", D5, CAP5, |t, _ctx| {
+    let done = ease(t, c(4.90), 0.7);
+    let still = 1.0 - ease(t, c(6.42), 0.4);
+    let second = t >= c(2.66);
+    vec![
+        title(t, "HAI BÊN XÓA NHAU", 14),
+        note_c(t, "tiếng ồn", 190.0, 430.0, 60.0, -3.0, 0.1, RED),
+        wave(t, 60.0, 1020.0, 530.0, 60.0, 240.0, 0.0, RED, 0.0),
+        note_c(t, "âm thanh của tai nghe", 340.0, 690.0, 60.0, -2.0, c(1.28), BLUE),
+        wave(t, 60.0, 1020.0, 790.0, 60.0, 240.0, 0.5, BLUE, c(1.28)),
+        note(t, "cộng lại: gần như phẳng", 400.0, 985.0, 60.0, -1.5, c(4.90)),
+        wave(t, 60.0, 780.0, 1160.0, 60.0 * (1.0 - done) + 2.0, 240.0, 0.0, INK, c(4.90)),
+        eardrum(t, 860.0, 1160.0, 270.0, 8.0 * still * (t * 9.0).sin(), 0.0),
+        if !second { arrow_c(t, 560.0, 1130.0, 800.0, 1130.0, c(0.34), RED) } else { empty() },
+        if !second { arrow_c(t, 800.0, 1210.0, 560.0, 1210.0, c(1.80), BLUE) } else { empty() },
+        if second && t < c(4.90) { arrow_c(t, 800.0, 1130.0, 560.0, 1130.0, c(2.66), RED) } else { empty() },
+        if second && t < c(4.90) { arrow_c(t, 560.0, 1210.0, 800.0, 1210.0, c(3.62), BLUE) } else { empty() },
+        note(t, "màng nhĩ", 880.0, 1370.0, 58.0, 2.0, 0.3),
+        note(t, "im!", 420.0, 1440.0, 120.0, -5.0, c(7.32)),
+    ]
+});
+
+// ─── 6. Steady noise is easy, voices and horns are not ───────────────────
+scene!(Voices, "s06_voices.wav", D6, CAP6, |t, ctx| {
+    let hushed = 60.0 * (1.0 - ease(t, c(5.34), 0.6)) + 2.0;
+    vec![
+        title(t, "VẪN NGHE TIẾNG NÓI?", 15),
+        piece(ctx, t, "talker.png", 235.0, 890.0, 390.0, 0.0, c(1.14), 16),
+        piece(ctx, t, "plane.png", 250.0, 540.0, 430.0, 0.0, c(2.54), 17),
+        wave(t, 500.0, 1030.0, 540.0, hushed, 150.0, 0.0, RED, c(2.54)),
+        note_c(t, "đều đều: dễ chặn", 760.0, 440.0, 58.0, -2.0, c(5.34), BLUE),
+        rough(t, 500.0, 1030.0, 900.0, 75.0, false, c(6.28)),
+        note_c(t, "thay đổi liên tục", 760.0, 775.0, 58.0, 2.0, c(6.94), RED),
+        piece(ctx, t, "car.png", 250.0, 1290.0, 420.0, 0.0, c(7.98), 18),
+        rough(t, 500.0, 1030.0, 1290.0, 95.0, true, c(7.98)),
+        note_c(t, "bất ngờ", 760.0, 1150.0, 58.0, -2.0, c(8.96), RED),
+        note(t, "không theo kịp!", 740.0, 1470.0, 66.0, -2.0, c(9.84)),
+    ]
+});
+
+// ─── 7. The cushion has to seal ──────────────────────────────────────────
+scene!(Seal, "s07_seal.wav", D7, CAP7, |t, ctx| {
+    let gap = 170.0 * ease(t, c(4.14), 0.4);
+    let leak = t >= c(4.14);
+    vec![
+        title(t, "ĐEO PHẢI KHÍT", 19),
+        piece(ctx, t, "ear.png", 300.0, 880.0, 340.0, 0.0, 0.0, 20),
+        piece(ctx, t, "cup.png", 620.0 + gap, 850.0, 480.0, 0.0, 0.0, 21),
+        note(t, "miếng đệm", 300.0, 480.0, 72.0, -3.0, c(1.50)),
+        if !leak { arrow(t, 360.0, 510.0, 500.0, 640.0, c(1.50)) } else { empty() },
+        if !leak { note_c(t, "kín: cản bớt tiếng ồn", 540.0, 1330.0, 70.0, -2.0, c(2.68), BLUE) } else { empty() },
+        if leak { arrow_c(t, 540.0, 440.0, 520.0, 800.0, c(4.14) + 0.3, RED) } else { empty() },
+        if leak { arrow_c(t, 540.0, 1290.0, 520.0, 950.0, c(4.14) + 0.3, RED) } else { empty() },
+        note_c(t, "hở: tiếng ồn lọt vào", 540.0, 1390.0, 76.0, -2.0, c(4.14) + 0.3, RED),
+    ]
+});
+
+// ─── 8. Bose on the plane, 1978 ──────────────────────────────────────────
+scene!(Bose, "s08_bose.wav", D8, CAP8, |t, ctx| {
+    // The passenger is anonymous on purpose: face hidden, no likeness of Amar Bose.
+    let pilot = c(9.54);
+    if t < pilot {
+        vec![
+            title(t, "ÔNG BOSE, NĂM 1978", 22),
+            piece(ctx, t, "seat.png", 520.0, 930.0, 640.0, 0.0, 0.0, 23),
+            piece(ctx, t, "plane.png", 720.0, 480.0, 480.0, -4.0, c(3.86), 24),
+            wave(t, 20.0, 1060.0, 1330.0, 62.0, 170.0, 0.0, RED, c(4.46)),
+            note_c(t, "ồn quá!", 860.0, 780.0, 80.0, 5.0, c(5.04), RED),
+            note_c(t, "phải chống ồn!", 330.0, 540.0, 68.0, -4.0, c(7.40), BLUE),
+        ]
+    } else {
+        vec![
+            title(9.0, "ÔNG BOSE, NĂM 1978", 22),
+            piece(ctx, t, "pilot.png", 540.0, 960.0, 760.0, 0.0, pilot, 25),
+            note(t, "hơn 10 năm sau", 540.0, 500.0, 84.0, -2.0, pilot),
+            note_c(t, "dành cho phi công", 540.0, 1410.0, 78.0, -2.0, c(13.26), BLUE),
+        ]
     }
-    if t >= c(3.52) {
-        // child slides from near to twice father's distance at "xa"
-        let x = 160.0 + 240.0 * ease(t, c(3.84), 0.6);
-        kids.push(on_plank(ctx, "child.png", x, 170.0, 0.0));
-    }
-    let lev = if t >= c(0.0) {
-        let (e, o) = drop_in(t, c(0.0));
-        let g = lever(ctx, 540.0, 1160.0 + (1.0 - e) * -120.0, 960.0, 480.0, ang, kids);
-        fframes::svgr!(<g opacity={o}>{g}</g>)
+});
+
+// ─── 9. Summary ──────────────────────────────────────────────────────────
+scene!(Outro, "s09_outro.wav", D9, CAP9, |t, ctx| {
+    let flat = 1.0 - ease(t, c(5.64), 0.6);
+    let last = c(6.66);
+    if t < last {
+        vec![
+            title(t, "TÓM LẠI", 26),
+            piece(ctx, t, "phones.png", 540.0, 660.0, 520.0, 0.0, 0.0, 27),
+            note(t, "bịt tai", 200.0, 480.0, 70.0, -4.0, c(2.02)),
+            note_c(t, "phát âm thanh ngược", 540.0, 1060.0, 72.0, -2.0, c(3.42), BLUE),
+            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.0, RED, c(4.24)),
+            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.5, BLUE, c(3.42)),
+            note(t, "xóa nhau", 540.0, 1430.0, 80.0, 2.0, c(5.64)),
+        ]
     } else {
-        empty()
-    };
-    vec![
-        title(t, "CÁI BẬP BÊNH", 6),
-        piece(ctx, t, "wedge.png", 540.0, 1250.0, 200.0, 0.0, c(0.0), 7),
-        lev,
-        note(t, "nặng ×2", 340.0, 780.0, 54.0, -4.0, c(2.38)),
-        note(t, "xa ×2", 840.0, 780.0, 54.0, 4.0, c(4.46)),
-        arrow(t, 540.0, 1380.0, 340.0, 1380.0, c(4.46)),
-        arrow(t, 540.0, 1440.0, 940.0, 1440.0, c(4.58)),
-        note(t, "cân nhau!", 540.0, 640.0, 64.0, -2.0, c(5.66)),
-    ]
-});
-
-// ─── 4. The law: weight × distance, the lever arm ────────────────────────
-scene!(Law, "s04_law.wav", D4, "Ác-xi-mét chứng minh: sức nặng × khoảng cách tới điểm tựa, hai bên phải bằng nhau. Khoảng cách ấy gọi là cánh tay đòn. Cánh tay đòn bên mình càng dài, mình càng đỡ tốn sức.", |t, ctx| {
-    let kids = vec![
-        on_plank(ctx, "boulder.png", -220.0, 260.0, 0.0),
-        if t >= c(8.34) { on_plank(ctx, "hand_flat.png", 420.0, 200.0, 0.0) } else { empty() },
-    ];
-    let lev = lever(ctx, 470.0, 1150.0, 900.0, 330.0, 0.0, kids);
-    vec![
-        title(t, "LUẬT ĐÒN BẨY", 8),
-        piece(ctx, t, "archimedes.png", 160.0, 520.0, 190.0, -4.0, c(0.58), 9),
-        note(t, "sức nặng × khoảng cách", 620.0, 470.0, 50.0, -2.0, c(1.9)),
-        note(t, "bên trái  =  bên phải", 600.0, 560.0, 50.0, 1.5, c(4.2)),
-        piece(ctx, t, "wedge.png", 470.0, 1240.0, 200.0, 0.0, 0.0, 10),
-        lev,
-        arrow(t, 470.0, 1330.0, 250.0, 1330.0, c(6.38)),
-        arrow(t, 470.0, 1330.0, 890.0, 1330.0, c(6.58)),
-        note(t, "cánh tay đòn", 680.0, 1410.0, 50.0, 2.0, c(6.38)),
-        note(t, "càng dài → càng đỡ tốn sức", 540.0, 760.0, 50.0, -2.0, c(9.5)),
-    ]
-});
-
-// ─── 5. Trade-off: the long end travels further ──────────────────────────
-scene!(Tradeoff, "s05_tradeoff.wav", D5, "Nhưng chẳng có gì cho không cả. Thanh cứng xoay quanh điểm tựa, nên đầu dài vẽ một vòng to hơn. Muốn nhấc vật nặng lên một tí, tay mình phải đẩy một quãng dài hơn nhiều.", |t, ctx| {
-    // Pivot near the boulder; pushing the long end down lifts the boulder a little.
-    let ang = -10.0 * ease(t, c(4.76), 1.2);
-    let kids = vec![
-        on_plank(ctx, "boulder.png", -150.0, 230.0, 0.0),
-        on_plank(ctx, "hand_flat.png", 560.0, 210.0, 0.0),
-    ];
-    let lev = lever(ctx, 330.0, 1150.0, 920.0, 260.0, -ang, kids);
-    vec![
-        title(t, "CHẲNG CÓ GÌ CHO KHÔNG", 11),
-        piece(ctx, t, "wedge.png", 330.0, 1240.0, 180.0, 0.0, 0.0, 12),
-        lev,
-        arc(t, 330.0, 1150.0, 150.0, 180.0, 200.0, c(3.42)),
-        arc(t, 330.0, 1150.0, 600.0, 0.0, 22.0, c(3.64)),
-        note(t, "vòng nhỏ", 170.0, 960.0, 46.0, -4.0, c(3.42)),
-        note(t, "vòng to", 730.0, 1425.0, 50.0, 3.0, c(4.12)),
-        note(t, "nhấc lên một tí", 260.0, 760.0, 50.0, -3.0, c(5.5)),
-        arrow(t, 940.0, 1050.0, 940.0, 1380.0, c(7.0)),
-        note(t, "đẩy một quãng dài", 760.0, 1000.0, 50.0, 3.0, c(7.18)),
-    ]
-});
-
-// ─── 6. Everyday levers ──────────────────────────────────────────────────
-scene!(Everyday, "s06_everyday.wav", D6, "Ngoài đời mình dùng đòn bẩy suốt mà không để ý. Cái xà beng nạy hòn đá, cái mở nắp chai, cái kéo, cái kìm, đều là đòn bẩy cả.", |t, ctx| {
-    vec![
-        title(t, "ĐÒN BẨY QUANH TA", 13),
-        piece(ctx, t, "boulder.png", 330.0, 640.0, 300.0, 0.0, c(2.74), 14),
-        piece(ctx, t, "crowbar.png", 560.0, 720.0, 520.0, -14.0, c(2.74), 15),
-        note(t, "xà beng", 820.0, 560.0, 48.0, 4.0, c(2.74)),
-        piece(ctx, t, "bottle.png", 250.0, 1050.0, 110.0, 0.0, c(3.96), 16),
-        piece(ctx, t, "opener.png", 560.0, 960.0, 380.0, -8.0, c(3.96), 17),
-        note(t, "mở nắp chai", 820.0, 1100.0, 46.0, 3.0, c(3.96)),
-        piece(ctx, t, "scissors.png", 300.0, 1320.0, 400.0, 6.0, c(4.78), 18),
-        piece(ctx, t, "pliers.png", 790.0, 1320.0, 400.0, -6.0, c(5.2), 19),
-    ]
-});
-
-// ─── 7. Lifting the Earth: absurdly long, absurdly slow ─────────────────
-scene!(Earth, "s07_earth.wav", D7, "Còn chuyện nhấc Trái Đất thì sao? Giả sử có điểm tựa thật, cái thanh phải dài khủng khiếp, và tay mình phải đẩy lâu hơn cả tuổi của vũ trụ mới nhấc nó lên được 1 cm.", |t, ctx| {
-    // The plank keeps growing to the left past the frame after "dài khủng khiếp".
-    let grow = 1200.0 * ease(t, c(3.58), 1.2);
-    let kids = vec![
-        on_plank(ctx, "earth.png", 140.0, 240.0, 0.0),
-        on_plank(ctx, "father.png", -260.0 - grow, 150.0, 0.0),
-    ];
-    let lev = lever(ctx, 760.0, 1180.0, 420.0 + grow, 280.0 + grow, 3.0, kids);
-    vec![
-        title(t, "NHẤC TRÁI ĐẤT?", 20),
-        piece(ctx, t, "wedge.png", 760.0, 1275.0, 170.0, 0.0, c(2.36), 21),
-        lev,
-        note(t, "dài khủng khiếp…", 400.0, 1430.0, 54.0, -3.0, c(3.76)),
-        note(t, "lâu hơn tuổi vũ trụ", 540.0, 640.0, 56.0, -2.0, c(5.94)),
-        note(t, "→ nhấc lên 1 cm", 600.0, 740.0, 56.0, 2.0, c(7.96)),
-    ]
-});
-
-// ─── 8. Summary: trade distance for force ────────────────────────────────
-scene!(Outro, "s08_outro.wav", D8, "Tóm lại, đòn bẩy không làm mình khỏe lên, mà đổi quãng đường để lấy lực. Có điểm tựa với cánh tay đòn đủ dài, chỉ một người thôi cũng nhấc được thứ nặng hơn mình rất nhiều.", |t, ctx| {
-    // The child pushes the long end; the boulder rises at "nhấc".
-    let ang = -9.0 * ease(t, c(6.46), 0.6);
-    let kids = vec![
-        on_plank(ctx, "boulder.png", -140.0, 300.0, 0.0),
-        if t >= c(5.88) { on_plank(ctx, "child.png", 520.0, 170.0, 0.0) } else { empty() },
-    ];
-    let lev = lever(ctx, 330.0, 1150.0, 920.0, 240.0, -ang, kids);
-    vec![
-        title(t, "TÓM LẠI", 22),
-        note(t, "đổi quãng đường", 540.0, 560.0, 60.0, -2.0, c(2.3)),
-        note(t, "để lấy lực", 540.0, 650.0, 60.0, 2.0, c(3.0)),
-        piece(ctx, t, "wedge.png", 330.0, 1240.0, 180.0, 0.0, 0.0, 23),
-        lev,
-        note(t, "nặng hơn mình rất nhiều!", 540.0, 860.0, 50.0, -2.0, c(6.94)),
-    ]
+        vec![
+            title(9.0, "TÓM LẠI", 26),
+            wave(t, 330.0, 10.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(8.98)),
+            wave(t, 750.0, 1070.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(8.98)),
+            piece(ctx, t, "woman.png", 540.0, 960.0, 640.0, 0.0, last, 28),
+            note(t, "im…", 860.0, 560.0, 90.0, 5.0, c(7.46)),
+            note_c(t, "mà vẫn đang phát tiếng!", 540.0, 1410.0, 74.0, -2.0, c(8.98), BLUE),
+        ]
+    }
 });
 
 // ─── The video ───────────────────────────────────────────────────────────
 pub struct FframesVidVideo<'a> {
     pub media: &'a FframesVidMedia,
     s1: Hook,
-    s2: Lever,
-    s3: Seesaw,
-    s4: Law,
-    s5: Tradeoff,
-    s6: Everyday,
-    s7: Earth,
-    s8: Outro,
+    s2: Sound,
+    s3: Door,
+    s4: Chip,
+    s5: Cancel,
+    s6: Voices,
+    s7: Seal,
+    s8: Bose,
+    s9: Outro,
 }
 
 impl<'a> FframesVidVideo<'a> {
     pub fn new(media: &'a FframesVidMedia, _title: &str) -> Self {
-        Self { media, s1: Hook, s2: Lever, s3: Seesaw, s4: Law, s5: Tradeoff, s6: Everyday, s7: Earth, s8: Outro }
+        Self { media, s1: Hook, s2: Sound, s3: Door, s4: Chip, s5: Cancel, s6: Voices, s7: Seal, s8: Bose, s9: Outro }
     }
 }
 
@@ -557,6 +657,7 @@ impl Video for FframesVidVideo<'_> {
             &self.s6,
             &self.s7,
             &self.s8,
+            &self.s9,
         ])
     }
 
