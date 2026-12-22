@@ -163,7 +163,7 @@ fn note_c<'a>(t: f32, text: &'static str, x: f32, y: f32, size: f32, rot: f32, a
     let tr = format!("translate({x} {y}) rotate({rot}) scale({s})");
     fframes::svgr!(
         <g transform={tr} opacity={o}>
-            <text x="0" y="0" font-family={HAND} font-size={size} font-weight="700" fill={color} text-anchor="middle">{text}</text>
+            <text x="0" y="0" font-family={HAND} font-size={size} font-weight="700" fill={color} stroke={color} stroke-width="2.5" text-anchor="middle">{text}</text>
         </g>
     )
 }
@@ -283,16 +283,17 @@ fn door<'a>(ctx: &FFramesContext<'a, '_>, x: f32, floor: f32, h: f32, open: f32)
 /// Cream caption strip, bottom anchored 180 px from the frame bottom, words wrapped.
 fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, chunks: &'static [(f32, &'static str)]) -> Svgr<'a> {
     let text = chunks.iter().rev().find(|(at, _)| t >= *at).map_or(chunks[0].1, |(_, s)| *s);
-    const SIZE: usize = 46;
+    const SIZE: usize = 50;
     const MAXW: f32 = 900.0;
     let _font = FontQuery { family: TITLE, size: SIZE, weight: 600, ..Default::default() };
+    let wrap = |maxw: f32| {
     let mut lines: Vec<String> = Vec::new();
     let mut cur = String::new();
     for w in text.split_whitespace() {
         let cand = if cur.is_empty() { w.to_string() } else { format!("{cur} {w}") };
         // shortcut: char-count estimate (text_width needs a context-lifetime str); switch if lines overflow
-        let width = cand.chars().count() as f32 * SIZE as f32 * 0.42;
-        if width > MAXW && !cur.is_empty() {
+        let width = cand.chars().count() as f32 * SIZE as f32 * 0.40;
+        if width > maxw && !cur.is_empty() {
             lines.push(cur);
             cur = w.to_string();
         } else {
@@ -302,7 +303,15 @@ fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, chunks: 
     if !cur.is_empty() {
         lines.push(cur);
     }
-    let lh = 62.0;
+        lines
+    };
+    let count = wrap(MAXW).len();
+    let mut maxw = MAXW;
+    while maxw > 200.0 && wrap(maxw - 20.0).len() == count {
+        maxw -= 20.0;
+    }
+    let lines = wrap(maxw);
+    let lh = 66.0;
     let h = lines.len() as f32 * lh + 44.0;
     let bottom = HEIGHT as f32 - 180.0;
     let top = bottom - h;
@@ -310,7 +319,7 @@ fn caption<'a>(frame: &mut Frame, ctx: &FFramesContext<'a, '_>, t: f32, chunks: 
         .into_iter()
         .enumerate()
         .map(|(i, l)| {
-            let y = top + 20.0 + 46.0 + i as f32 * lh;
+            let y = top + 18.0 + 50.0 + i as f32 * lh;
             fframes::svgr!(<text x="540" y={y} font-family={TITLE} font-size={SIZE} font-weight="700" fill={INK} text-anchor="middle">{l}</text>)
         })
         .collect();
@@ -366,117 +375,117 @@ macro_rules! scene {
 }
 
 // Scene lengths (audio + offset + tail) for the camera push.
-const D1: f32 = 5.60 + VO + TAIL;
-const D2: f32 = 12.34 + VO + TAIL;
-const D3: f32 = 7.04 + VO + TAIL;
+const D1: f32 = 5.92 + VO + TAIL;
+const D2: f32 = 12.16 + VO + TAIL;
+const D3: f32 = 7.12 + VO + TAIL;
 const D4: f32 = 10.27 + VO + TAIL;
-const D5: f32 = 7.92 + VO + TAIL;
-const D6: f32 = 10.52 + VO + TAIL;
-const D7: f32 = 6.72 + VO + TAIL;
-const D8: f32 = 14.15 + VO + TAIL;
+const D5: f32 = 7.84 + VO + TAIL;
+const D6: f32 = 10.72 + VO + TAIL;
+const D7: f32 = 6.48 + VO + TAIL;
+const D8: f32 = 14.23 + VO + TAIL;
 const D9: f32 = 10.64 + VO + TAIL;
 
 const CAP1: &[(f32, &str)] = &[
     (0.00, "Tai nghe chống ồn thật ra đang phát thêm âm thanh vào tai bạn, thế mà bạn lại thấy im hơn."),
-    (4.74, "Nghe vô lý đúng không?"),
+    (5.13, "Nghe vô lý đúng không?"),
 ];
 const CAP2: &[(f32, &str)] = &[
     (0.00, "Muốn hiểu thì phải biết tiếng động là gì đã."),
-    (2.72, "Khi xe máy nổ, nó làm không khí xung quanh rung lên."),
-    (5.60, "Không khí rung tới tai, cứ đẩy vào rồi lại kéo ra cái màng nhĩ, là lớp da mỏng nằm bên trong tai."),
-    (10.04, "Màng nhĩ rung theo, thế là bạn nghe thấy tiếng."),
+    (2.39, "Khi xe máy nổ, nó làm không khí xung quanh rung lên."),
+    (5.03, "Không khí rung tới tai, cứ đẩy vào rồi lại kéo ra cái màng nhĩ, là lớp da mỏng nằm bên trong tai."),
+    (10.19, "Màng nhĩ rung theo, thế là bạn nghe thấy tiếng."),
 ];
 const CAP3: &[(f32, &str)] = &[
     (0.00, "Giờ bạn thử nghĩ tới một cánh cửa."),
-    (2.08, "Một người đẩy thì cửa mở ra."),
-    (3.30, "Nhưng nếu có người đứng bên kia đẩy lại, mạnh y như vậy, thì cánh cửa đứng yên."),
+    (2.03, "Một người đẩy thì cửa mở ra."),
+    (3.49, "Nhưng nếu có người đứng bên kia đẩy lại, mạnh y như vậy, thì cánh cửa đứng yên."),
 ];
 const CAP4: &[(f32, &str)] = &[
     (0.00, "Tai nghe chống ồn cũng làm như thế."),
-    (2.16, "Trên tai nghe có mấy cái micro nhỏ xíu để nghe tiếng ồn xung quanh."),
-    (5.78, "Con chip bên trong tính thật nhanh, rồi cho loa phát ra một âm thanh ngược hẳn với tiếng ồn đó."),
+    (2.21, "Trên tai nghe có mấy cái micro nhỏ xíu để nghe tiếng ồn xung quanh."),
+    (5.83, "Con chip bên trong tính thật nhanh, rồi cho loa phát ra một âm thanh ngược hẳn với tiếng ồn đó."),
 ];
 const CAP5: &[(f32, &str)] = &[
     (0.00, "Tiếng ồn đẩy màng nhĩ vào thì âm thanh kia kéo ra, tiếng ồn kéo ra thì nó lại đẩy vào."),
-    (4.76, "Hai bên bù cho nhau, màng nhĩ gần như đứng yên, nên bạn thấy im."),
+    (4.73, "Hai bên bù cho nhau, màng nhĩ gần như đứng yên, nên bạn thấy im."),
 ];
 const CAP6: &[(f32, &str)] = &[
     (0.00, "Thế sao đeo rồi mà vẫn nghe người bên cạnh nói chuyện?"),
-    (2.54, "Vì tiếng động cơ máy bay cứ ù ù đều đều, nên tai nghe dễ chặn."),
-    (6.26, "Còn tiếng nói thì thay đổi liên tục, tiếng còi xe thì bất ngờ, con chip không theo kịp."),
+    (2.75, "Vì tiếng động cơ máy bay cứ ù ù đều đều, nên tai nghe dễ chặn."),
+    (6.45, "Còn tiếng nói thì thay đổi liên tục, tiếng còi xe thì bất ngờ, con chip không theo kịp."),
 ];
 const CAP7: &[(f32, &str)] = &[
     (0.00, "Mấy tiếng đó chủ yếu phải nhờ miếng đệm bịt kín quanh tai cản bớt."),
-    (3.60, "Cho nên đeo không khít thì tai nghe đắt tiền mấy cũng chống ồn kém đi."),
+    (3.63, "Cho nên đeo không khít thì tai nghe đắt tiền mấy cũng chống ồn kém đi."),
 ];
 const CAP8: &[(f32, &str)] = &[
-    (0.00, "Năm 1978, ông Bose,"),
-    (2.26, "chủ hãng loa Bose, đeo tai nghe trên máy bay mà tiếng động cơ ồn quá, nghe nhạc rất chán."),
-    (7.10, "Thế là ông nảy ra ý làm tai nghe chống ồn."),
-    (9.64, "Hơn 10 năm sau, hãng của ông mới bán ra chiếc đầu tiên, và đó là loại dành cho phi công."),
+    (0.00, "Năm 1978, ông Bose, chủ hãng loa Bose, đeo tai nghe trên máy bay mà tiếng động cơ ồn quá,"),
+    (6.29, "nghe nhạc rất chán."),
+    (7.55, "Thế là ông nảy ra ý làm tai nghe chống ồn."),
+    (9.75, "Hơn 10 năm sau, hãng của ông mới bán ra chiếc đầu tiên, và đó là loại dành cho phi công."),
 ];
 const CAP9: &[(f32, &str)] = &[
     (0.00, "Tóm lại, tai nghe chống ồn không chỉ bịt tai bạn lại,"),
-    (2.96, "mà còn phát ra một âm thanh ngược với tiếng ồn để hai bên xóa nhau."),
-    (6.76, "Lần tới đeo vào mà thấy im, thì bạn nhớ là nó vẫn đang phát tiếng vào tai bạn đấy."),
+    (3.01, "mà còn phát ra một âm thanh ngược với tiếng ồn để hai bên xóa nhau."),
+    (6.81, "Lần tới đeo vào mà thấy im, thì bạn nhớ là nó vẫn đang phát tiếng vào tai bạn đấy."),
 ];
 
 // ─── 1. Hook ─────────────────────────────────────────────────────────────
 scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
     // Noise reaches both ears; the headphones add blue sound and everything goes quiet.
-    let calm = 1.0 - ease(t, c(3.76), 0.6);
+    let calm = 1.0 - ease(t, c(3.98), 0.6);
     vec![
         title(t, "TAI NGHE CHỐNG ỒN", 1),
         wave(t, 10.0, 330.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.0, RED, 0.0),
         wave(t, 1070.0, 750.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.0, RED, 0.0),
-        wave(t, 330.0, 10.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.34)),
-        wave(t, 750.0, 1070.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.34)),
+        wave(t, 10.0, 330.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.40)),
+        wave(t, 1070.0, 750.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.40)),
         piece(ctx, t, "woman.png", 540.0, 960.0, 640.0, 0.0, 0.0, 2),
         note_c(t, "tiếng ồn", 170.0, 780.0, 58.0, -4.0, 0.3, RED),
-        note_c(t, "thêm âm thanh", 540.0, 520.0, 72.0, -2.0, c(1.34), BLUE),
-        note(t, "mà lại im hơn?", 540.0, 1410.0, 80.0, -2.0, c(3.76)),
+        note_c(t, "thêm âm thanh", 540.0, 520.0, 72.0, -2.0, c(1.40), BLUE),
+        note(t, "mà lại im hơn?", 540.0, 1410.0, 80.0, -2.0, c(3.98)),
     ]
 });
 
 // ─── 2. What sound is ────────────────────────────────────────────────────
 scene!(Sound, "s02_sound.wav", D2, CAP2, |t, ctx| {
-    let shake = if t >= c(9.94) || t >= c(6.48) { (t * 9.0).sin() } else { 0.0 };
-    let zoom = t >= c(5.50);
+    let shake = if t >= c(10.04) || t >= c(5.98) { (t * 9.0).sin() } else { 0.0 };
+    let zoom = t >= c(4.88);
     vec![
         title(t, "TIẾNG ĐỘNG LÀ GÌ?", 3),
         piece(ctx, t, "scooter.png", 270.0, 620.0, 440.0, 0.0, 0.0, 4),
         piece(ctx, t, "ear.png", 890.0, 610.0, 230.0, 0.0, 0.0, 5),
-        wave(t, 500.0, 770.0, 610.0, 55.0, 100.0, 0.0, RED, c(3.78)),
-        note(t, "không khí rung", 620.0, 480.0, 54.0, -2.0, c(3.78)),
-        if zoom { canal(t, c(5.50)) } else { empty() },
-        wave(t, 110.0, 640.0, 1130.0, 60.0, 150.0, 0.0, RED, c(5.50)),
-        eardrum(t, 720.0, 1130.0, 250.0, 34.0 * shake, c(5.50)),
-        note(t, "đẩy vào", 330.0, 920.0, 56.0, -3.0, c(6.56)),
-        note(t, "kéo ra", 580.0, 920.0, 56.0, 3.0, c(7.16)),
-        note(t, "màng nhĩ", 880.0, 1410.0, 68.0, 3.0, c(7.66)),
-        arrow(t, 850.0, 1345.0, 755.0, 1235.0, c(7.66)),
-        note(t, "nghe thấy tiếng!", 400.0, 1420.0, 62.0, -3.0, c(11.46)),
+        wave(t, 500.0, 770.0, 610.0, 55.0, 100.0, 0.0, RED, c(3.28)),
+        note(t, "không khí rung", 565.0, 440.0, 52.0, -2.0, c(3.28)),
+        if zoom { canal(t, c(4.88)) } else { empty() },
+        wave(t, 110.0, 640.0, 1130.0, 60.0, 150.0, 0.0, RED, c(4.88)),
+        eardrum(t, 720.0, 1130.0, 250.0, 34.0 * shake, c(4.88)),
+        note(t, "đẩy vào", 330.0, 920.0, 56.0, -3.0, c(6.06)),
+        note(t, "kéo ra", 580.0, 920.0, 56.0, 3.0, c(6.76)),
+        note(t, "màng nhĩ", 850.0, 1410.0, 68.0, 3.0, c(7.40)),
+        arrow(t, 850.0, 1345.0, 755.0, 1235.0, c(7.40)),
+        note(t, "nghe thấy tiếng!", 400.0, 1420.0, 62.0, -3.0, c(11.26)),
     ]
 });
 
 // ─── 3. Two people, one door ─────────────────────────────────────────────
 scene!(Door, "s03_door.wav", D3, CAP3, |t, ctx| {
     // Pushed from one side the door swings open; pushed from both sides it stays shut.
-    let back = c(4.64);
-    let open = ease(t, c(2.58), 0.5) * (1.0 - ease(t, back, 0.4));
+    let back = c(4.28);
+    let open = ease(t, c(2.40), 0.5) * (1.0 - ease(t, back, 0.4));
     let lean = 46.0 * open;
-    let lady_x = 1300.0 - 505.0 * ease(t, c(4.22), 0.4);
+    let lady_x = 1300.0 - 505.0 * ease(t, c(3.80), 0.4);
     vec![
         title(t, "HAI NGƯỜI ĐẨY CỬA", 6),
         floor_line(1360.0),
         door(ctx, 515.0, 1355.0, 720.0, open),
-        if t >= c(1.98) { piece(ctx, t, "man.png", 285.0 + lean, 1040.0, 440.0, 0.0, c(1.98), 7) } else { empty() },
-        if t >= c(4.22) { piece(ctx, t, "lady.png", lady_x, 1045.0, 440.0, 0.0, 0.0, 8) } else { empty() },
-        if t < c(4.22) { note(t, "đẩy: cửa mở", 760.0, 560.0, 68.0, 3.0, c(2.58)) } else { empty() },
-        arrow_c(t, 250.0, 620.0, 480.0, 620.0, c(4.64), RED),
-        arrow_c(t, 840.0, 620.0, 610.0, 620.0, c(4.64), BLUE),
-        note(t, "mạnh bằng nhau", 540.0, 530.0, 68.0, -2.0, c(5.32)),
-        note(t, "cửa đứng yên!", 540.0, 1460.0, 76.0, -2.0, c(6.22)),
+        if t >= c(1.88) { piece(ctx, t, "man.png", 285.0 + lean, 1040.0, 440.0, 0.0, c(1.88), 7) } else { empty() },
+        if t >= c(3.80) { piece(ctx, t, "lady.png", lady_x, 1045.0, 440.0, 0.0, 0.0, 8) } else { empty() },
+        if t < c(3.80) { note(t, "đẩy: cửa mở", 760.0, 560.0, 68.0, 3.0, c(2.40)) } else { empty() },
+        arrow_c(t, 250.0, 620.0, 480.0, 620.0, c(4.28), RED),
+        arrow_c(t, 840.0, 620.0, 610.0, 620.0, c(4.28), BLUE),
+        note(t, "mạnh bằng nhau", 540.0, 530.0, 68.0, -2.0, c(5.22)),
+        note(t, "cửa đứng yên!", 540.0, 1460.0, 76.0, -2.0, c(6.24)),
     ]
 });
 
@@ -484,99 +493,99 @@ scene!(Door, "s03_door.wav", D3, CAP3, |t, ctx| {
 scene!(Chip, "s04_chip.wav", D4, CAP4, |t, ctx| {
     vec![
         title(t, "BÊN TRONG TAI NGHE", 9),
-        piece(ctx, t, "phones.png", 540.0, 610.0, 470.0, 0.0, 0.0, 10),
-        piece(ctx, t, "mic.png", 185.0, 1060.0, 220.0, -3.0, c(3.02), 11),
-        note(t, "micro: nghe", 190.0, 1235.0, 54.0, -2.0, c(3.02)),
-        arrow(t, 305.0, 1060.0, 400.0, 1060.0, c(5.68)),
-        piece(ctx, t, "chip.png", 540.0, 1060.0, 240.0, 2.0, c(5.68), 12),
-        note(t, "chip: tính", 540.0, 1235.0, 54.0, 2.0, c(5.68)),
-        arrow(t, 675.0, 1060.0, 770.0, 1060.0, c(7.64)),
-        piece(ctx, t, "speaker.png", 895.0, 1060.0, 230.0, -2.0, c(7.64), 13),
-        note(t, "loa: phát", 895.0, 1235.0, 54.0, -2.0, c(7.64)),
-        wave(t, 60.0, 1020.0, 1370.0, 55.0, 190.0, 0.0, RED, c(4.28)),
-        wave(t, 60.0, 1020.0, 1370.0, 55.0, 190.0, 0.5, BLUE, c(7.98)),
-        note_c(t, "tiếng ồn", 200.0, 1490.0, 52.0, -2.0, c(4.28), RED),
-        note_c(t, "âm thanh ngược hẳn", 760.0, 1490.0, 52.0, 1.5, c(8.90), BLUE),
+        piece(ctx, t, "phones.png", 540.0, 530.0, 370.0, 0.0, 0.0, 10),
+        piece(ctx, t, "mic.png", 185.0, 880.0, 220.0, -3.0, c(3.02), 11),
+        note(t, "micro: nghe", 190.0, 1050.0, 54.0, -2.0, c(3.02)),
+        arrow(t, 305.0, 880.0, 400.0, 880.0, c(5.68)),
+        piece(ctx, t, "chip.png", 540.0, 880.0, 240.0, 2.0, c(5.68), 12),
+        note(t, "chip: tính", 540.0, 1050.0, 54.0, 2.0, c(5.68)),
+        arrow(t, 675.0, 880.0, 770.0, 880.0, c(7.64)),
+        piece(ctx, t, "speaker.png", 895.0, 880.0, 230.0, -2.0, c(7.64), 13),
+        note(t, "loa: phát", 895.0, 1050.0, 54.0, -2.0, c(7.64)),
+        wave(t, 60.0, 1020.0, 1210.0, 55.0, 190.0, 0.0, RED, c(4.28)),
+        wave(t, 60.0, 1020.0, 1210.0, 55.0, 190.0, 0.5, BLUE, c(7.98)),
+        note_c(t, "tiếng ồn", 200.0, 1360.0, 52.0, -2.0, c(4.28), RED),
+        note_c(t, "âm thanh ngược hẳn", 760.0, 1360.0, 52.0, 1.5, c(8.90), BLUE),
     ]
 });
 
 // ─── 5. The two waves cancel at the eardrum ──────────────────────────────
 scene!(Cancel, "s05_cancel.wav", D5, CAP5, |t, _ctx| {
-    let done = ease(t, c(4.90), 0.7);
-    let still = 1.0 - ease(t, c(6.42), 0.4);
-    let second = t >= c(2.66);
+    let done = ease(t, c(4.82), 0.7);
+    let still = 1.0 - ease(t, c(6.34), 0.4);
+    let second = t >= c(2.58);
     vec![
         title(t, "HAI BÊN XÓA NHAU", 14),
         note_c(t, "tiếng ồn", 190.0, 430.0, 60.0, -3.0, 0.1, RED),
         wave(t, 60.0, 1020.0, 530.0, 60.0, 240.0, 0.0, RED, 0.0),
-        note_c(t, "âm thanh của tai nghe", 340.0, 690.0, 60.0, -2.0, c(1.28), BLUE),
+        note_c(t, "âm thanh của tai nghe", 420.0, 690.0, 60.0, -2.0, c(1.28), BLUE),
         wave(t, 60.0, 1020.0, 790.0, 60.0, 240.0, 0.5, BLUE, c(1.28)),
-        note(t, "cộng lại: gần như phẳng", 400.0, 985.0, 60.0, -1.5, c(4.90)),
-        wave(t, 60.0, 780.0, 1160.0, 60.0 * (1.0 - done) + 2.0, 240.0, 0.0, INK, c(4.90)),
+        note(t, "cộng lại: gần như phẳng", 400.0, 985.0, 60.0, -1.5, c(4.82)),
+        wave(t, 60.0, 780.0, 1160.0, 60.0 * (1.0 - done) + 2.0, 240.0, 0.0, INK, c(4.82)),
         eardrum(t, 860.0, 1160.0, 270.0, 8.0 * still * (t * 9.0).sin(), 0.0),
-        if !second { arrow_c(t, 560.0, 1130.0, 800.0, 1130.0, c(0.34), RED) } else { empty() },
+        if !second { arrow_c(t, 560.0, 1130.0, 800.0, 1130.0, c(0.46), RED) } else { empty() },
         if !second { arrow_c(t, 800.0, 1210.0, 560.0, 1210.0, c(1.80), BLUE) } else { empty() },
-        if second && t < c(4.90) { arrow_c(t, 800.0, 1130.0, 560.0, 1130.0, c(2.66), RED) } else { empty() },
-        if second && t < c(4.90) { arrow_c(t, 560.0, 1210.0, 800.0, 1210.0, c(3.62), BLUE) } else { empty() },
+        if second && t < c(4.82) { arrow_c(t, 800.0, 1130.0, 560.0, 1130.0, c(2.58), RED) } else { empty() },
+        if second && t < c(4.82) { arrow_c(t, 560.0, 1210.0, 800.0, 1210.0, c(3.60), BLUE) } else { empty() },
         note(t, "màng nhĩ", 880.0, 1370.0, 58.0, 2.0, 0.3),
-        note(t, "im!", 420.0, 1440.0, 120.0, -5.0, c(7.32)),
+        note(t, "im!", 420.0, 1440.0, 120.0, -5.0, c(7.20)),
     ]
 });
 
 // ─── 6. Steady noise is easy, voices and horns are not ───────────────────
 scene!(Voices, "s06_voices.wav", D6, CAP6, |t, ctx| {
-    let hushed = 60.0 * (1.0 - ease(t, c(5.34), 0.6)) + 2.0;
+    let hushed = 60.0 * (1.0 - ease(t, c(5.42), 0.6)) + 2.0;
     vec![
         title(t, "VẪN NGHE TIẾNG NÓI?", 15),
-        piece(ctx, t, "talker.png", 235.0, 890.0, 390.0, 0.0, c(1.14), 16),
-        piece(ctx, t, "plane.png", 250.0, 540.0, 430.0, 0.0, c(2.54), 17),
-        wave(t, 500.0, 1030.0, 540.0, hushed, 150.0, 0.0, RED, c(2.54)),
-        note_c(t, "đều đều: dễ chặn", 760.0, 440.0, 58.0, -2.0, c(5.34), BLUE),
-        rough(t, 500.0, 1030.0, 900.0, 75.0, false, c(6.28)),
-        note_c(t, "thay đổi liên tục", 760.0, 775.0, 58.0, 2.0, c(6.94), RED),
-        piece(ctx, t, "car.png", 250.0, 1290.0, 420.0, 0.0, c(7.98), 18),
-        rough(t, 500.0, 1030.0, 1290.0, 95.0, true, c(7.98)),
-        note_c(t, "bất ngờ", 760.0, 1150.0, 58.0, -2.0, c(8.96), RED),
-        note(t, "không theo kịp!", 740.0, 1470.0, 66.0, -2.0, c(9.84)),
+        piece(ctx, t, "talker.png", 235.0, 890.0, 390.0, 0.0, c(1.20), 16),
+        piece(ctx, t, "plane.png", 250.0, 540.0, 430.0, 0.0, c(2.68), 17),
+        wave(t, 500.0, 1030.0, 540.0, hushed, 150.0, 0.0, RED, c(2.68)),
+        note_c(t, "đều đều: dễ chặn", 760.0, 440.0, 58.0, -2.0, c(5.42), BLUE),
+        rough(t, 500.0, 1030.0, 900.0, 75.0, false, c(6.42)),
+        note_c(t, "thay đổi liên tục", 760.0, 775.0, 58.0, 2.0, c(7.04), RED),
+        piece(ctx, t, "car.png", 250.0, 1290.0, 420.0, 0.0, c(8.10), 18),
+        rough(t, 500.0, 1030.0, 1290.0, 95.0, true, c(8.10)),
+        note_c(t, "bất ngờ", 760.0, 1150.0, 58.0, -2.0, c(8.86), RED),
+        note(t, "không theo kịp!", 740.0, 1470.0, 66.0, -2.0, c(9.94)),
     ]
 });
 
 // ─── 7. The cushion has to seal ──────────────────────────────────────────
 scene!(Seal, "s07_seal.wav", D7, CAP7, |t, ctx| {
-    let gap = 170.0 * ease(t, c(4.14), 0.4);
-    let leak = t >= c(4.14);
+    let gap = 170.0 * ease(t, c(4.02), 0.4);
+    let leak = t >= c(4.02);
     vec![
         title(t, "ĐEO PHẢI KHÍT", 19),
         piece(ctx, t, "ear.png", 300.0, 880.0, 340.0, 0.0, 0.0, 20),
         piece(ctx, t, "cup.png", 620.0 + gap, 850.0, 480.0, 0.0, 0.0, 21),
-        note(t, "miếng đệm", 300.0, 480.0, 72.0, -3.0, c(1.50)),
-        if !leak { arrow(t, 360.0, 510.0, 500.0, 640.0, c(1.50)) } else { empty() },
-        if !leak { note_c(t, "kín: cản bớt tiếng ồn", 540.0, 1330.0, 70.0, -2.0, c(2.68), BLUE) } else { empty() },
-        if leak { arrow_c(t, 540.0, 440.0, 520.0, 800.0, c(4.14) + 0.3, RED) } else { empty() },
-        if leak { arrow_c(t, 540.0, 1290.0, 520.0, 950.0, c(4.14) + 0.3, RED) } else { empty() },
-        note_c(t, "hở: tiếng ồn lọt vào", 540.0, 1390.0, 76.0, -2.0, c(4.14) + 0.3, RED),
+        if !leak { note(t, "miếng đệm", 300.0, 480.0, 72.0, -3.0, c(1.44)) } else { empty() },
+        if !leak { arrow(t, 360.0, 510.0, 500.0, 640.0, c(1.44)) } else { empty() },
+        if !leak { note_c(t, "kín: cản bớt tiếng ồn", 540.0, 1330.0, 70.0, -2.0, c(2.64), BLUE) } else { empty() },
+        if leak { arrow_c(t, 540.0, 440.0, 520.0, 800.0, c(4.02) + 0.3, RED) } else { empty() },
+        if leak { arrow_c(t, 540.0, 1290.0, 520.0, 950.0, c(4.02) + 0.3, RED) } else { empty() },
+        note_c(t, "hở: tiếng ồn lọt vào", 540.0, 1390.0, 76.0, -2.0, c(4.02) + 0.3, RED),
     ]
 });
 
 // ─── 8. Bose on the plane, 1978 ──────────────────────────────────────────
 scene!(Bose, "s08_bose.wav", D8, CAP8, |t, ctx| {
     // The passenger is anonymous on purpose: face hidden, no likeness of Amar Bose.
-    let pilot = c(9.54);
+    let pilot = c(9.60);
     if t < pilot {
         vec![
             title(t, "ÔNG BOSE, NĂM 1978", 22),
             piece(ctx, t, "seat.png", 520.0, 930.0, 640.0, 0.0, 0.0, 23),
-            piece(ctx, t, "plane.png", 720.0, 480.0, 480.0, -4.0, c(3.86), 24),
-            wave(t, 20.0, 1060.0, 1330.0, 62.0, 170.0, 0.0, RED, c(4.46)),
-            note_c(t, "ồn quá!", 860.0, 780.0, 80.0, 5.0, c(5.04), RED),
-            note_c(t, "phải chống ồn!", 330.0, 540.0, 68.0, -4.0, c(7.40), BLUE),
+            piece(ctx, t, "plane.png", 810.0, 470.0, 440.0, -4.0, c(4.20), 24),
+            wave(t, 20.0, 1060.0, 1330.0, 62.0, 170.0, 0.0, RED, c(4.86)),
+            note_c(t, "ồn quá!", 860.0, 780.0, 80.0, 5.0, c(5.36), RED),
+            note_c(t, "phải chống ồn!", 310.0, 470.0, 64.0, -4.0, c(7.76), BLUE),
         ]
     } else {
         vec![
             title(9.0, "ÔNG BOSE, NĂM 1978", 22),
             piece(ctx, t, "pilot.png", 540.0, 960.0, 760.0, 0.0, pilot, 25),
             note(t, "hơn 10 năm sau", 540.0, 500.0, 84.0, -2.0, pilot),
-            note_c(t, "dành cho phi công", 540.0, 1410.0, 78.0, -2.0, c(13.26), BLUE),
+            note_c(t, "dành cho phi công", 540.0, 1410.0, 78.0, -2.0, c(13.34), BLUE),
         ]
     }
 });
