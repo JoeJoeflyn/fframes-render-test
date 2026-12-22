@@ -16,8 +16,14 @@ jobs:
             libvulkan-dev mesa-vulkan-drivers libasound2-dev libxkbcommon-dev libwayland-dev \
             libx11-dev libxcursor-dev libxrandr-dev libxi-dev ninja-build python3 libx264-dev libx265-dev libvpx-dev libmp3lame-dev libopus-dev libdav1d-dev libssl-dev
       - uses: dtolnay/rust-toolchain@stable
+      # cached C code is built for the runner's own CPU and crashes (SIGILL) on another one
+      - id: cpu
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          echo "key=$(grep -m1 '^flags' /proc/cpuinfo | md5sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
       - uses: Swatinem/rust-cache@v2
         with:
+          key: cpu-${{ steps.cpu.outputs.key }}
           cache-on-failure: true
       - name: Build
         run: time cargo build --release --locked
