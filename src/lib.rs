@@ -317,21 +317,21 @@ macro_rules! scene {
 
 // Scene lengths (audio + offset + tail) for the camera push.
 const D1: f32 = 8.32 + VO + TAIL;
-const D2: f32 = 7.52 + VO + TAIL;
-const D3: f32 = 7.68 + VO + TAIL;
-const D4: f32 = 10.05 + VO + TAIL;
-const D5: f32 = 9.6 + VO + TAIL;
-const D6: f32 = 6.4 + VO + TAIL;
-const D7: f32 = 9.6 + VO + TAIL;
-const D8: f32 = 8.88 + VO + TAIL;
+const D2: f32 = 6.72 + VO + TAIL;
+const D3: f32 = 6.24 + VO + TAIL;
+const D4: f32 = 10.16 + VO + TAIL;
+const D5: f32 = 8.56 + VO + TAIL;
+const D6: f32 = 6.48 + VO + TAIL;
+const D7: f32 = 8.80 + VO + TAIL;
+const D8: f32 = 8.00 + VO + TAIL;
 
 // ─── 1. Hook: "cho tôi một điểm tựa…" ───────────────────────────────────
 scene!(Hook, "s01_hook.wav", D1, "Hơn 2.000 năm trước, Ác-xi-mét nói: “Cho tôi một điểm tựa, tôi sẽ nhấc bổng cả Trái Đất.” Ông ấy dựa vào đâu mà nói thế?", |t, ctx| {
     // Earth sits on the long end; the lever tips Earth up after "nhấc bổng".
-    let tip = -6.0 * ease(t, c(5.82), 0.6);
-    let lev = if t >= c(4.42) {
-        let (e, o) = drop_in(t, c(4.42));
-        let kids = vec![if t >= c(6.06) { on_plank(ctx, "earth.png", 330.0, 210.0, 0.0) } else { empty() }];
+    let tip = -6.0 * ease(t, c(5.06), 0.6);
+    let lev = if t >= c(3.86) {
+        let (e, o) = drop_in(t, c(3.86));
+        let kids = vec![if t >= c(5.68) { on_plank(ctx, "earth.png", 330.0, 210.0, 0.0) } else { empty() }];
         let g = lever(ctx, 540.0, 1180.0 + (1.0 - e) * -120.0, 860.0, 430.0, tip, kids);
         fframes::svgr!(<g opacity={o}>{g}</g>)
     } else {
@@ -339,27 +339,27 @@ scene!(Hook, "s01_hook.wav", D1, "Hơn 2.000 năm trước, Ác-xi-mét nói: �
     };
     vec![
         title(t, "ÁC-XI-MÉT", 1),
-        piece(ctx, t, "archimedes.png", 300.0, 560.0, 330.0, -3.0, c(2.62), 2),
-        note(t, "“Cho tôi một điểm tựa…”", 720.0, 500.0, 46.0, 3.0, c(3.9)),
-        note(t, "…tôi nhấc bổng cả Trái Đất”", 720.0, 600.0, 42.0, 3.0, c(5.38)),
-        piece(ctx, t, "wedge.png", 540.0, 1262.0, 210.0, 0.0, c(4.42), 3),
+        piece(ctx, t, "archimedes.png", 300.0, 560.0, 330.0, -3.0, c(2.28), 2),
+        note(t, "“Cho tôi một điểm tựa…”", 720.0, 500.0, 46.0, 3.0, c(3.36)),
+        note(t, "…tôi nhấc bổng cả Trái Đất”", 720.0, 600.0, 42.0, 3.0, c(4.7)),
+        piece(ctx, t, "wedge.png", 540.0, 1262.0, 210.0, 0.0, c(3.86), 3),
         lev,
-        note(t, "?", 900.0, 1000.0, 150.0, 8.0, c(7.46)),
+        note(t, "?", 900.0, 1000.0, 150.0, 8.0, c(6.6)),
     ]
 });
 
 // ─── 2. What a lever is ──────────────────────────────────────────────────
 scene!(Lever, "s02_lever.wav", D2, "Ông ấy dựa vào đòn bẩy đấy. Đòn bẩy chỉ là một thanh cứng kê lên một điểm, gọi là điểm tựa. Ấn một đầu xuống thì đầu kia bật lên.", |t, ctx| {
     // Press the left end at "Ấn" → left end goes down, right end up.
-    let ang = -12.0 * ease(t, c(5.88), 0.5);
-    let hand = if t >= c(5.64) {
-        let down = 40.0 * ease(t, c(5.64), 0.3);
+    let ang = -12.0 * ease(t, c(5.2), 0.5);
+    let hand = if t >= c(4.86) {
+        let down = 40.0 * ease(t, c(4.86), 0.3);
         on_plank(ctx, "hand_flat.png", -330.0, 260.0, 40.0 - down)
     } else {
         empty()
     };
-    let lev = if t >= c(2.74) {
-        let (e, o) = drop_in(t, c(2.74));
+    let lev = if t >= c(2.56) {
+        let (e, o) = drop_in(t, c(2.56));
         let g = lever(ctx, 540.0, 1100.0 + (1.0 - e) * -120.0, 900.0, 450.0, ang, vec![hand]);
         fframes::svgr!(<g opacity={o}>{g}</g>)
     } else {
@@ -367,29 +367,29 @@ scene!(Lever, "s02_lever.wav", D2, "Ông ấy dựa vào đòn bẩy đấy. Đ�
     };
     vec![
         title(t, "ĐÒN BẨY", 4),
-        note(t, "thanh cứng", 300.0, 960.0, 52.0, -4.0, c(2.74)),
-        piece(ctx, t, "wedge.png", 540.0, 1190.0, 220.0, 0.0, c(3.46), 5),
+        note(t, "thanh cứng", 300.0, 960.0, 52.0, -4.0, c(2.56)),
+        piece(ctx, t, "wedge.png", 540.0, 1190.0, 220.0, 0.0, c(3.4), 5),
         lev,
-        note(t, "điểm tựa", 790.0, 1400.0, 56.0, 3.0, c(4.46)),
-        arrow(t, 700.0, 1360.0, 590.0, 1260.0, c(4.46)),
-        arrow(t, 950.0, 940.0, 950.0, 790.0, c(6.82)),
-        note(t, "bật lên!", 900.0, 740.0, 54.0, 5.0, c(6.82)),
+        note(t, "điểm tựa", 790.0, 1400.0, 56.0, 3.0, c(4.14)),
+        arrow(t, 700.0, 1360.0, 590.0, 1260.0, c(4.14)),
+        arrow(t, 950.0, 940.0, 950.0, 790.0, c(6.16)),
+        note(t, "bật lên!", 900.0, 740.0, 54.0, 5.0, c(6.16)),
     ]
 });
 
 // ─── 3. Seesaw: father ×2 weight, child ×2 distance ──────────────────────
 scene!(Seesaw, "s03_seesaw.wav", D3, "Cái bập bênh ở sân chơi chính là đòn bẩy. Bố nặng gấp đôi con, nhưng nếu con ngồi xa điểm tựa gấp đôi bố, thì hai bên cân nhau.", |t, ctx| {
     // Father alone tips the plank down on his side; the child moving out levels it.
-    let tilt_down = -9.0 * ease(t, c(2.92), 0.4);
-    let level = 9.0 * ease(t, c(6.56), 0.6);
+    let tilt_down = -9.0 * ease(t, c(2.08), 0.4);
+    let level = 9.0 * ease(t, c(5.36), 0.6);
     let ang = tilt_down + level;
     let mut kids = Vec::new();
-    if t >= c(2.92) {
+    if t >= c(2.08) {
         kids.push(on_plank(ctx, "father.png", -200.0, 240.0, 0.0));
     }
-    if t >= c(4.22) {
+    if t >= c(3.52) {
         // child slides from near to twice father's distance at "xa"
-        let x = 160.0 + 240.0 * ease(t, c(4.58), 0.6);
+        let x = 160.0 + 240.0 * ease(t, c(3.84), 0.6);
         kids.push(on_plank(ctx, "child.png", x, 170.0, 0.0));
     }
     let lev = if t >= c(0.0) {
@@ -403,11 +403,11 @@ scene!(Seesaw, "s03_seesaw.wav", D3, "Cái bập bênh ở sân chơi chính là
         title(t, "CÁI BẬP BÊNH", 6),
         piece(ctx, t, "wedge.png", 540.0, 1250.0, 200.0, 0.0, c(0.0), 7),
         lev,
-        note(t, "nặng ×2", 340.0, 780.0, 54.0, -4.0, c(3.18)),
-        note(t, "xa ×2", 840.0, 780.0, 54.0, 4.0, c(5.02)),
-        arrow(t, 540.0, 1380.0, 340.0, 1380.0, c(5.02)),
-        arrow(t, 540.0, 1440.0, 940.0, 1440.0, c(5.22)),
-        note(t, "cân nhau!", 540.0, 640.0, 64.0, -2.0, c(6.86)),
+        note(t, "nặng ×2", 340.0, 780.0, 54.0, -4.0, c(2.38)),
+        note(t, "xa ×2", 840.0, 780.0, 54.0, 4.0, c(4.46)),
+        arrow(t, 540.0, 1380.0, 340.0, 1380.0, c(4.46)),
+        arrow(t, 540.0, 1440.0, 940.0, 1440.0, c(4.58)),
+        note(t, "cân nhau!", 540.0, 640.0, 64.0, -2.0, c(5.66)),
     ]
 });
 
@@ -415,27 +415,27 @@ scene!(Seesaw, "s03_seesaw.wav", D3, "Cái bập bênh ở sân chơi chính là
 scene!(Law, "s04_law.wav", D4, "Ác-xi-mét chứng minh: sức nặng × khoảng cách tới điểm tựa, hai bên phải bằng nhau. Khoảng cách ấy gọi là cánh tay đòn. Cánh tay đòn bên mình càng dài, mình càng đỡ tốn sức.", |t, ctx| {
     let kids = vec![
         on_plank(ctx, "boulder.png", -220.0, 260.0, 0.0),
-        if t >= c(8.38) { on_plank(ctx, "hand_flat.png", 420.0, 200.0, 0.0) } else { empty() },
+        if t >= c(8.34) { on_plank(ctx, "hand_flat.png", 420.0, 200.0, 0.0) } else { empty() },
     ];
     let lev = lever(ctx, 470.0, 1150.0, 900.0, 330.0, 0.0, kids);
     vec![
         title(t, "LUẬT ĐÒN BẨY", 8),
-        piece(ctx, t, "archimedes.png", 160.0, 520.0, 190.0, -4.0, c(0.52), 9),
-        note(t, "sức nặng × khoảng cách", 620.0, 470.0, 50.0, -2.0, c(2.16)),
-        note(t, "bên trái  =  bên phải", 600.0, 560.0, 50.0, 1.5, c(4.24)),
+        piece(ctx, t, "archimedes.png", 160.0, 520.0, 190.0, -4.0, c(0.58), 9),
+        note(t, "sức nặng × khoảng cách", 620.0, 470.0, 50.0, -2.0, c(1.9)),
+        note(t, "bên trái  =  bên phải", 600.0, 560.0, 50.0, 1.5, c(4.2)),
         piece(ctx, t, "wedge.png", 470.0, 1240.0, 200.0, 0.0, 0.0, 10),
         lev,
-        arrow(t, 470.0, 1330.0, 250.0, 1330.0, c(6.4)),
+        arrow(t, 470.0, 1330.0, 250.0, 1330.0, c(6.38)),
         arrow(t, 470.0, 1330.0, 890.0, 1330.0, c(6.58)),
-        note(t, "cánh tay đòn", 680.0, 1410.0, 50.0, 2.0, c(6.4)),
-        note(t, "càng dài → càng đỡ tốn sức", 540.0, 760.0, 50.0, -2.0, c(9.56)),
+        note(t, "cánh tay đòn", 680.0, 1410.0, 50.0, 2.0, c(6.38)),
+        note(t, "càng dài → càng đỡ tốn sức", 540.0, 760.0, 50.0, -2.0, c(9.5)),
     ]
 });
 
 // ─── 5. Trade-off: the long end travels further ──────────────────────────
 scene!(Tradeoff, "s05_tradeoff.wav", D5, "Nhưng chẳng có gì cho không cả. Thanh cứng xoay quanh điểm tựa, nên đầu dài vẽ một vòng to hơn. Muốn nhấc vật nặng lên một tí, tay mình phải đẩy một quãng dài hơn nhiều.", |t, ctx| {
     // Pivot near the boulder; pushing the long end down lifts the boulder a little.
-    let ang = -10.0 * ease(t, c(5.92), 1.2);
+    let ang = -10.0 * ease(t, c(4.76), 1.2);
     let kids = vec![
         on_plank(ctx, "boulder.png", -150.0, 230.0, 0.0),
         on_plank(ctx, "hand_flat.png", 560.0, 210.0, 0.0),
@@ -445,13 +445,13 @@ scene!(Tradeoff, "s05_tradeoff.wav", D5, "Nhưng chẳng có gì cho không cả
         title(t, "CHẲNG CÓ GÌ CHO KHÔNG", 11),
         piece(ctx, t, "wedge.png", 330.0, 1240.0, 180.0, 0.0, 0.0, 12),
         lev,
-        arc(t, 330.0, 1150.0, 150.0, 180.0, 200.0, c(3.96)),
-        arc(t, 330.0, 1150.0, 600.0, 0.0, 22.0, c(4.2)),
-        note(t, "vòng nhỏ", 170.0, 960.0, 46.0, -4.0, c(3.96)),
-        note(t, "vòng to", 850.0, 1500.0, 50.0, 3.0, c(4.66)),
-        note(t, "nhấc lên một tí", 260.0, 760.0, 50.0, -3.0, c(6.34)),
-        arrow(t, 940.0, 1050.0, 940.0, 1380.0, c(7.94)),
-        note(t, "đẩy một quãng dài", 760.0, 1000.0, 50.0, 3.0, c(8.1)),
+        arc(t, 330.0, 1150.0, 150.0, 180.0, 200.0, c(3.42)),
+        arc(t, 330.0, 1150.0, 600.0, 0.0, 22.0, c(3.64)),
+        note(t, "vòng nhỏ", 170.0, 960.0, 46.0, -4.0, c(3.42)),
+        note(t, "vòng to", 850.0, 1500.0, 50.0, 3.0, c(4.12)),
+        note(t, "nhấc lên một tí", 260.0, 760.0, 50.0, -3.0, c(5.5)),
+        arrow(t, 940.0, 1050.0, 940.0, 1380.0, c(7.0)),
+        note(t, "đẩy một quãng dài", 760.0, 1000.0, 50.0, 3.0, c(7.18)),
     ]
 });
 
@@ -459,21 +459,21 @@ scene!(Tradeoff, "s05_tradeoff.wav", D5, "Nhưng chẳng có gì cho không cả
 scene!(Everyday, "s06_everyday.wav", D6, "Ngoài đời mình dùng đòn bẩy suốt mà không để ý. Cái xà beng nạy hòn đá, cái mở nắp chai, cái kéo, cái kìm, đều là đòn bẩy cả.", |t, ctx| {
     vec![
         title(t, "ĐÒN BẨY QUANH TA", 13),
-        piece(ctx, t, "boulder.png", 330.0, 640.0, 300.0, 0.0, c(2.68), 14),
-        piece(ctx, t, "crowbar.png", 560.0, 720.0, 520.0, -14.0, c(2.68), 15),
-        note(t, "xà beng", 820.0, 560.0, 48.0, 4.0, c(2.68)),
-        piece(ctx, t, "bottle.png", 250.0, 1050.0, 110.0, 0.0, c(3.9), 16),
-        piece(ctx, t, "opener.png", 560.0, 960.0, 380.0, -8.0, c(3.9), 17),
-        note(t, "mở nắp chai", 820.0, 1100.0, 46.0, 3.0, c(3.9)),
-        piece(ctx, t, "scissors.png", 300.0, 1320.0, 400.0, 6.0, c(4.66), 18),
-        piece(ctx, t, "pliers.png", 790.0, 1320.0, 400.0, -6.0, c(5.28), 19),
+        piece(ctx, t, "boulder.png", 330.0, 640.0, 300.0, 0.0, c(2.74), 14),
+        piece(ctx, t, "crowbar.png", 560.0, 720.0, 520.0, -14.0, c(2.74), 15),
+        note(t, "xà beng", 820.0, 560.0, 48.0, 4.0, c(2.74)),
+        piece(ctx, t, "bottle.png", 250.0, 1050.0, 110.0, 0.0, c(3.96), 16),
+        piece(ctx, t, "opener.png", 560.0, 960.0, 380.0, -8.0, c(3.96), 17),
+        note(t, "mở nắp chai", 820.0, 1100.0, 46.0, 3.0, c(3.96)),
+        piece(ctx, t, "scissors.png", 300.0, 1320.0, 400.0, 6.0, c(4.78), 18),
+        piece(ctx, t, "pliers.png", 790.0, 1320.0, 400.0, -6.0, c(5.2), 19),
     ]
 });
 
 // ─── 7. Lifting the Earth: absurdly long, absurdly slow ─────────────────
 scene!(Earth, "s07_earth.wav", D7, "Còn chuyện nhấc Trái Đất thì sao? Giả sử có điểm tựa thật, cái thanh phải dài khủng khiếp, và tay mình phải đẩy lâu hơn cả tuổi của vũ trụ mới nhấc nó lên được 1 cm.", |t, ctx| {
     // The plank keeps growing to the left past the frame after "dài khủng khiếp".
-    let grow = 1200.0 * ease(t, c(4.5), 1.2);
+    let grow = 1200.0 * ease(t, c(3.58), 1.2);
     let kids = vec![
         on_plank(ctx, "earth.png", 140.0, 240.0, 0.0),
         on_plank(ctx, "father.png", -260.0 - grow, 150.0, 0.0),
@@ -481,30 +481,30 @@ scene!(Earth, "s07_earth.wav", D7, "Còn chuyện nhấc Trái Đất thì sao? 
     let lev = lever(ctx, 760.0, 1180.0, 420.0 + grow, 280.0 + grow, 3.0, kids);
     vec![
         title(t, "NHẤC TRÁI ĐẤT?", 20),
-        piece(ctx, t, "wedge.png", 760.0, 1275.0, 170.0, 0.0, c(2.82), 21),
+        piece(ctx, t, "wedge.png", 760.0, 1275.0, 170.0, 0.0, c(2.36), 21),
         lev,
-        note(t, "dài khủng khiếp…", 400.0, 1430.0, 54.0, -3.0, c(4.66)),
-        note(t, "lâu hơn tuổi vũ trụ", 540.0, 640.0, 56.0, -2.0, c(7.16)),
-        note(t, "→ nhấc lên 1 cm", 600.0, 740.0, 56.0, 2.0, c(8.6)),
+        note(t, "dài khủng khiếp…", 400.0, 1430.0, 54.0, -3.0, c(3.76)),
+        note(t, "lâu hơn tuổi vũ trụ", 540.0, 640.0, 56.0, -2.0, c(5.94)),
+        note(t, "→ nhấc lên 1 cm", 600.0, 740.0, 56.0, 2.0, c(7.96)),
     ]
 });
 
 // ─── 8. Summary: trade distance for force ────────────────────────────────
 scene!(Outro, "s08_outro.wav", D8, "Tóm lại, đòn bẩy không làm mình khỏe lên, mà đổi quãng đường để lấy lực. Có điểm tựa với cánh tay đòn đủ dài, chỉ một người thôi cũng nhấc được thứ nặng hơn mình rất nhiều.", |t, ctx| {
     // The child pushes the long end; the boulder rises at "nhấc".
-    let ang = -9.0 * ease(t, c(7.38), 0.6);
+    let ang = -9.0 * ease(t, c(6.46), 0.6);
     let kids = vec![
         on_plank(ctx, "boulder.png", -140.0, 300.0, 0.0),
-        if t >= c(6.84) { on_plank(ctx, "child.png", 520.0, 170.0, 0.0) } else { empty() },
+        if t >= c(5.88) { on_plank(ctx, "child.png", 520.0, 170.0, 0.0) } else { empty() },
     ];
     let lev = lever(ctx, 330.0, 1150.0, 920.0, 240.0, -ang, kids);
     vec![
         title(t, "TÓM LẠI", 22),
-        note(t, "đổi quãng đường", 540.0, 560.0, 60.0, -2.0, c(3.1)),
-        note(t, "để lấy lực", 540.0, 650.0, 60.0, 2.0, c(3.78)),
+        note(t, "đổi quãng đường", 540.0, 560.0, 60.0, -2.0, c(2.3)),
+        note(t, "để lấy lực", 540.0, 650.0, 60.0, 2.0, c(3.0)),
         piece(ctx, t, "wedge.png", 330.0, 1240.0, 180.0, 0.0, 0.0, 23),
         lev,
-        note(t, "nặng hơn mình rất nhiều!", 540.0, 860.0, 50.0, -2.0, c(7.8)),
+        note(t, "nặng hơn mình rất nhiều!", 540.0, 860.0, 50.0, -2.0, c(6.94)),
     ]
 });
 
@@ -561,9 +561,12 @@ impl Video for FframesVidVideo<'_> {
     }
 
     fn render_frame<'a>(&'a self, frame: Frame, ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
+        // Channel logo on the right end of the title strip, clear of the longest title.
+        let logo = ctx.get_image("logo.png").expect("media/logo.png").href();
         fframes::svgr!(
             <svg xmlns="http://www.w3.org/2000/svg" viewBox={format!("0 0 {WIDTH} {HEIGHT}")} width={WIDTH} height={HEIGHT}>
                 {ctx.render_scenes(&frame)}
+                <image href={logo} x="952" y="120" width="112" height="112" opacity="0.96" />
             </svg>
         )
     }
