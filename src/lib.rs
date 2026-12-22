@@ -379,11 +379,11 @@ const D1: f32 = 5.92 + VO + TAIL;
 const D2: f32 = 12.16 + VO + TAIL;
 const D3: f32 = 7.12 + VO + TAIL;
 const D4: f32 = 10.27 + VO + TAIL;
-const D5: f32 = 7.84 + VO + TAIL;
+const D5: f32 = 8.48 + VO + TAIL;
 const D6: f32 = 10.72 + VO + TAIL;
 const D7: f32 = 6.48 + VO + TAIL;
 const D8: f32 = 14.23 + VO + TAIL;
-const D9: f32 = 10.64 + VO + TAIL;
+const D9: f32 = 10.70 + VO + TAIL;
 
 const CAP1: &[(f32, &str)] = &[
     (0.00, "Tai nghe chống ồn thật ra đang phát thêm âm thanh vào tai bạn, thế mà bạn lại thấy im hơn."),
@@ -407,7 +407,7 @@ const CAP4: &[(f32, &str)] = &[
 ];
 const CAP5: &[(f32, &str)] = &[
     (0.00, "Tiếng ồn đẩy màng nhĩ vào thì âm thanh kia kéo ra, tiếng ồn kéo ra thì nó lại đẩy vào."),
-    (4.73, "Hai bên bù cho nhau, màng nhĩ gần như đứng yên, nên bạn thấy im."),
+    (4.87, "Một bên đẩy, một bên kéo, nên màng nhĩ gần như đứng yên, và bạn thấy im."),
 ];
 const CAP6: &[(f32, &str)] = &[
     (0.00, "Thế sao đeo rồi mà vẫn nghe người bên cạnh nói chuyện?"),
@@ -426,8 +426,8 @@ const CAP8: &[(f32, &str)] = &[
 ];
 const CAP9: &[(f32, &str)] = &[
     (0.00, "Tóm lại, tai nghe chống ồn không chỉ bịt tai bạn lại,"),
-    (3.01, "mà còn phát ra một âm thanh ngược với tiếng ồn để hai bên xóa nhau."),
-    (6.81, "Lần tới đeo vào mà thấy im, thì bạn nhớ là nó vẫn đang phát tiếng vào tai bạn đấy."),
+    (3.15, "mà còn phát ra một âm thanh ngược với tiếng ồn, làm tiếng ồn nhỏ hẳn đi."),
+    (7.15, "Lần tới đeo vào mà thấy im, thì bạn nhớ là nó vẫn đang phát tiếng vào tai bạn đấy."),
 ];
 
 // ─── 1. Hook ─────────────────────────────────────────────────────────────
@@ -511,24 +511,24 @@ scene!(Chip, "s04_chip.wav", D4, CAP4, |t, ctx| {
 
 // ─── 5. The two waves cancel at the eardrum ──────────────────────────────
 scene!(Cancel, "s05_cancel.wav", D5, CAP5, |t, _ctx| {
-    let done = ease(t, c(4.82), 0.7);
-    let still = 1.0 - ease(t, c(6.34), 0.4);
-    let second = t >= c(2.58);
+    let done = ease(t, c(4.72), 0.7);
+    let still = 1.0 - ease(t, c(7.02), 0.4);
+    let second = t >= c(2.42);
     vec![
-        title(t, "HAI BÊN XÓA NHAU", 14),
+        title(t, "VÌ SAO LẠI IM?", 14),
         note_c(t, "tiếng ồn", 190.0, 430.0, 60.0, -3.0, 0.1, RED),
         wave(t, 60.0, 1020.0, 530.0, 60.0, 240.0, 0.0, RED, 0.0),
-        note_c(t, "âm thanh của tai nghe", 420.0, 690.0, 60.0, -2.0, c(1.28), BLUE),
-        wave(t, 60.0, 1020.0, 790.0, 60.0, 240.0, 0.5, BLUE, c(1.28)),
-        note(t, "cộng lại: gần như phẳng", 400.0, 985.0, 60.0, -1.5, c(4.82)),
-        wave(t, 60.0, 780.0, 1160.0, 60.0 * (1.0 - done) + 2.0, 240.0, 0.0, INK, c(4.82)),
+        note_c(t, "âm thanh của tai nghe", 420.0, 690.0, 60.0, -2.0, c(1.18), BLUE),
+        wave(t, 60.0, 1020.0, 790.0, 60.0, 240.0, 0.5, BLUE, c(1.18)),
+        note(t, "cộng lại: gần như phẳng", 400.0, 985.0, 60.0, -1.5, c(4.72)),
+        wave(t, 60.0, 780.0, 1160.0, 60.0 * (1.0 - done) + 2.0, 240.0, 0.0, INK, c(4.72)),
         eardrum(t, 860.0, 1160.0, 270.0, 8.0 * still * (t * 9.0).sin(), 0.0),
-        if !second { arrow_c(t, 560.0, 1130.0, 800.0, 1130.0, c(0.46), RED) } else { empty() },
-        if !second { arrow_c(t, 800.0, 1210.0, 560.0, 1210.0, c(1.80), BLUE) } else { empty() },
-        if second && t < c(4.82) { arrow_c(t, 800.0, 1130.0, 560.0, 1130.0, c(2.58), RED) } else { empty() },
-        if second && t < c(4.82) { arrow_c(t, 560.0, 1210.0, 800.0, 1210.0, c(3.60), BLUE) } else { empty() },
+        if !second { arrow_c(t, 560.0, 1130.0, 800.0, 1130.0, c(0.38), RED) } else { empty() },
+        if !second { arrow_c(t, 800.0, 1210.0, 560.0, 1210.0, c(1.66), BLUE) } else { empty() },
+        if second && t < c(4.72) { arrow_c(t, 800.0, 1130.0, 560.0, 1130.0, c(2.42), RED) } else { empty() },
+        if second && t < c(4.72) { arrow_c(t, 560.0, 1210.0, 800.0, 1210.0, c(3.38), BLUE) } else { empty() },
         note(t, "màng nhĩ", 880.0, 1370.0, 58.0, 2.0, 0.3),
-        note(t, "im!", 420.0, 1440.0, 120.0, -5.0, c(7.20)),
+        note(t, "im!", 420.0, 1440.0, 120.0, -5.0, c(7.96)),
     ]
 });
 
@@ -592,26 +592,26 @@ scene!(Bose, "s08_bose.wav", D8, CAP8, |t, ctx| {
 
 // ─── 9. Summary ──────────────────────────────────────────────────────────
 scene!(Outro, "s09_outro.wav", D9, CAP9, |t, ctx| {
-    let flat = 1.0 - ease(t, c(5.64), 0.6);
-    let last = c(6.66);
+    let flat = 1.0 - ease(t, c(5.84), 0.6);
+    let last = c(7.00);
     if t < last {
         vec![
             title(t, "TÓM LẠI", 26),
             piece(ctx, t, "phones.png", 540.0, 660.0, 520.0, 0.0, 0.0, 27),
-            note(t, "bịt tai", 200.0, 480.0, 70.0, -4.0, c(2.02)),
-            note_c(t, "phát âm thanh ngược", 540.0, 1060.0, 72.0, -2.0, c(3.42), BLUE),
-            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.0, RED, c(4.24)),
-            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.5, BLUE, c(3.42)),
-            note(t, "xóa nhau", 540.0, 1430.0, 80.0, 2.0, c(5.64)),
+            note(t, "bịt tai", 200.0, 480.0, 70.0, -4.0, c(1.78)),
+            note_c(t, "phát âm thanh ngược", 540.0, 1060.0, 72.0, -2.0, c(3.28), BLUE),
+            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.0, RED, c(4.08)),
+            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.5, BLUE, c(3.28)),
+            note(t, "nhỏ hẳn đi", 540.0, 1430.0, 80.0, 2.0, c(5.84)),
         ]
     } else {
         vec![
             title(9.0, "TÓM LẠI", 26),
-            wave(t, 330.0, 10.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(8.98)),
-            wave(t, 750.0, 1070.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(8.98)),
+            wave(t, 330.0, 10.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(9.30)),
+            wave(t, 750.0, 1070.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(9.30)),
             piece(ctx, t, "woman.png", 540.0, 960.0, 640.0, 0.0, last, 28),
-            note(t, "im…", 860.0, 560.0, 90.0, 5.0, c(7.46)),
-            note_c(t, "mà vẫn đang phát tiếng!", 540.0, 1410.0, 74.0, -2.0, c(8.98), BLUE),
+            note(t, "im…", 860.0, 560.0, 90.0, 5.0, c(7.76)),
+            note_c(t, "mà vẫn đang phát tiếng!", 540.0, 1410.0, 74.0, -2.0, c(9.30), BLUE),
         ]
     }
 });
