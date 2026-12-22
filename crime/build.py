@@ -28,9 +28,11 @@ CREDIT = {'crime_porch': RAW, 'call_911': RAW, 'bodycam_cash': RAW, 'bodycam_sce
           'RHleoVteuLc': 'KVUE', 'gplcGOPE0l0': 'NewsNation', '_esRu5-f9iU': 'CBS Austin', 'iL-Klzzd2Eo': 'CBS, 48 Hours',
           'WS2q8DGAtdE': 'NBC News', 'HaCCyx1jxj0': 'FloBikes', 'dgCZTXbDsVY': 'Pure Gravel'}
 # Fraction of the source height kept, counted from the top, so station banners fall outside the picture.
-KEEP = {'iL-Klzzd2Eo': .70, 'WS2q8DGAtdE': .78, 'RHleoVteuLc': .74, '_3Y-j8hc1ts': .70, 'IivDnDcuqgI': .78, 'HaCCyx1jxj0': .78, 'dgCZTXbDsVY': .70, 'fox_evidence': .81,
+KEEP = {'iL-Klzzd2Eo': .66, 'WS2q8DGAtdE': .78, 'RHleoVteuLc': .75, '_3Y-j8hc1ts': .70, 'IivDnDcuqgI': .78, 'HaCCyx1jxj0': .78, 'dgCZTXbDsVY': .70, 'fox_evidence': .81,
         'fox_ammo': .80, 'fox_surgery': .80}
 MID = {'crime_porch', 'bodycam_cash', 'bodycam_scene', 'bar_raw', 'colin_raw', 'interview_raw'}  # no banner: crop off the camera's time stamp at the top
+
+BED = {'bodycam_cash', 'bodycam_scene', 'bar_raw', 'colin_raw', 'jeep_raw', 'interview_raw'}  # own sound stays, low, under the narrator
 
 C = lambda src, t, at=0.0: ('clip', src, t, at)     # at = fraction of the sentence where the shot starts
 P = lambda card, at=0.0: ('card', card, 0, at)
@@ -56,7 +58,7 @@ SHOTS = {
     '09_01': [C('iL-Klzzd2Eo', 41), C('iL-Klzzd2Eo', 50.9, .52)], '09_02': [C('iL-Klzzd2Eo', 70)], '09_03': [C('iL-Klzzd2Eo', 54.3)],
     '09_04': [P('yoga1')], '09_05': [P('yoga2')], '09_06': [C('iL-Klzzd2Eo', 95)], '09_07': [P('reply')], '09_08': [C('iL-Klzzd2Eo', 102.6)],
     '09_09': [C('iL-Klzzd2Eo', 128.4)], '09_10': [P('nose')], '09_11': [P('faces')], '09_12': [P('eyes')], '09_13': [P('arrest')],
-    '10_01': [C('_3Y-j8hc1ts', 81.3)], '10_02': [C('_3Y-j8hc1ts', 85.4)], '10_03': [C('RHleoVteuLc', 24)], '10_04': [C('RHleoVteuLc', 27.4)], '10_05': [C('_esRu5-f9iU', 69.2)],
+    '10_01': [C('_3Y-j8hc1ts', 81.3)], '10_02': [C('_3Y-j8hc1ts', 85.4)], '10_03': [C('RHleoVteuLc', 6.2)], '10_05': [C('_esRu5-f9iU', 69.2)],
     '11_01': [C('WS2q8DGAtdE', 70.3)], '11_02': [C('_esRu5-f9iU', 88.1)], '11_03': [C('WS2q8DGAtdE', 78)], '11_04': [P('gps0')],
     '11_05': [P('gps2')], '11_06': [P('gps3')], '11_07': [P('adn')], '11_08': [P('strava')],
     '12_01': [C('_esRu5-f9iU', 85)], '12_02': [P('years')], '12_03': [C('dgCZTXbDsVY', 0.5)], '12_04': [P('ask')],
@@ -71,7 +73,6 @@ BITES = [
     ('06_05', 'interview_raw', 2017.4, 2025.6, None, [(0, 1.5, '"Tôi muốn về lắm chứ.'), (1.5, 8.2, 'Họ còng tay tôi ngay trước nhà, hàng xóm ai cũng thấy."')]),
     ('06_06', 'interview_raw', 2227.0, 2231.2, None, [(0, 4.2, '"Có người thấy xe của cô ở ngay cạnh nhà Moriah."')]),
     ('06_06', 'interview_raw', 2291.0, 2294.2, None, [(0, 3.2, '"Được về thì tôi về."')]),
-    ('10_03', 'RHleoVteuLc', 6, 18, None, []),
     ('12_01', 'gplcGOPE0l0', 58.0, 68.6, None, [(0, 10.6, '"Bồi thẩm đoàn kết luận bị cáo Kaitlin Armstrong phạm tội giết người."')]),
 ]
 
@@ -124,7 +125,7 @@ def plan():
 
 def vf(src):
     k = KEEP.get(src, .8333)   # crop to the 1920x900 picture shape
-    y = 'ih*.115' if src in MID else '0'
+    y = 'ih*.115' if src in MID else 'ih*.2' if src == 'RHleoVteuLc' else '0'
     return f'crop=trunc(ih*{k}*1920/{PIC_H}/2)*2:trunc(ih*{k}/2)*2:(iw-ow)/2:{y},scale=1920:{PIC_H}:flags=lanczos,setsar=1'
 
 
@@ -133,14 +134,15 @@ def pack():
     p = plan()
     def one(i):
         s, n, (k, src, t, _), b = p['shots'][i]; d = n / FPS
-        tag = PACK / 'tags' / f'{i:03d}'; key = f'{k} {src} {t} {n} {b}'   # resume: skip shots that did not change
+        tag = PACK / 'tags' / f'{i:03d}'; key = f'{k} {src} {t} {n} {b} {src in BED}'   # resume: skip shots that did not change
         if k != 'card' and tag.exists() and tag.read_text() == key: return
         for f in PACK.glob(f'[sb]{i:03d}.*'): f.unlink()
         if k == 'card': run(['cp', PNG / f'{src}.png', PACK / f's{i:03d}.png'])
         else:
             run(['ffmpeg', '-v', 'error', '-y', '-ss', t, '-i', HD / f'{src}.mp4', '-t', f'{d + .2:.3f}', '-an', '-vf', f'fps={FPS}', '-threads', 2,
                  '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 16, PACK / f's{i:03d}.mp4'])
-        if b: run(['ffmpeg', '-v', 'error', '-y', '-ss', b[1], '-i', HD / f'{b[0]}.mp4', '-t', f'{d:.3f}', '-vn', '-ac', 2, '-ar', SR, PACK / f'b{i:03d}.wav'])
+        a = b or ((src, t) if src in BED else None)
+        if a: run(['ffmpeg', '-v', 'error', '-y', '-ss', a[1], '-i', HD / f'{a[0]}.mp4', '-t', f'{d:.3f}', '-vn', '-ac', 2, '-ar', SR, PACK / f'b{i:03d}.wav'])
         tag.write_text(key)
     with ThreadPoolExecutor(3) as ex: list(ex.map(one, range(len(p['shots']))))
     for _, w in p['speech']: run(['cp', VO / w, PACK / w])
@@ -182,7 +184,7 @@ def render():
         inp = ['-loop', 1, '-framerate', FPS, '-i', PACK / f's{i:03d}.png'] if k == 'card' else ['-i', PACK / f's{i:03d}.mp4']
         f = f'scale=1920:{PIC_H},setsar=1' if k == 'card' else vf(src)
         run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', f'{f},fps={FPS},tpad=stop=-1:stop_mode=clone,format=yuv420p', '-frames:v', n, '-an', '-c:v', 'libx264',
-             '-preset', 'veryfast', '-crf', 14, '-threads', 2, '-video_track_timescale', 15360, o])
+             '-preset', 'ultrafast', '-crf', 12, '-threads', 2, '-video_track_timescale', 15360, o])
         got = int(run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', o]).strip().strip(','))
         assert got == n, (i, src, got, n)
     with ThreadPoolExecutor(3) as ex: list(ex.map(shot, range(len(p['shots']))))
@@ -200,16 +202,18 @@ def render():
         for j in range(min(len(a), total - o)): mix[o + j] += a[j]
     for s, f in p['speech']: add(PACK / f, s, f'atempo={TEMPO},loudnorm=I=-17:TP=-2:LRA=7')
     for i, (s, n, v, b) in enumerate(p['shots']):
-        if not b: continue
         fade = f'afade=t=in:d=0.05,afade=t=out:st={n / FPS - .25:.2f}:d=0.25'
-        if b[0] in ('crime_porch', 'RHleoVteuLc'):   # keep real dynamics: raise the peak only
+        if not b:
+            if v[1] in BED: add(PACK / f'b{i:03d}.wav', s, f'loudnorm=I=-31:TP=-12:LRA=7,{fade}')
+            continue
+        if b[0] in ('crime_porch',):   # keep real dynamics: raise the peak only
             r = subprocess.run(['ffmpeg', '-i', str(PACK / f'b{i:03d}.wav'), '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
-            peak = float(r.split('max_volume:')[1].split()[0]); add(PACK / f'b{i:03d}.wav', s, f'volume={min(20, (-3 if b[0] == "crime_porch" else -10) - peak):.1f}dB,{fade}')
+            peak = float(r.split('max_volume:')[1].split()[0]); add(PACK / f'b{i:03d}.wav', s, f'volume={min(20, -3 - peak):.1f}dB,{fade}')
         else: add(PACK / f'b{i:03d}.wav', s, f'loudnorm=I={-26 if b[0] == "bodycam_cash" else -18}:TP=-2:LRA=7,{fade}')
     (w / 'mix.f32').write_bytes(mix.tobytes())
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', w / 'v.txt', '-f', 'f32le', '-ar', SR, '-ac', 1, '-i', w / 'mix.f32',
          '-vf', f"pad=1920:1080:0:0:black,subtitles={w / 'subs.ass'}:fontsdir={FONTS}", '-af', 'alimiter=limit=0.89:level=0,pan=stereo|c0=c0|c1=c0',
-         '-c:v', 'libx264', '-preset', 'medium', '-crf', 19, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
+         '-c:v', 'libx264', '-preset', 'faster', '-crf', 18, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
     d = dur(OUT); assert abs(d - p['frames'] / FPS) < .1, d
     print(OUT, round(d, 1), 's', len(p['shots']), 'shots')
 
