@@ -1,0 +1,46 @@
+name: preview
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: ['crime/**', '.github/workflows/crime.yml']
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang nasm pkg-config libfontconfig1-dev libfreetype6-dev \
+            libvulkan-dev mesa-vulkan-drivers libasound2-dev libxkbcommon-dev libwayland-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev ninja-build python3 libx264-dev libx265-dev libvpx-dev libmp3lame-dev libopus-dev libdav1d-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Build
+        run: time cargo build --release --locked
+      - name: Preview stills
+        run: |
+          B=target/release/$(grep -m1 '^name' Cargo.toml | cut -d'"' -f2)
+          ls target/release
+          for b in target/release/*; do [ -x "$b" ] && [ -f "$b" ] && B=$b; done
+          $B timeline
+          $B frame 1s,25%,50%,75%,end || true
+          $B strip 0..100% -n 16 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: |
+            frames/
+            strip.png
+      - name: Render MP4
+        run: |
+          ./target/release/fframes-vid render -o lever.mp4
+          ls -la lever.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: lever.mp4
