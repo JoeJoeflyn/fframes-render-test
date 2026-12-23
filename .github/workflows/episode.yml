@@ -1,0 +1,23 @@
+# Copied to the render repo by `episode.py <slug> render`. Edit it here, not there.
+name: episode
+on:
+  workflow_dispatch:
+permissions:
+  contents: write   # needed to read and write a draft release
+env:
+  GH_TOKEN: ${{ github.token }}
+  WF_PACK: /tmp/wf/pack
+  WF_FONTS: ${{ github.workspace }}/crime/fonts
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: mkdir -p "$WF_PACK" && gh release download crime-pack -p pack.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C "$WF_PACK"
+      - run: time python3 crime/episode.py - part ${{ matrix.k }} 16
+      - run: gh release upload crime-pack "$WF_PACK/part${{ matrix.k }}.mp4" "$WF_PACK/part${{ matrix.k }}.txt" --clobber -R "$GITHUB_REPOSITORY"
