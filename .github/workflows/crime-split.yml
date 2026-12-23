@@ -13,11 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: mkdir -p "$WF_PACK" && gh release download crime-pack -p pack.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C "$WF_PACK"
+      - run: gh release download crime-pack -p fix.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C "$WF_PACK" || true   # only the files changed since pack.tar
       - run: time python3 crime/split.py part ${{ matrix.k }} 16
       - run: gh release upload crime-pack "$WF_PACK/part${{ matrix.k }}.mp4" --clobber -R "$GITHUB_REPOSITORY"
   join:
@@ -30,6 +32,7 @@ jobs:
       - run: |
           mkdir -p "$WF_PACK"
           gh release download crime-pack -p pack.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C "$WF_PACK"
+          gh release download crime-pack -p fix.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C "$WF_PACK" || true
           gh release download crime-pack -p 'part*.mp4' -D "$WF_PACK" -R "$GITHUB_REPOSITORY"
       - run: time python3 crime/split.py join 16
       - run: gh release upload crime-pack "$WF_OUT" --clobber -R "$GITHUB_REPOSITORY"

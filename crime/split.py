@@ -28,6 +28,8 @@ WALK, GYM, TIGHT, BUS = (.47, .27, .435), (.66, 0, .14), (.5, .02, .24), (.64, .
 MAIL, FACE = (.71, .1, None), (.65, .09, None)
 SLIDE = (0, .1, 1, .57)   # four numbers = left, top, width, height of a piece shown whole in a frame
 CLEAN = {'tv_call': 'highpass=f=250,lowpass=f=3600,afftdn=nr=18:nf=-38', 'dolce': 'highpass=f=250,lowpass=f=3600,afftdn=nr=14:nf=-32'}   # faint recordings: less noise, words untouched
+# a colour change between shots restarts ffmpeg's filters and drops frames, so every shot gets the same tags
+BT709 = 'setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709'
 BED = {'arrest', 'arrest2'}   # own sound stays, low, under the narrator
 
 C = lambda src, t, at=0.0, crop=None: ('clip', src, t, at, crop)     # at = fraction of the sentence where the shot starts
@@ -188,14 +190,14 @@ def part(k, N):
         s, n, (kind, src, _, _, crop) = p['shots'][i]; o = w / f'{i:03d}.mp4'
         inp = ['-loop', 1, '-framerate', FPS, '-i', PACK / f's{i:03d}.png'] if kind == 'card' else ['-i', PACK / f's{i:03d}.mp4']
         f = f'scale=1920:{PIC_H},setsar=1' if kind == 'card' else vf(src, crop)
-        run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', f'{f},fps={FPS},tpad=stop=-1:stop_mode=clone,format=yuv420p', '-frames:v', n, '-an', '-c:v', 'libx264',
+        run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', f'{f},fps={FPS},tpad=stop=-1:stop_mode=clone,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,{BT709}', '-frames:v', n, '-an', '-c:v', 'libx264',
              '-preset', 'ultrafast', '-crf', 12, '-threads', 2, '-video_track_timescale', 15360, o])
         assert count(o) == n, (i, src, count(o), n)
     with ThreadPoolExecutor(3) as ex: list(ex.map(shot, range(lo, hi)))
     (w / 'v.txt').write_text(''.join(f"file '{i:03d}.mp4'\n" for i in range(lo, hi)))
     o = PACK / f'part{k}.mp4'
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', w / 'v.txt', '-an',
-         '-vf', f"pad=1920:1080:0:0:black,setpts=N/{FPS}/TB+{t0 / FPS}/TB,subtitles={w / 'subs.ass'}:fontsdir={FONTS},setpts=N/{FPS}/TB",
+         '-vf', f"pad=1920:1080:0:0:black,setpts=PTS+{t0 / FPS}/TB,subtitles={w / 'subs.ass'}:fontsdir={FONTS},setpts=PTS-{t0 / FPS}/TB",
          '-c:v', 'libx264', '-preset', 'faster', '-crf', 19, '-pix_fmt', 'yuv420p', '-video_track_timescale', 15360, o])
     assert count(o) == frames, (count(o), frames); print('part', k, frames, 'frames')
 
