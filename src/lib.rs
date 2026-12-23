@@ -320,7 +320,7 @@ fn field<'a>(t: f32, xs: &[f32], y0: f32, y1: f32, at: f32) -> Svgr<'a> {
 
 /// Power cord from the plug to the back of the stove, with electricity running along it.
 fn cord<'a>(t: f32, at: f32) -> Svgr<'a> {
-    let (p, q) = ([243.0_f32, 330.0, 120.0, 190.0], [649.0_f32, 700.0, 810.0, 965.0]);
+    let (p, q) = ([278.0_f32, 350.0, 130.0, 190.0], [649.0_f32, 700.0, 810.0, 965.0]);
     let d = format!("M{},{} C{},{} {},{} {},{}", p[0], q[0], p[1], q[1], p[2], q[2], p[3], q[3]);
     let bez = |v: &[f32; 4], u: f32| {
         let w = 1.0 - u;
@@ -656,11 +656,12 @@ scene!(Coil, "s04_coil.wav", D4, CAP4, |t, ctx| {
     vec![
         title(t, "ĐIỆN Ở ĐÂU RA?", 13),
         note_c(t, "điện trong đáy nồi ở đâu ra?", 540.0, 395.0, 68.0, -1.0, c(3.34), BLUE),
-        note(t, "bếp: có cắm điện", 255.0, 545.0, 54.0, -2.0, 0.1),
+        note(t, "bếp: có cắm điện", 290.0, 540.0, 54.0, -2.0, 0.1),
         cord(t, c(0.50)),
-        piece(ctx, t, "plug.png", 135.0, 640.0, 230.0, 0.0, 0.0, 14),
-        note(t, "nồi: không có dây điện", 765.0, 505.0, 54.0, 1.0, c(1.92)),
-        arrow(t, 800.0, 560.0, 690.0, 700.0, c(1.92)),
+        piece(ctx, t, "plug.png", 170.0, 640.0, 230.0, 0.0, 0.0, 14),
+        note(t, "nồi: không có", 875.0, 610.0, 48.0, 1.0, c(1.92)),
+        note(t, "dây điện", 875.0, 672.0, 48.0, 1.0, c(1.92)),
+        arrow(t, 865.0, 720.0, 770.0, 780.0, c(1.92)),
         piece(ctx, t, "hob.png", 540.0, 1000.0, 860.0, 0.0, 0.0, 15),
         piece(ctx, t, "coil.png", 540.0, 1072.0, 560.0, 0.0, c(6.70), 16),
         piece(ctx, t, "pot.png", 540.0, 815.0, 430.0, 0.0, 0.0, 17),
