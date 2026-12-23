@@ -35,6 +35,9 @@ jobs:
           $B timeline
           $B frame 1s,25%,50%,75%,end || true
           $B strip 0..100% -n 16 || true
+          $B inspect --all-frames > inspect.txt 2>&1 || true
+          N=$($B --json timeline | python3 -c 'import json,sys; d=json.load(sys.stdin); json.dump(d, open("timeline.json","w")); print(len(d["scenes"]))')
+          for i in $(seq 0 $((N-1))); do $B strip "#$i" -n 8 -o scene-$i.png & done; wait
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -42,11 +45,17 @@ jobs:
           path: |
             frames/
             strip.png
+            scene-*.png
+            timeline.json
+            inspect.txt
+      # a push only makes stills; run the workflow by hand for the MP4
       - name: Render MP4
+        if: github.event_name == 'workflow_dispatch'
         run: |
           ./target/release/fframes-vid render -o lever.mp4
           ls -la lever.mp4
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: video
           path: lever.mp4

@@ -1,7 +1,7 @@
-//! Tai nghe chống ồn: Vox-style paper collage, 1080x1920 @ 30 fps.
-//! Flow cutouts on kraft paper, stepped (10 fps) motion, captions changing sentence by sentence.
+//! Bếp từ: Vox-style paper collage, 1080x1920 @ 30 fps.
+//! Flow cutouts on kraft paper, stepped (10 fps) motion. Blue is always electricity, orange is always heat.
 //! Cue times are scene-local seconds = 0.15 s audio offset + Whisper t0
-//! (apps/tech-short/timings/tai-nghe-chong-on-vox.json).
+//! (apps/tech-short/timings/bep-tu-vox.json).
 use fframes::{
     AudioMap, AudioTimestamp::*, AudioTrack, Color, Duration, FFramesContext, FontQuery, Frame,
     Overlap, Scene, Scenes, Svgr, Video, include_media_dir,
@@ -20,6 +20,7 @@ const ARROW: &str = "#D4402B";
 const CREAM: &str = "#F6EBD3";
 const BLUE: &str = "#1F5F99";
 const INK: &str = "#3A2614";
+const HEAT: &str = "#CF4413";
 
 const VO: f32 = 0.15; // voice track start inside each scene
 const TAIL: f32 = 0.5;
@@ -64,22 +65,26 @@ fn ease(t: f32, at: f32, dur: f32) -> f32 {
 
 fn dims(name: &str) -> (f32, f32) {
     match name {
-        "car.png" => (462.0, 266.0),
-        "chip.png" => (332.0, 331.0),
-        "cup.png" => (255.0, 329.0),
-        "door.png" => (196.0, 362.0),
-        "ear.png" => (391.0, 630.0),
-        "lady.png" => (470.0, 686.0),
-        "man.png" => (471.0, 705.0),
-        "mic.png" => (324.0, 323.0),
-        "phones.png" => (304.0, 325.0),
-        "pilot.png" => (390.0, 327.0),
-        "plane.png" => (590.0, 176.0),
-        "scooter.png" => (448.0, 327.0),
-        "seat.png" => (347.0, 330.0),
-        "speaker.png" => (329.0, 330.0),
-        "talker.png" => (398.0, 325.0),
-        "woman.png" => (646.0, 656.0),
+        "alu.png" => (544.0, 285.0),
+        "burner.png" => (531.0, 248.0),
+        "bus.png" => (572.0, 209.0),
+        "clay.png" => (544.0, 294.0),
+        "coil.png" => (562.0, 192.0),
+        "copper.png" => (545.0, 283.0),
+        "dryer.png" => (487.0, 529.0),
+        "egg.png" => (575.0, 261.0),
+        "glass.png" => (534.0, 294.0),
+        "hand.png" => (456.0, 183.0),
+        "hob.png" => (853.0, 187.0),
+        "ice.png" => (283.0, 306.0),
+        "iron.png" => (555.0, 289.0),
+        "magnet.png" => (268.0, 325.0),
+        "newspaper.png" => (1184.0, 146.0),
+        "plug.png" => (324.0, 143.0),
+        "pot.png" => (597.0, 358.0),
+        "stove53.png" => (407.0, 527.0),
+        "stove70.png" => (407.0, 526.0),
+        "women.png" => (513.0, 325.0),
         _ => (100.0, 100.0),
     }
 }
@@ -119,6 +124,11 @@ fn backdrop<'a>(ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
                 <filter id="sh" x="-20%" y="-20%" width="140%" height="160%">
                     <feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#5a3a1a" flood-opacity="0.42" />
                 </filter>
+                <linearGradient id="heat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FF8A2B" stop-opacity="0" />
+                    <stop offset="0.6" stop-color="#FF6A1A" stop-opacity="0.75" />
+                    <stop offset="1" stop-color="#FFB23D" stop-opacity="1" />
+                </linearGradient>
             </defs>
             <rect width={WIDTH} height={HEIGHT} fill="#d9b98a" />
             <image href={paper} width={WIDTH} height={HEIGHT} preserveAspectRatio="xMidYMid slice" />
@@ -199,85 +209,181 @@ fn arrow_c<'a>(t: f32, x1: f32, y1: f32, x2: f32, y2: f32, at: f32, color: &'sta
     )
 }
 
-/// Points of a sound wave drawn from x0 to x1; `f` gives the height at a distance along it.
-fn wave_path(x0: f32, x1: f32, y: f32, f: impl Fn(f32) -> f32) -> String {
-    let n = 90;
+/// Fade a layer without moving it.
+fn fade<'a>(o: f32, s: Svgr<'a>) -> Svgr<'a> {
+    fframes::svgr!(<g opacity={o.clamp(0.0, 1.0)}>{s}</g>)
+}
+
+/// Heat: orange glow climbing `h` px from the bottom edge `yb` of a pot.
+fn glow<'a>(t: f32, x: f32, yb: f32, w: f32, h: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let o = ease(t, at, 0.8) * (0.88 + 0.12 * (t * 6.0).sin());
+    fframes::svgr!(<rect x={x - w / 2.0} y={yb - h} width={w} height={h} rx="22" fill="url(#heat)" opacity={o} />)
+}
+
+/// Steam curling up from (x, y).
+fn steam<'a>(t: f32, x: f32, y: f32, w: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let v: Vec<Svgr> = (0..5)
+        .map(|k| {
+            let u = ((t - at) * 0.6 + k as f32 * 0.37).fract();
+            let x0 = x + (k as f32 / 4.0 - 0.5) * w;
+            let y0 = y - u * 90.0;
+            let o = (1.0 - u) * ((t - at) * 2.0).min(1.0);
+            let d = format!("M{x0},{y0} q-26,-28 0,-56 q26,-28 0,-56");
+            fframes::svgr!(<path d={d} fill="none" stroke="#FFFDF6" stroke-width="17" stroke-linecap="round" opacity={o} />)
+        })
+        .collect();
+    fframes::svgr!(<g>{v}</g>)
+}
+
+fn flame<'a>(x: f32, y: f32, h: f32, hot: bool, o: f32) -> Svgr<'a> {
+    let shape = |k: f32| {
+        let (w, h) = (h * 0.34 * k, h * k);
+        format!("M{},{y} Q{},{} {x},{} Q{},{} {},{y} Q{x},{} {},{y} Z", x - w * 0.7, x - w * 1.5, y - h * 0.45, y - h, x + w * 1.5, y - h * 0.45, x + w * 0.7, y + h * 0.12, x - w * 0.7)
+    };
+    let (outer, inner) = if hot { ("#E8571C", "#FFC23D") } else { ("#A99B86", "#CDBFA8") };
+    fframes::svgr!(
+        <g opacity={o}>
+            <path d={shape(1.0)} fill={outer} filter="url(#sh)" />
+            <path d={shape(0.55)} fill={inner} />
+        </g>
+    )
+}
+
+/// Row of flickering paper flames, `spread` px wide.
+fn flames<'a>(t: f32, x: f32, y: f32, spread: f32, h: f32, n: u32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let v: Vec<Svgr> = (0..n)
+        .map(|k| {
+            let fx = x + (k as f32 / (n - 1) as f32 - 0.5) * spread;
+            let fh = h * ease(t, at, 0.3) * (0.78 + 0.4 * hash(k + 40, (t * 10.0).round() as u32));
+            flame(fx, y, fh, true, 1.0)
+        })
+        .collect();
+    fframes::svgr!(<g>{v}</g>)
+}
+
+/// Electricity running round a loop. Blue is always electricity.
+fn current<'a>(t: f32, x: f32, y: f32, rx: f32, ry: f32, speed: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let dots: Vec<Svgr> = (0..6)
+        .map(|k| {
+            let a = std::f32::consts::TAU * (k as f32 / 6.0 + t * speed);
+            fframes::svgr!(<circle cx={x + rx * a.cos()} cy={y + ry * a.sin()} r="11" fill={BLUE} stroke={CREAM} stroke-width="4" />)
+        })
+        .collect();
+    fframes::svgr!(
+        <g opacity={ease(t, at, 0.3)}>
+            <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke={CREAM} stroke-width="13" />
+            <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke={BLUE} stroke-width="7" />
+            {dots}
+        </g>
+    )
+}
+
+/// Magnetic pull through the pot base: arrows that keep flipping up and down.
+fn field<'a>(t: f32, xs: &[f32], y0: f32, y1: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let up = ((t - at) * 2.5) as i32 % 2 == 0;
+    let (a, b, s) = if up { (y0, y1, 1.0) } else { (y1, y0, -1.0) };
+    let v: Vec<Svgr> = xs
+        .iter()
+        .map(|&x| {
+            let head = format!("{x},{} {},{} {},{}", b - 14.0 * s, x - 20.0, b + 20.0 * s, x + 20.0, b + 20.0 * s);
+            fframes::svgr!(
+                <g>
+                    <line x1={x} y1={a} x2={x} y2={b + 14.0 * s} stroke={CREAM} stroke-width="17" stroke-linecap="round" />
+                    <line x1={x} y1={a} x2={x} y2={b + 14.0 * s} stroke={INK} stroke-width="9" stroke-linecap="round" />
+                    <polygon points={head} fill={INK} stroke={CREAM} stroke-width="4" />
+                </g>
+            )
+        })
+        .collect();
+    fframes::svgr!(<g opacity={ease(t, at, 0.3)}>{v}</g>)
+}
+
+fn cross<'a>(t: f32, x: f32, y: f32, s: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let p = 2.0 * ease(t, at, 0.3) - 1.0;
+    let d = format!("M{},{} L{},{} M{},{} L{},{}", x - s, y - s, x + s * p, y + s * p, x + s, y - s, x - s * p, y + s * p);
+    fframes::svgr!(<path d={d} fill="none" stroke={ARROW} stroke-width="20" stroke-linecap="round" />)
+}
+
+/// Dryer wire at y: grey, then glowing as `heat` goes to 1, with electricity running along it.
+fn wire<'a>(t: f32, x0: f32, x1: f32, y: f32, heat: f32, run: bool, seed: u32) -> Svgr<'a> {
+    let n = 14;
+    let zig = |i: usize| (x0 + (x1 - x0) * i as f32 / n as f32, y + if i % 2 == 0 { -20.0 } else { 20.0 });
     let mut d = String::new();
     for i in 0..=n {
-        let x = x0 + (x1 - x0) * i as f32 / n as f32;
-        d.push_str(&format!("{}{x},{} ", if i == 0 { "M" } else { "L" }, y + f((x - x0).abs())));
+        let (x, y) = zig(i);
+        d.push_str(&format!("{}{x},{y} ", if i == 0 { "M" } else { "L" }));
     }
-    d
-}
-
-/// Steady sound wave travelling from x0 towards x1. `phase` is in turns: 0.5 is the exact opposite wave.
-fn wave<'a>(t: f32, x0: f32, x1: f32, y: f32, amp: f32, len: f32, phase: f32, color: &'static str, at: f32) -> Svgr<'a> {
-    if t < at {
-        return empty();
-    }
-    let end = x0 + (x1 - x0) * ease(t, at, 0.5).max(0.02);
-    let d = wave_path(x0, end, y, |s| amp * ((s / len - t * 1.4 + phase) * std::f32::consts::TAU).sin());
-    fframes::svgr!(<path d={d} fill="none" stroke={color} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />)
-}
-
-/// Uneven sound: speech keeps changing, a horn (`burst`) is silence and then a jolt.
-fn rough<'a>(t: f32, x0: f32, x1: f32, y: f32, amp: f32, burst: bool, at: f32) -> Svgr<'a> {
-    if t < at {
-        return empty();
-    }
-    let end = x0 + (x1 - x0) * ease(t, at, 0.5).max(0.02);
-    let d = wave_path(x0, end, y, |s| {
-        let u = s / 100.0 - t * 1.2;
-        if burst {
-            let k = (u / 3.2).rem_euclid(1.0);
-            if k > 0.62 { amp * (u * 22.0).sin() } else { 0.0 }
-        } else {
-            amp * 0.45 * ((u * 5.1).sin() + (u * 8.7 + 1.0).sin() * (u * 1.7).cos() + 0.5 * (u * 13.3).sin())
-        }
-    });
-    fframes::svgr!(<path d={d} fill="none" stroke={RED} stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />)
-}
-
-/// Ear canal in cross-section: two skin-coloured walls leading to the eardrum.
-fn canal<'a>(t: f32, at: f32) -> Svgr<'a> {
-    let (_, o) = drop_in(t, at);
+    let mix = |a: f32, b: f32| (a + (b - a) * heat) as u8;
+    let col = format!("#{:02x}{:02x}{:02x}", mix(150.0, 255.0), mix(146.0, 92.0), mix(140.0, 28.0));
+    let dots: Vec<Svgr> = (0..if run { 3 } else { 0 })
+        .map(|k| {
+            let u = (t * 0.7 + k as f32 / 3.0 + seed as f32 * 0.21).fract() * n as f32;
+            let (a, b) = (zig(u as usize), zig((u as usize + 1).min(n)));
+            let f = u.fract();
+            fframes::svgr!(<circle cx={a.0 + (b.0 - a.0) * f} cy={a.1 + (b.1 - a.1) * f} r="10" fill="#4FA3E8" stroke={CREAM} stroke-width="3" />)
+        })
+        .collect();
     fframes::svgr!(
-        <g opacity={o}>
-            <path d="M60,985 Q400,1010 745,995 L745,960 Q400,975 60,940 Z" fill="#D99A7C" filter="url(#sh)" />
-            <path d="M60,1275 Q400,1250 745,1265 L745,1300 Q400,1285 60,1320 Z" fill="#D99A7C" filter="url(#sh)" />
+        <g>
+            <path d={d.clone()} fill="none" stroke="#FF6A1A" stroke-width="30" stroke-linejoin="round" opacity={0.35 * heat} />
+            <path d={d} fill="none" stroke={col} stroke-width="10" stroke-linejoin="round" />
+            {dots}
         </g>
     )
 }
 
-/// Eardrum seen from the side: a thin skin bulging by `push` px.
-fn eardrum<'a>(t: f32, x: f32, y: f32, h: f32, push: f32, at: f32) -> Svgr<'a> {
+/// Ten parts of heat; the first `kept` stay hot after `cut`, the rest go cold.
+fn tenths<'a>(t: f32, x: f32, y: f32, kept: f32, at: f32, cut: f32) -> Svgr<'a> {
     if t < at {
         return empty();
     }
-    let (_, o) = drop_in(t, at);
-    let d = format!("M{x},{} Q{},{y} {x},{}", y - h / 2.0, x + 2.0 * push, y + h / 2.0);
+    let v: Vec<Svgr> = (0..10)
+        .map(|i| {
+            let (fx, fy) = (x + (i % 5) as f32 * 115.0, y + (i / 5) as f32 * 130.0);
+            let o = ((t - at) * 12.0 - i as f32).clamp(0.0, 1.0);
+            let part = (kept - i as f32).clamp(0.0, 1.0);
+            let lost = if t < cut { 0.0 } else { ease(t, cut, 0.5) * (1.0 - part) };
+            fframes::svgr!(<g opacity={o}>{flame(fx, fy, 100.0, false, 0.75)}{flame(fx, fy, 100.0, true, 1.0 - lost)}</g>)
+        })
+        .collect();
+    fframes::svgr!(<g>{v}</g>)
+}
+
+/// Red text on a cream paper strip, for words that sit on top of a photo.
+fn stamp<'a>(t: f32, text: &'static str, x: f32, y: f32, w: f32, size: f32, rot: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let (e, o) = drop_in(t, at);
+    let tr = format!("translate({x} {y}) rotate({rot}) scale({})", 0.6 + 0.4 * e);
     fframes::svgr!(
-        <g opacity={o}>
-            <path d={d.clone()} fill="none" stroke={CREAM} stroke-width="34" stroke-linecap="round" filter="url(#sh)" />
-            <path d={d} fill="none" stroke="#B9604A" stroke-width="20" stroke-linecap="round" />
+        <g transform={tr} opacity={o}>
+            <rect x={-w / 2.0} y={-size * 0.95} width={w} height={size * 1.45} rx="6" fill={CREAM} filter="url(#sh)" />
+            <text x="0" y="0" font-family={HAND} font-size={size} font-weight="700" fill={RED} stroke={RED} stroke-width="2" text-anchor="middle">{text}</text>
         </g>
     )
 }
 
-fn floor_line<'a>(y: f32) -> Svgr<'a> {
-    fframes::svgr!(<line x1="40" y1={y} x2="1040" y2={y} stroke={INK} stroke-width="8" stroke-linecap="round" opacity="0.6" />)
-}
-
-/// Door standing on (hinge x, floor y): edge-on when shut, swinging towards the viewer as `open` goes to 1.
-fn door<'a>(ctx: &FFramesContext<'a, '_>, x: f32, floor: f32, h: f32, open: f32) -> Svgr<'a> {
-    let img = ctx.get_image("door.png").expect("media/door.png").href();
-    let w = 58.0 + 250.0 * open;
-    let tr = format!("translate({x} {floor}) skewY({})", 9.0 * open);
-    fframes::svgr!(
-        <g transform={tr}>
-            <image href={img} x="0" y={-h} width={w} height={h} preserveAspectRatio="none" filter="url(#sh)" />
-        </g>
-    )
+fn rule<'a>(x1: f32, y1: f32, x2: f32, y2: f32) -> Svgr<'a> {
+    fframes::svgr!(<line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} stroke-width="6" stroke-linecap="round" opacity="0.35" />)
 }
 
 /// Cream caption strip, bottom anchored 180 px from the frame bottom, words wrapped.
@@ -375,264 +481,356 @@ macro_rules! scene {
 }
 
 // Scene lengths (audio + offset + tail) for the camera push.
-const D1: f32 = 5.92 + VO + TAIL;
-const D2: f32 = 12.16 + VO + TAIL;
-const D3: f32 = 7.12 + VO + TAIL;
-const D4: f32 = 10.27 + VO + TAIL;
-const D5: f32 = 8.48 + VO + TAIL;
-const D6: f32 = 10.72 + VO + TAIL;
-const D7: f32 = 6.48 + VO + TAIL;
-const D8: f32 = 14.23 + VO + TAIL;
-const D9: f32 = 10.70 + VO + TAIL;
+const D1: f32 = 7.76 + VO + TAIL;
+const D2: f32 = 9.20 + VO + TAIL;
+const D3: f32 = 11.59 + VO + TAIL;
+const D4: f32 = 10.70 + VO + TAIL;
+const D5: f32 = 15.41 + VO + TAIL;
+const D6: f32 = 19.40 + VO + TAIL;
+const D7: f32 = 11.01 + VO + TAIL;
+const D8: f32 = 16.34 + VO + TAIL;
+const D9: f32 = 11.51 + VO + TAIL;
 
 const CAP1: &[(f32, &str)] = &[
-    (0.00, "Tai nghe chống ồn thật ra đang phát thêm âm thanh vào tai bạn, thế mà bạn lại thấy im hơn."),
-    (5.13, "Nghe vô lý đúng không?"),
+    (0.00, "Đặt một tờ báo lên bếp từ, rồi đặt nồi nước lên trên tờ báo."),
+    (3.61, "Bật bếp một lúc, nước trong nồi sôi sùng sục, mà tờ báo vẫn không cháy."),
+    (7.17, "Sao lại thế nhỉ?"),
 ];
 const CAP2: &[(f32, &str)] = &[
-    (0.00, "Muốn hiểu thì phải biết tiếng động là gì đã."),
-    (2.39, "Khi xe máy nổ, nó làm không khí xung quanh rung lên."),
-    (5.03, "Không khí rung tới tai, cứ đẩy vào rồi lại kéo ra cái màng nhĩ, là lớp da mỏng nằm bên trong tai."),
-    (10.19, "Màng nhĩ rung theo, thế là bạn nghe thấy tiếng."),
+    (0.00, "Với bếp ga, ngọn lửa nóng trước, rồi lửa mới làm nóng cái nồi."),
+    (4.05, "Bếp từ thì khác. Nó không có lửa, mặt bếp cũng không tự nóng lên."),
+    (7.57, "Nó làm cho chính cái đáy nồi tự nóng."),
 ];
 const CAP3: &[(f32, &str)] = &[
-    (0.00, "Giờ bạn thử nghĩ tới một cánh cửa."),
-    (2.03, "Một người đẩy thì cửa mở ra."),
-    (3.49, "Nhưng nếu có người đứng bên kia đẩy lại, mạnh y như vậy, thì cánh cửa đứng yên."),
+    (0.00, "Muốn hiểu thì bạn nhìn vào bên trong cái máy sấy tóc."),
+    (2.87, "Trong đó có mấy sợi dây kim loại."),
+    (4.49, "Khi bật máy, điện chạy qua, dây cản điện lại, nên dây nóng đỏ lên."),
+    (8.47, "Đáy nồi trên bếp từ cũng nóng lên vì có điện chạy bên trong như thế."),
 ];
 const CAP4: &[(f32, &str)] = &[
-    (0.00, "Tai nghe chống ồn cũng làm như thế."),
-    (2.21, "Trên tai nghe có mấy cái micro nhỏ xíu để nghe tiếng ồn xung quanh."),
-    (5.83, "Con chip bên trong tính thật nhanh, rồi cho loa phát ra một âm thanh ngược hẳn với tiếng ồn đó."),
+    (0.00, "Nhưng cái nồi đâu có cắm điện, vậy điện ở đâu ra?"),
+    (2.69, "Ngay dưới mặt kính của bếp có một cuộn dây đồng."),
+    (5.01, "Khi điện chạy qua, cuộn dây biến thành một cái nam châm."),
+    (7.93, "Nam châm này đổi chiều liên tục, mấy chục nghìn lần mỗi giây."),
 ];
 const CAP5: &[(f32, &str)] = &[
-    (0.00, "Tiếng ồn đẩy màng nhĩ vào thì âm thanh kia kéo ra, tiếng ồn kéo ra thì nó lại đẩy vào."),
-    (4.87, "Một bên đẩy, một bên kéo, nên màng nhĩ gần như đứng yên, và bạn thấy im."),
+    (0.00, "Khi một cái nam châm cứ đổi chiều như vậy ở sát miếng kim loại, trong miếng kim loại sẽ tự sinh ra dòng điện."),
+    (5.53, "Thế là trong đáy nồi có những dòng điện chạy vòng vòng."),
+    (8.41, "Đáy nồi cản chúng lại, nên nóng lên, rồi làm nóng nước."),
+    (11.79, "Còn tờ báo không phải kim loại, trong nó không có dòng điện nào, nên nó không tự nóng lên."),
 ];
 const CAP6: &[(f32, &str)] = &[
-    (0.00, "Thế sao đeo rồi mà vẫn nghe người bên cạnh nói chuyện?"),
-    (2.75, "Vì tiếng động cơ máy bay cứ ù ù đều đều, nên tai nghe dễ chặn."),
-    (6.45, "Còn tiếng nói thì thay đổi liên tục, tiếng còi xe thì bất ngờ, con chip không theo kịp."),
+    (0.00, "Đó cũng là lý do bếp từ kén nồi."),
+    (2.33, "Nồi đất, nồi thủy tinh không cho điện chạy qua, nên không nóng."),
+    (5.83, "Nồi nhôm, nồi đồng thì ngược lại, điện chạy qua quá dễ, gần như không bị cản, nên cũng chẳng nóng được mấy."),
+    (11.55, "Hợp nhất là nồi có đáy bằng sắt, hoặc loại thép hút nam châm."),
+    (14.95, "Trước khi mua nồi, bạn cứ lấy cục nam châm thử vào đáy."),
+    (17.81, "Nam châm hít chặt thì thường là dùng được."),
 ];
 const CAP7: &[(f32, &str)] = &[
-    (0.00, "Mấy tiếng đó chủ yếu phải nhờ miếng đệm bịt kín quanh tai cản bớt."),
-    (3.63, "Cho nên đeo không khít thì tai nghe đắt tiền mấy cũng chống ồn kém đi."),
+    (0.00, "Nấu bếp ga, lửa tỏa ra xung quanh rất nhiều."),
+    (2.41, "Cứ 10 phần nhiệt thì chỉ khoảng 3 phần vào được đồ ăn."),
+    (5.05, "Còn bếp từ làm nóng thẳng đáy nồi, nên được hơn 8 phần."),
+    (8.51, "Vì thế nấu nhanh hơn, mà bếp cũng đỡ nóng hơn."),
 ];
 const CAP8: &[(f32, &str)] = &[
-    (0.00, "Năm 1978, ông Bose, chủ hãng loa Bose, đeo tai nghe trên máy bay mà tiếng động cơ ồn quá,"),
-    (6.29, "nghe nhạc rất chán."),
-    (7.55, "Thế là ông nảy ra ý làm tai nghe chống ồn."),
-    (9.75, "Hơn 10 năm sau, hãng của ông mới bán ra chiếc đầu tiên, và đó là loại dành cho phi công."),
+    (0.00, "Năm 1953, hãng xe hơi Mỹ General Motors mang một cái bếp lạ đi biểu diễn."),
+    (5.85, "Họ rán chín một quả trứng, trong khi cốc kem đặt ngay trên mặt bếp vẫn đông cứng."),
+    (10.23, "Người xem mê lắm, nhưng cái bếp đó không bao giờ được bán."),
+    (13.17, "Phải gần 20 năm sau, một hãng khác mới bắt đầu làm bếp từ để bán."),
 ];
 const CAP9: &[(f32, &str)] = &[
-    (0.00, "Tóm lại, tai nghe chống ồn không chỉ bịt tai bạn lại,"),
-    (3.15, "mà còn phát ra một âm thanh ngược với tiếng ồn, làm tiếng ồn nhỏ hẳn đi."),
-    (7.15, "Lần tới đeo vào mà thấy im, thì bạn nhớ là nó vẫn đang phát tiếng vào tai bạn đấy."),
+    (0.00, "Tóm lại, bếp từ không đốt nóng cái nồi, mà làm cho cái nồi tự nóng lên."),
+    (4.71, "Nhưng nấu xong thì đừng vội đặt tay lên bếp nhé."),
+    (7.25, "Mặt kính không tự nóng, nhưng nó bị cái nồi nóng truyền nhiệt sang, nên vẫn làm bạn bỏng được đấy."),
 ];
 
-// ─── 1. Hook ─────────────────────────────────────────────────────────────
+// ─── 1. Newspaper under a boiling pot ────────────────────────────────────
 scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
-    // Noise reaches both ears; the headphones add blue sound and everything goes quiet.
-    let calm = 1.0 - ease(t, c(3.98), 0.6);
+    let boil = c(4.78);
+    let jig = if t >= boil { 4.0 * (t * 37.0).sin() } else { 0.0 };
     vec![
-        title(t, "TAI NGHE CHỐNG ỒN", 1),
-        wave(t, 10.0, 330.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.0, RED, 0.0),
-        wave(t, 1070.0, 750.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.0, RED, 0.0),
-        wave(t, 10.0, 330.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.40)),
-        wave(t, 1070.0, 750.0, 900.0, 62.0 * calm + 2.0, 130.0, 0.5, BLUE, c(1.40)),
-        piece(ctx, t, "woman.png", 540.0, 960.0, 640.0, 0.0, 0.0, 2),
-        note_c(t, "tiếng ồn", 170.0, 780.0, 58.0, -4.0, 0.3, RED),
-        note_c(t, "thêm âm thanh", 540.0, 520.0, 72.0, -2.0, c(1.40), BLUE),
-        note(t, "mà lại im hơn?", 540.0, 1410.0, 80.0, -2.0, c(3.98)),
+        title(t, "BÁO KHÔNG CHÁY?", 1),
+        piece(ctx, t, "hob.png", 540.0, 1200.0, 920.0, 0.0, 0.0, 2),
+        piece(ctx, t, "newspaper.png", 540.0, 1128.0, 820.0, 0.0, c(0.42), 3),
+        piece(ctx, t, "pot.png", 540.0 + jig, 967.0, 600.0, 0.0, c(1.64), 4),
+        steam(t, 540.0, 770.0, 330.0, boil),
+        note(t, "bật bếp", 190.0, 1375.0, 60.0, -3.0, c(3.46)),
+        note_c(t, "nước sôi!", 215.0, 620.0, 72.0, -4.0, boil, HEAT),
+        note(t, "báo không cháy!", 730.0, 1385.0, 72.0, -2.0, c(5.94)),
+        arrow(t, 850.0, 1320.0, 890.0, 1180.0, c(5.94)),
+        note(t, "?", 880.0, 640.0, 230.0, 8.0, c(7.02)),
+        note(t, "(đừng thử ở nhà)", 540.0, 1470.0, 44.0, 0.0, c(1.64)),
     ]
 });
 
-// ─── 2. What sound is ────────────────────────────────────────────────────
-scene!(Sound, "s02_sound.wav", D2, CAP2, |t, ctx| {
-    let shake = if t >= c(10.04) || t >= c(5.98) { (t * 9.0).sin() } else { 0.0 };
-    let zoom = t >= c(4.88);
+// ─── 2. Gas against induction ────────────────────────────────────────────
+scene!(Gas, "s02_gas.wav", D2, CAP2, |t, ctx| {
+    let ind = c(3.90);
     vec![
-        title(t, "TIẾNG ĐỘNG LÀ GÌ?", 3),
-        piece(ctx, t, "scooter.png", 270.0, 620.0, 440.0, 0.0, 0.0, 4),
-        piece(ctx, t, "ear.png", 890.0, 610.0, 230.0, 0.0, 0.0, 5),
-        wave(t, 500.0, 770.0, 610.0, 55.0, 100.0, 0.0, RED, c(3.28)),
-        note(t, "không khí rung", 565.0, 440.0, 52.0, -2.0, c(3.28)),
-        if zoom { canal(t, c(4.88)) } else { empty() },
-        wave(t, 110.0, 640.0, 1130.0, 60.0, 150.0, 0.0, RED, c(4.88)),
-        eardrum(t, 720.0, 1130.0, 250.0, 34.0 * shake, c(4.88)),
-        note(t, "đẩy vào", 330.0, 920.0, 56.0, -3.0, c(6.06)),
-        note(t, "kéo ra", 580.0, 920.0, 56.0, 3.0, c(6.76)),
-        note(t, "màng nhĩ", 850.0, 1410.0, 68.0, 3.0, c(7.40)),
-        arrow(t, 850.0, 1345.0, 755.0, 1235.0, c(7.40)),
-        note(t, "nghe thấy tiếng!", 400.0, 1420.0, 62.0, -3.0, c(11.26)),
+        title(t, "KHÁC BẾP GA", 5),
+        rule(540.0, 380.0, 540.0, 1400.0),
+        note(t, "bếp ga", 280.0, 460.0, 80.0, -2.0, 0.1),
+        piece(ctx, t, "pot.png", 280.0, 905.0, 440.0, 0.0, 0.0, 6),
+        glow(t, 280.0, 1026.0, 290.0, 130.0, c(2.74)),
+        piece(ctx, t, "burner.png", 280.0, 1130.0, 460.0, 0.0, 0.0, 7),
+        flames(t, 280.0, 1108.0, 210.0, 100.0, 7, c(0.94)),
+        note_c(t, "lửa nóng trước", 280.0, 1310.0, 54.0, -2.0, c(0.94), HEAT),
+        note(t, "rồi nồi mới nóng", 280.0, 1390.0, 54.0, -2.0, c(2.16)),
+        arrow(t, 60.0, 1080.0, 85.0, 930.0, c(2.16)),
+        note(t, "bếp từ", 800.0, 460.0, 80.0, 2.0, ind),
+        piece(ctx, t, "hob.png", 800.0, 1085.0, 480.0, 0.0, ind, 8),
+        piece(ctx, t, "pot.png", 800.0, 930.0, 440.0, 0.0, ind, 9),
+        note(t, "không có lửa", 800.0, 1230.0, 54.0, 2.0, c(5.16)),
+        note(t, "mặt bếp không tự nóng", 800.0, 1310.0, 46.0, 1.0, c(5.76)),
+        glow(t, 800.0, 1051.0, 290.0, 120.0, c(7.92)),
+        steam(t, 800.0, 775.0, 230.0, c(8.60)),
+        note_c(t, "đáy nồi tự nóng!", 800.0, 1390.0, 58.0, 2.0, c(7.92), HEAT),
     ]
 });
 
-// ─── 3. Two people, one door ─────────────────────────────────────────────
-scene!(Door, "s03_door.wav", D3, CAP3, |t, ctx| {
-    // Pushed from one side the door swings open; pushed from both sides it stays shut.
-    let back = c(4.28);
-    let open = ease(t, c(2.40), 0.5) * (1.0 - ease(t, back, 0.4));
-    let lean = 46.0 * open;
-    let lady_x = 1300.0 - 505.0 * ease(t, c(3.80), 0.4);
+// ─── 3. The wires in a hair dryer ────────────────────────────────────────
+scene!(Dryer, "s03_dryer.wav", D3, CAP3, |t, ctx| {
+    let look = c(1.12);
+    let run = t >= c(5.08);
+    let heat = ease(t, c(7.24), 0.7);
+    let pot = c(8.32);
+    let wires = if t >= c(3.18) {
+        let v: Vec<Svgr> = [(1020.0, 140.0), (1093.0, 180.0), (1167.0, 180.0), (1240.0, 140.0)]
+            .iter()
+            .enumerate()
+            .map(|(i, (y, h))| wire(t, 290.0 - h, 290.0 + h, *y, heat, run, i as u32))
+            .collect();
+        fframes::svgr!(<g>{v}</g>)
+    } else {
+        empty()
+    };
+    let (_, o) = drop_in(t, look);
+    let early = t < pot;
     vec![
-        title(t, "HAI NGƯỜI ĐẨY CỬA", 6),
-        floor_line(1360.0),
-        door(ctx, 515.0, 1355.0, 720.0, open),
-        if t >= c(1.88) { piece(ctx, t, "man.png", 285.0 + lean, 1040.0, 440.0, 0.0, c(1.88), 7) } else { empty() },
-        if t >= c(3.80) { piece(ctx, t, "lady.png", lady_x, 1045.0, 440.0, 0.0, 0.0, 8) } else { empty() },
-        if t < c(3.80) { note(t, "đẩy: cửa mở", 760.0, 560.0, 68.0, 3.0, c(2.40)) } else { empty() },
-        arrow_c(t, 250.0, 620.0, 480.0, 620.0, c(4.28), RED),
-        arrow_c(t, 840.0, 620.0, 610.0, 620.0, c(4.28), BLUE),
-        note(t, "mạnh bằng nhau", 540.0, 530.0, 68.0, -2.0, c(5.22)),
-        note(t, "cửa đứng yên!", 540.0, 1460.0, 76.0, -2.0, c(6.24)),
+        title(t, "TRONG MÁY SẤY TÓC", 10),
+        piece(ctx, t, "dryer.png", 640.0, 640.0, 480.0, 0.0, 0.0, 11),
+        if t >= look { fframes::svgr!(<circle cx="290" cy="1130" r="222" fill="#2B211A" stroke={CREAM} stroke-width="14" filter="url(#sh)" opacity={o} />) } else { empty() },
+        arrow(t, 390.0, 590.0, 320.0, 890.0, look),
+        wires,
+        note(t, "dây kim loại", 290.0, 1425.0, 58.0, -2.0, c(3.18)),
+        if early { note_c(t, "điện chạy qua", 790.0, 1040.0, 66.0, -2.0, c(5.08), BLUE) } else { empty() },
+        if early { note(t, "dây cản điện lại", 790.0, 1150.0, 62.0, 1.0, c(5.88)) } else { empty() },
+        if early { note_c(t, "nóng đỏ lên!", 790.0, 1270.0, 80.0, -2.0, c(7.24), HEAT) } else { empty() },
+        piece(ctx, t, "pot.png", 790.0, 1160.0, 460.0, 0.0, pot, 12),
+        glow(t, 790.0, 1286.0, 300.0, 130.0, c(9.20)),
+        current(t, 790.0, 1255.0, 140.0, 20.0, 0.5, c(10.00)),
+        note_c(t, "đáy nồi cũng thế", 790.0, 1425.0, 58.0, 2.0, c(9.20), HEAT),
     ]
 });
 
-// ─── 4. Mic → chip → speaker ─────────────────────────────────────────────
-scene!(Chip, "s04_chip.wav", D4, CAP4, |t, ctx| {
+// ─── 4. The coil under the glass ─────────────────────────────────────────
+scene!(Coil, "s04_coil.wav", D4, CAP4, |t, ctx| {
+    let flip = c(8.28);
+    let turn = if t >= flip { (((t - flip) * 2.5) as i32 % 2) as f32 * 180.0 } else { 0.0 };
     vec![
-        title(t, "BÊN TRONG TAI NGHE", 9),
-        piece(ctx, t, "phones.png", 540.0, 530.0, 370.0, 0.0, 0.0, 10),
-        piece(ctx, t, "mic.png", 185.0, 880.0, 220.0, -3.0, c(3.02), 11),
-        note(t, "micro: nghe", 190.0, 1050.0, 54.0, -2.0, c(3.02)),
-        arrow(t, 305.0, 880.0, 400.0, 880.0, c(5.68)),
-        piece(ctx, t, "chip.png", 540.0, 880.0, 240.0, 2.0, c(5.68), 12),
-        note(t, "chip: tính", 540.0, 1050.0, 54.0, 2.0, c(5.68)),
-        arrow(t, 675.0, 880.0, 770.0, 880.0, c(7.64)),
-        piece(ctx, t, "speaker.png", 895.0, 880.0, 230.0, -2.0, c(7.64), 13),
-        note(t, "loa: phát", 895.0, 1050.0, 54.0, -2.0, c(7.64)),
-        wave(t, 60.0, 1020.0, 1210.0, 55.0, 190.0, 0.0, RED, c(4.28)),
-        wave(t, 60.0, 1020.0, 1210.0, 55.0, 190.0, 0.5, BLUE, c(7.98)),
-        note_c(t, "tiếng ồn", 200.0, 1360.0, 52.0, -2.0, c(4.28), RED),
-        note_c(t, "âm thanh ngược hẳn", 760.0, 1360.0, 52.0, 1.5, c(8.90), BLUE),
+        title(t, "ĐIỆN Ở ĐÂU RA?", 13),
+        piece(ctx, t, "plug.png", 190.0, 520.0, 260.0, 0.0, c(0.88), 14),
+        cross(t, 180.0, 520.0, 75.0, c(0.88) + 0.35),
+        note(t, "nồi không cắm điện", 680.0, 480.0, 62.0, -2.0, c(0.88)),
+        note_c(t, "điện ở đâu ra?", 680.0, 600.0, 78.0, 2.0, c(1.42), BLUE),
+        piece(ctx, t, "hob.png", 540.0, 1000.0, 860.0, 0.0, 0.0, 15),
+        piece(ctx, t, "coil.png", 540.0, 1072.0, 560.0, 0.0, c(3.66), 16),
+        piece(ctx, t, "pot.png", 540.0, 815.0, 430.0, 0.0, 0.0, 17),
+        current(t, 540.0, 1072.0, 225.0, 62.0, 0.5, c(4.86)),
+        field(t, &[400.0, 540.0, 680.0], 1050.0, 890.0, flip),
+        note(t, "cuộn dây đồng", 230.0, 1245.0, 58.0, -3.0, c(3.66)),
+        arrow(t, 200.0, 1185.0, 280.0, 1110.0, c(3.66)),
+        piece(ctx, t, "magnet.png", 890.0, 1300.0, 185.0, turn, c(6.50), 18),
+        note(t, "= nam châm", 610.0, 1300.0, 66.0, 1.0, c(6.50)),
+        note(t, "đổi chiều liên tục", 380.0, 1385.0, 58.0, -1.0, flip),
+        note_c(t, "mấy chục nghìn lần mỗi giây", 410.0, 1465.0, 50.0, -1.0, c(9.36), ARROW),
     ]
 });
 
-// ─── 5. The two waves cancel at the eardrum ──────────────────────────────
-scene!(Cancel, "s05_cancel.wav", D5, CAP5, |t, _ctx| {
-    let done = ease(t, c(4.72), 0.7);
-    let still = 1.0 - ease(t, c(7.02), 0.4);
-    let second = t >= c(2.42);
-    vec![
-        title(t, "VÌ SAO LẠI IM?", 14),
-        note_c(t, "tiếng ồn", 190.0, 430.0, 60.0, -3.0, 0.1, RED),
-        wave(t, 60.0, 1020.0, 530.0, 60.0, 240.0, 0.0, RED, 0.0),
-        note_c(t, "âm thanh của tai nghe", 420.0, 690.0, 60.0, -2.0, c(1.18), BLUE),
-        wave(t, 60.0, 1020.0, 790.0, 60.0, 240.0, 0.5, BLUE, c(1.18)),
-        note(t, "cộng lại: gần như phẳng", 400.0, 985.0, 60.0, -1.5, c(4.72)),
-        wave(t, 60.0, 780.0, 1160.0, 60.0 * (1.0 - done) + 2.0, 240.0, 0.0, INK, c(4.72)),
-        eardrum(t, 860.0, 1160.0, 270.0, 8.0 * still * (t * 9.0).sin(), 0.0),
-        if !second { arrow_c(t, 560.0, 1130.0, 800.0, 1130.0, c(0.38), RED) } else { empty() },
-        if !second { arrow_c(t, 800.0, 1210.0, 560.0, 1210.0, c(1.66), BLUE) } else { empty() },
-        if second && t < c(4.72) { arrow_c(t, 800.0, 1130.0, 560.0, 1130.0, c(2.42), RED) } else { empty() },
-        if second && t < c(4.72) { arrow_c(t, 560.0, 1210.0, 800.0, 1210.0, c(3.38), BLUE) } else { empty() },
-        note(t, "màng nhĩ", 880.0, 1370.0, 58.0, 2.0, 0.3),
-        note(t, "im!", 420.0, 1440.0, 120.0, -5.0, c(7.96)),
-    ]
-});
-
-// ─── 6. Steady noise is easy, voices and horns are not ───────────────────
-scene!(Voices, "s06_voices.wav", D6, CAP6, |t, ctx| {
-    let hushed = 60.0 * (1.0 - ease(t, c(5.42), 0.6)) + 2.0;
-    vec![
-        title(t, "VẪN NGHE TIẾNG NÓI?", 15),
-        piece(ctx, t, "talker.png", 235.0, 890.0, 390.0, 0.0, c(1.20), 16),
-        piece(ctx, t, "plane.png", 250.0, 540.0, 430.0, 0.0, c(2.68), 17),
-        wave(t, 500.0, 1030.0, 540.0, hushed, 150.0, 0.0, RED, c(2.68)),
-        note_c(t, "đều đều: dễ chặn", 760.0, 440.0, 58.0, -2.0, c(5.42), BLUE),
-        rough(t, 500.0, 1030.0, 900.0, 75.0, false, c(6.42)),
-        note_c(t, "thay đổi liên tục", 760.0, 775.0, 58.0, 2.0, c(7.04), RED),
-        piece(ctx, t, "car.png", 250.0, 1290.0, 420.0, 0.0, c(8.10), 18),
-        rough(t, 500.0, 1030.0, 1290.0, 95.0, true, c(8.10)),
-        note_c(t, "bất ngờ", 760.0, 1150.0, 58.0, -2.0, c(8.86), RED),
-        note(t, "không theo kịp!", 740.0, 1470.0, 66.0, -2.0, c(9.94)),
-    ]
-});
-
-// ─── 7. The cushion has to seal ──────────────────────────────────────────
-scene!(Seal, "s07_seal.wav", D7, CAP7, |t, ctx| {
-    let gap = 170.0 * ease(t, c(4.02), 0.4);
-    let leak = t >= c(4.02);
-    vec![
-        title(t, "ĐEO PHẢI KHÍT", 19),
-        piece(ctx, t, "ear.png", 300.0, 880.0, 340.0, 0.0, 0.0, 20),
-        piece(ctx, t, "cup.png", 620.0 + gap, 850.0, 480.0, 0.0, 0.0, 21),
-        if !leak { note(t, "miếng đệm", 300.0, 480.0, 72.0, -3.0, c(1.44)) } else { empty() },
-        if !leak { arrow(t, 360.0, 510.0, 500.0, 640.0, c(1.44)) } else { empty() },
-        if !leak { note_c(t, "kín: cản bớt tiếng ồn", 540.0, 1330.0, 70.0, -2.0, c(2.64), BLUE) } else { empty() },
-        if leak { arrow_c(t, 540.0, 440.0, 520.0, 800.0, c(4.02) + 0.3, RED) } else { empty() },
-        if leak { arrow_c(t, 540.0, 1290.0, 520.0, 950.0, c(4.02) + 0.3, RED) } else { empty() },
-        note_c(t, "hở: tiếng ồn lọt vào", 540.0, 1390.0, 76.0, -2.0, c(4.02) + 0.3, RED),
-    ]
-});
-
-// ─── 8. Bose on the plane, 1978 ──────────────────────────────────────────
-scene!(Bose, "s08_bose.wav", D8, CAP8, |t, ctx| {
-    // The passenger is anonymous on purpose: face hidden, no likeness of Amar Bose.
-    let pilot = c(9.60);
-    if t < pilot {
+// ─── 5. Current inside the pot base, none in the paper ───────────────────
+scene!(Eddy, "s05_eddy.wav", D5, CAP5, |t, ctx| {
+    let paper = c(11.64);
+    if t < paper {
         vec![
-            title(t, "ÔNG BOSE, NĂM 1978", 22),
-            piece(ctx, t, "seat.png", 520.0, 930.0, 640.0, 0.0, 0.0, 23),
-            piece(ctx, t, "plane.png", 810.0, 470.0, 440.0, -4.0, c(4.20), 24),
-            wave(t, 20.0, 1060.0, 1330.0, 62.0, 170.0, 0.0, RED, c(4.86)),
-            note_c(t, "ồn quá!", 860.0, 780.0, 80.0, 5.0, c(5.36), RED),
-            note_c(t, "phải chống ồn!", 310.0, 470.0, 64.0, -4.0, c(7.76), BLUE),
+            title(t, "ĐIỆN TRONG ĐÁY NỒI", 19),
+            piece(ctx, t, "hob.png", 540.0, 1190.0, 940.0, 0.0, 0.0, 20),
+            piece(ctx, t, "coil.png", 540.0, 1268.0, 600.0, 0.0, 0.0, 21),
+            piece(ctx, t, "pot.png", 540.0, 945.0, 640.0, 0.0, 0.0, 22),
+            glow(t, 540.0, 1122.0, 420.0, 190.0, c(9.22)),
+            field(t, &[290.0, 460.0, 620.0, 790.0], 1250.0, 1130.0, 0.0),
+            current(t, 540.0, 1070.0, 195.0, 34.0, 0.45, c(3.90)),
+            current(t, 540.0, 1070.0, 105.0, 15.0, 0.6, c(7.06)),
+            note(t, "nam châm đổi chiều", 540.0, 1450.0, 58.0, -1.0, 0.2),
+            note_c(t, "dòng điện chạy vòng vòng", 540.0, 420.0, 64.0, -2.0, c(3.90), BLUE),
+            note_c(t, "bị cản lại nên nóng lên", 540.0, 515.0, 64.0, 1.0, c(8.58), HEAT),
+            steam(t, 540.0, 745.0, 340.0, c(10.20)),
+            note(t, "nước nóng", 890.0, 660.0, 60.0, 4.0, c(10.20)),
         ]
     } else {
         vec![
-            title(9.0, "ÔNG BOSE, NĂM 1978", 22),
-            piece(ctx, t, "pilot.png", 540.0, 960.0, 760.0, 0.0, pilot, 25),
-            note(t, "hơn 10 năm sau", 540.0, 500.0, 84.0, -2.0, pilot),
-            note_c(t, "dành cho phi công", 540.0, 1410.0, 78.0, -2.0, c(13.34), BLUE),
+            title(9.0, "ĐIỆN TRONG ĐÁY NỒI", 19),
+            piece(ctx, 9.0 + t, "pot.png", 540.0, 560.0, 460.0, 0.0, 0.0, 23),
+            glow(t, 540.0, 688.0, 300.0, 130.0, 0.0),
+            current(t, 540.0, 655.0, 140.0, 20.0, 0.5, 0.0),
+            note_c(t, "kim loại: có dòng điện", 540.0, 800.0, 62.0, -1.0, 0.0, BLUE),
+            rule(80.0, 860.0, 1000.0, 860.0),
+            piece(ctx, t, "newspaper.png", 540.0, 980.0, 900.0, 0.0, paper, 24),
+            note(t, "giấy: không phải kim loại", 540.0, 1140.0, 62.0, -1.0, c(12.06)),
+            note_c(t, "không có dòng điện", 540.0, 1250.0, 66.0, 1.0, c(13.04), ARROW),
+            note(t, "nên không tự nóng", 540.0, 1360.0, 74.0, -2.0, c(14.08)),
         ]
     }
 });
 
-// ─── 9. Summary ──────────────────────────────────────────────────────────
+// ─── 6. Which pots work ──────────────────────────────────────────────────
+scene!(Pots, "s06_pots.wav", D6, CAP6, |t, ctx| {
+    let test = c(14.80);
+    if t < test {
+        let easy = c(7.56);
+        vec![
+            title(t, "BẾP TỪ KÉN NỒI", 25),
+            piece(ctx, t, "clay.png", 285.0, 470.0, 380.0, 0.0, c(2.18), 26),
+            piece(ctx, t, "glass.png", 795.0, 470.0, 380.0, 0.0, c(2.76), 27),
+            note_c(t, "điện không chạy qua: không nóng", 540.0, 640.0, 54.0, -1.0, c(3.18), ARROW),
+            piece(ctx, t, "alu.png", 285.0, 790.0, 380.0, 0.0, c(5.68), 28),
+            piece(ctx, t, "copper.png", 795.0, 790.0, 380.0, 0.0, c(6.42), 29),
+            current(t, 285.0, 858.0, 110.0, 15.0, 1.5, easy),
+            current(t, 795.0, 858.0, 110.0, 15.0, 1.5, easy),
+            note(t, "điện chạy quá dễ: ít nóng", 540.0, 960.0, 56.0, 1.0, easy),
+            piece(ctx, t, "iron.png", 540.0, 1140.0, 440.0, 0.0, c(11.40), 30),
+            glow(t, 540.0, 1246.0, 270.0, 130.0, c(12.28)),
+            current(t, 540.0, 1220.0, 120.0, 17.0, 0.4, c(12.28)),
+            note_c(t, "sắt, thép hút nam châm: nóng!", 540.0, 1350.0, 60.0, -1.0, c(12.28), HEAT),
+        ]
+    } else {
+        let snap = c(17.66);
+        let y = 1230.0 - 170.0 * ease(t, snap, 0.2);
+        vec![
+            title(9.0, "BẾP TỪ KÉN NỒI", 25),
+            piece(ctx, t, "iron.png", 540.0, 720.0, 640.0, 0.0, test, 31),
+            piece(ctx, t, "magnet.png", 540.0, y, 260.0, 0.0, c(16.06), 32),
+            note(t, "thử nam châm vào đáy nồi", 540.0, 460.0, 66.0, -2.0, c(16.06)),
+            note_c(t, "hít chặt!", 860.0, 1060.0, 88.0, 5.0, snap, ARROW),
+            note_c(t, "thường là dùng được", 540.0, 1400.0, 74.0, -2.0, c(18.62), BLUE),
+        ]
+    }
+});
+
+// ─── 7. Where the heat goes ──────────────────────────────────────────────
+scene!(Heat, "s07_heat.wav", D7, CAP7, |t, ctx| {
+    let ind = c(4.90);
+    let out = c(1.10);
+    vec![
+        title(t, "NHIỆT ĐI ĐÂU?", 33),
+        note(t, "bếp ga", 215.0, 420.0, 66.0, -2.0, 0.1),
+        piece(ctx, t, "pot.png", 215.0, 585.0, 300.0, 0.0, 0.0, 34),
+        piece(ctx, t, "burner.png", 215.0, 745.0, 320.0, 0.0, 0.0, 35),
+        flames(t, 215.0, 728.0, 150.0, 75.0, 6, 0.1),
+        arrow_c(t, 90.0, 690.0, 30.0, 590.0, out, HEAT),
+        arrow_c(t, 340.0, 690.0, 400.0, 590.0, out, HEAT),
+        note(t, "10 phần nhiệt", 715.0, 420.0, 60.0, 1.0, c(2.68)),
+        tenths(t, 485.0, 570.0, 3.0, c(2.68), c(3.74)),
+        note_c(t, "khoảng 3 phần vào đồ ăn", 715.0, 800.0, 54.0, -1.0, c(3.74), HEAT),
+        rule(80.0, 860.0, 1000.0, 860.0),
+        note(t, "bếp từ", 215.0, 950.0, 66.0, -2.0, ind),
+        piece(ctx, t, "hob.png", 215.0, 1212.0, 370.0, 0.0, ind, 36),
+        piece(ctx, t, "pot.png", 215.0, 1102.0, 300.0, 0.0, ind, 37),
+        glow(t, 215.0, 1184.0, 195.0, 90.0, c(5.60)),
+        tenths(t, 485.0, 1050.0, 8.5, ind, c(7.38)),
+        note_c(t, "hơn 8 phần", 715.0, 1280.0, 64.0, -1.0, c(7.38), HEAT),
+        note(t, "nấu nhanh hơn", 290.0, 1385.0, 60.0, -2.0, c(8.74)),
+        note(t, "bếp đỡ nóng hơn", 780.0, 1385.0, 60.0, 2.0, c(9.82)),
+        note(t, "Số liệu: ENERGY STAR", 540.0, 1465.0, 34.0, 0.0, c(3.74)),
+    ]
+});
+
+// ─── 8. The cold stove of 1953 ───────────────────────────────────────────
+scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
+    // Period stoves and bus are generated stand-ins, hence the on-screen label.
+    let cook = c(5.70);
+    let later = c(13.02);
+    let label = note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0);
+    if t < cook {
+        let x = 540.0 + 900.0 * (1.0 - ease(t, c(1.90), 0.9));
+        vec![
+            title(t, "KEM TRÊN BẾP", 38),
+            label,
+            note(t, "năm 1953", 260.0, 430.0, 92.0, -3.0, 0.2),
+            if t >= c(1.90) { piece(ctx, 9.0 + t, "bus.png", x, 640.0, 820.0, 0.0, 0.0, 39) } else { empty() },
+            note(t, "hãng xe General Motors", 540.0, 860.0, 66.0, -1.0, c(2.58)),
+            piece(ctx, t, "stove53.png", 400.0, 1150.0, 380.0, 0.0, c(3.84), 40),
+            note_c(t, "cái bếp lạ", 820.0, 1130.0, 78.0, 4.0, c(3.84), ARROW),
+        ]
+    } else if t < later {
+        vec![
+            title(9.0, "KEM TRÊN BẾP", 38),
+            label,
+            piece(ctx, 9.0 + t, "stove53.png", 540.0, 1130.0, 640.0, 0.0, 0.0, 40),
+            piece(ctx, t, "egg.png", 390.0, 790.0, 380.0, 0.0, cook, 41),
+            steam(t, 440.0, 700.0, 170.0, cook + 0.4),
+            note_c(t, "trứng chín", 230.0, 500.0, 72.0, -4.0, cook, HEAT),
+            piece(ctx, t, "ice.png", 730.0, 755.0, 165.0, 0.0, c(7.66), 42),
+            note_c(t, "kem vẫn đông cứng", 740.0, 560.0, 62.0, 3.0, c(8.98), BLUE),
+            piece(ctx, t, "women.png", 330.0, 1330.0, 560.0, 0.0, c(10.08), 43),
+            stamp(t, "không bao giờ được bán", 620.0, 1060.0, 790.0, 64.0, -5.0, c(11.64)),
+        ]
+    } else {
+        vec![
+            title(9.0, "KEM TRÊN BẾP", 38),
+            label,
+            note(t, "gần 20 năm sau", 540.0, 480.0, 92.0, -2.0, later),
+            piece(ctx, t, "stove70.png", 540.0, 910.0, 560.0, 0.0, later + 0.2, 44),
+            note_c(t, "bếp từ bắt đầu được bán", 540.0, 1390.0, 68.0, -2.0, c(14.70), BLUE),
+        ]
+    }
+});
+
+// ─── 9. Summary and a warning ────────────────────────────────────────────
 scene!(Outro, "s09_outro.wav", D9, CAP9, |t, ctx| {
-    let flat = 1.0 - ease(t, c(5.84), 0.6);
-    let last = c(7.00);
-    if t < last {
-        vec![
-            title(t, "TÓM LẠI", 26),
-            piece(ctx, t, "phones.png", 540.0, 660.0, 520.0, 0.0, 0.0, 27),
-            note(t, "bịt tai", 200.0, 480.0, 70.0, -4.0, c(1.78)),
-            note_c(t, "phát âm thanh ngược", 540.0, 1060.0, 72.0, -2.0, c(3.28), BLUE),
-            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.0, RED, c(4.08)),
-            wave(t, 60.0, 1020.0, 1230.0, 70.0 * flat + 2.0, 200.0, 0.5, BLUE, c(3.28)),
-            note(t, "nhỏ hẳn đi", 540.0, 1430.0, 80.0, 2.0, c(5.84)),
-        ]
-    } else {
-        vec![
-            title(9.0, "TÓM LẠI", 26),
-            wave(t, 330.0, 10.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(9.30)),
-            wave(t, 750.0, 1070.0, 900.0, 20.0, 90.0, 0.0, BLUE, c(9.30)),
-            piece(ctx, t, "woman.png", 540.0, 960.0, 640.0, 0.0, last, 28),
-            note(t, "im…", 860.0, 560.0, 90.0, 5.0, c(7.76)),
-            note_c(t, "mà vẫn đang phát tiếng!", 540.0, 1410.0, 74.0, -2.0, c(9.30), BLUE),
-        ]
-    }
+    let done = c(4.56);
+    let lift = ease(t, done, 0.6);
+    let (px, py) = (540.0 - 230.0 * lift, 945.0 - 235.0 * lift);
+    let touch = c(5.58);
+    let burn = c(10.74);
+    let hx = 1420.0 - 560.0 * ease(t, touch, 0.5) + 90.0 * ease(t, burn, 0.15);
+    let conduct = c(9.20);
+    let glass = ease(t, conduct, 0.7);
+    let before = t < done;
+    vec![
+        title(t, "TÓM LẠI", 45),
+        piece(ctx, t, "hob.png", 540.0, 1190.0, 940.0, 0.0, 0.0, 46),
+        fframes::svgr!(<ellipse cx="540" cy="1126" rx="270" ry="26" fill="#FF5A1A" opacity={0.85 * glass} />),
+        piece(ctx, t, "pot.png", px, py, 640.0, 0.0, 0.0, 47),
+        glow(t, px, py + 177.0, 420.0, 190.0, c(3.36)),
+        if before { current(t, 540.0, 1070.0, 195.0, 34.0, 0.45, c(2.70)) } else { empty() },
+        if before { note(t, "không đốt nóng cái nồi", 540.0, 470.0, 66.0, -2.0, c(1.20)) } else { empty() },
+        if before { note_c(t, "nồi tự nóng lên!", 540.0, 1400.0, 84.0, -2.0, c(3.36), HEAT) } else { empty() },
+        if t >= touch { piece(ctx, 9.0 + t, "hand.png", hx, 1020.0, 460.0, 0.0, 0.0, 48) } else { empty() },
+        note_c(t, "khoan đã!", 840.0, 840.0, 78.0, 4.0, touch, ARROW),
+        arrow_c(t, 300.0, 920.0, 390.0, 1100.0, conduct, HEAT),
+        arrow_c(t, 430.0, 920.0, 500.0, 1100.0, conduct, HEAT),
+        note(t, "mặt kính vẫn còn nóng", 540.0, 1390.0, 70.0, -2.0, c(7.10)),
+        note_c(t, "bỏng!", 850.0, 660.0, 130.0, -6.0, burn, ARROW),
+    ]
 });
-
 // ─── The video ───────────────────────────────────────────────────────────
 pub struct FframesVidVideo<'a> {
     pub media: &'a FframesVidMedia,
     s1: Hook,
-    s2: Sound,
-    s3: Door,
-    s4: Chip,
-    s5: Cancel,
-    s6: Voices,
-    s7: Seal,
-    s8: Bose,
+    s2: Gas,
+    s3: Dryer,
+    s4: Coil,
+    s5: Eddy,
+    s6: Pots,
+    s7: Heat,
+    s8: IceCream,
     s9: Outro,
 }
 
 impl<'a> FframesVidVideo<'a> {
     pub fn new(media: &'a FframesVidMedia, _title: &str) -> Self {
-        Self { media, s1: Hook, s2: Sound, s3: Door, s4: Chip, s5: Cancel, s6: Voices, s7: Seal, s8: Bose, s9: Outro }
+        Self { media, s1: Hook, s2: Gas, s3: Dryer, s4: Coil, s5: Eddy, s6: Pots, s7: Heat, s8: IceCream, s9: Outro }
     }
 }
 
