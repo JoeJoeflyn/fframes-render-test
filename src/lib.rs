@@ -487,13 +487,13 @@ macro_rules! scene {
 
 // Scene lengths (audio + offset + tail) for the camera push.
 const D1: f32 = 7.76 + VO + TAIL;
-const D2: f32 = 9.20 + VO + TAIL;
+const D2: f32 = 8.64 + VO + TAIL;
 const D3: f32 = 11.59 + VO + TAIL;
 const D4: f32 = 10.70 + VO + TAIL;
-const D5: f32 = 15.41 + VO + TAIL;
+const D5: f32 = 15.77 + VO + TAIL;
 const D6: f32 = 19.40 + VO + TAIL;
 const D7: f32 = 11.01 + VO + TAIL;
-const D8: f32 = 16.34 + VO + TAIL;
+const D8: f32 = 16.27 + VO + TAIL;
 const D9: f32 = 11.51 + VO + TAIL;
 
 const CAP1: &[(f32, &str)] = &[
@@ -503,8 +503,8 @@ const CAP1: &[(f32, &str)] = &[
 ];
 const CAP2: &[(f32, &str)] = &[
     (0.00, "Với bếp ga, ngọn lửa nóng trước, rồi lửa mới làm nóng cái nồi."),
-    (4.05, "Bếp từ thì khác. Nó không có lửa, mặt bếp cũng không tự nóng lên."),
-    (7.57, "Nó làm cho chính cái đáy nồi tự nóng."),
+    (3.61, "Bếp từ thì khác. Nó không có lửa, mặt bếp cũng không tự nóng lên."),
+    (7.13, "Nó làm cho chính cái đáy nồi tự nóng."),
 ];
 const CAP3: &[(f32, &str)] = &[
     (0.00, "Muốn hiểu thì bạn nhìn vào bên trong cái máy sấy tóc."),
@@ -520,9 +520,9 @@ const CAP4: &[(f32, &str)] = &[
 ];
 const CAP5: &[(f32, &str)] = &[
     (0.00, "Khi một cái nam châm cứ đổi chiều như vậy ở sát miếng kim loại, trong miếng kim loại sẽ tự sinh ra dòng điện."),
-    (5.53, "Thế là trong đáy nồi có những dòng điện chạy vòng vòng."),
-    (8.41, "Đáy nồi cản chúng lại, nên nóng lên, rồi làm nóng nước."),
-    (11.79, "Còn tờ báo không phải kim loại, trong nó không có dòng điện nào, nên nó không tự nóng lên."),
+    (5.91, "Thế là trong đáy nồi có những dòng điện chạy vòng vòng."),
+    (8.63, "Đáy nồi cản chúng lại, nên nóng lên, rồi làm nóng nước."),
+    (11.69, "Còn tờ báo không phải kim loại, trong nó không có dòng điện nào, nên nó không tự nóng lên."),
 ];
 const CAP6: &[(f32, &str)] = &[
     (0.00, "Đó cũng là lý do bếp từ kén nồi."),
@@ -541,8 +541,8 @@ const CAP7: &[(f32, &str)] = &[
 const CAP8: &[(f32, &str)] = &[
     (0.00, "Năm 1953, hãng xe hơi Mỹ General Motors mang một cái bếp lạ đi biểu diễn."),
     (5.85, "Họ rán chín một quả trứng, trong khi cốc kem đặt ngay trên mặt bếp vẫn đông cứng."),
-    (10.23, "Người xem mê lắm, nhưng cái bếp đó không bao giờ được bán."),
-    (13.17, "Phải gần 20 năm sau, một hãng khác mới bắt đầu làm bếp từ để bán."),
+    (10.05, "Người xem mê lắm, nhưng cái bếp đó không bao giờ được bán."),
+    (12.93, "Phải gần 20 năm sau, một hãng khác mới bắt đầu làm bếp từ để bán."),
 ];
 const CAP9: &[(f32, &str)] = &[
     (0.00, "Tóm lại, bếp từ không đốt nóng cái nồi, mà làm cho cái nồi tự nóng lên."),
@@ -560,38 +560,38 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
         piece(ctx, t, "newspaper.png", 540.0, 1128.0, 820.0, 0.0, c(0.42), 3),
         piece(ctx, t, "pot.png", 540.0 + jig, 967.0, 600.0, 0.0, c(1.64), 4),
         steam(t, 540.0, 770.0, 330.0, boil),
-        note(t, "báo có cháy không?", 540.0, 450.0, 84.0, -2.0, 0.1),
+        if t < c(7.02) { note(t, "báo có cháy không?", 540.0, 450.0, 84.0, -2.0, 0.1) } else { empty() },
         note(t, "bật bếp", 190.0, 1375.0, 60.0, -3.0, c(3.46)),
         note_c(t, "nước sôi!", 215.0, 620.0, 72.0, -4.0, boil, HEAT),
         note(t, "báo không cháy!", 730.0, 1385.0, 72.0, -2.0, c(5.94)),
         arrow(t, 850.0, 1320.0, 890.0, 1180.0, c(5.94)),
-        note(t, "?", 880.0, 640.0, 230.0, 8.0, c(7.02)),
+        note(t, "?", 860.0, 620.0, 250.0, 8.0, c(7.02)),
         note(t, "(đừng thử ở nhà)", 540.0, 1470.0, 44.0, 0.0, c(1.64)),
     ]
 });
 
 // ─── 2. Gas against induction ────────────────────────────────────────────
 scene!(Gas, "s02_gas.wav", D2, CAP2, |t, ctx| {
-    let ind = c(3.90);
+    let ind = c(3.46);
     vec![
         title(t, "KHÁC BẾP GA", 5),
         rule(540.0, 380.0, 540.0, 1400.0),
         note(t, "bếp ga", 280.0, 460.0, 80.0, -2.0, 0.1),
         piece(ctx, t, "pot.png", 280.0, 905.0, 440.0, 0.0, 0.0, 6),
-        glow(t, 280.0, 1026.0, 290.0, 130.0, c(2.74)),
+        glow(t, 280.0, 1026.0, 290.0, 130.0, c(2.38)),
         piece(ctx, t, "burner.png", 280.0, 1130.0, 460.0, 0.0, 0.0, 7),
-        flames(t, 280.0, 1108.0, 210.0, 100.0, 7, c(0.94)),
-        note_c(t, "lửa nóng trước", 280.0, 1310.0, 54.0, -2.0, c(0.94), HEAT),
-        note(t, "rồi nồi mới nóng", 280.0, 1390.0, 54.0, -2.0, c(2.16)),
-        arrow(t, 60.0, 1080.0, 85.0, 930.0, c(2.16)),
+        flames(t, 280.0, 1108.0, 210.0, 100.0, 7, c(0.72)),
+        note_c(t, "lửa nóng trước", 280.0, 1310.0, 54.0, -2.0, c(0.72), HEAT),
+        note(t, "rồi nồi mới nóng", 280.0, 1390.0, 54.0, -2.0, c(1.86)),
+        arrow(t, 60.0, 1080.0, 85.0, 930.0, c(1.86)),
         note(t, "bếp từ", 800.0, 460.0, 80.0, 2.0, ind),
         piece(ctx, t, "hob.png", 800.0, 1085.0, 480.0, 0.0, ind, 8),
         piece(ctx, t, "pot.png", 800.0, 930.0, 440.0, 0.0, ind, 9),
-        note(t, "không có lửa", 800.0, 1230.0, 54.0, 2.0, c(5.16)),
-        note(t, "mặt bếp không tự nóng", 790.0, 1310.0, 40.0, 1.0, c(5.76)),
-        glow(t, 800.0, 1051.0, 290.0, 120.0, c(7.92)),
-        steam(t, 800.0, 775.0, 230.0, c(8.60)),
-        note_c(t, "đáy nồi tự nóng!", 795.0, 1390.0, 53.0, 2.0, c(7.92), HEAT),
+        note(t, "không có lửa", 800.0, 1230.0, 54.0, 2.0, c(4.72)),
+        note(t, "mặt bếp không tự nóng", 790.0, 1310.0, 40.0, 1.0, c(5.40)),
+        glow(t, 800.0, 1051.0, 290.0, 120.0, c(7.40)),
+        steam(t, 800.0, 775.0, 230.0, c(8.00)),
+        note_c(t, "đáy nồi tự nóng!", 795.0, 1390.0, 53.0, 2.0, c(7.40), HEAT),
     ]
 });
 
@@ -656,22 +656,22 @@ scene!(Coil, "s04_coil.wav", D4, CAP4, |t, ctx| {
 
 // ─── 5. Current inside the pot base, none in the paper ───────────────────
 scene!(Eddy, "s05_eddy.wav", D5, CAP5, |t, ctx| {
-    let paper = c(11.64);
+    let paper = c(11.54);
     if t < paper {
         vec![
             title(t, "ĐIỆN TRONG ĐÁY NỒI", 19),
             piece(ctx, t, "hob.png", 540.0, 1190.0, 940.0, 0.0, 0.0, 20),
             piece(ctx, t, "coil.png", 540.0, 1268.0, 600.0, 0.0, 0.0, 21),
             piece(ctx, t, "pot.png", 540.0, 945.0, 640.0, 0.0, 0.0, 22),
-            glow(t, 540.0, 1122.0, 420.0, 190.0, c(9.22)),
+            glow(t, 540.0, 1122.0, 420.0, 190.0, c(9.44)),
             field(t, &[290.0, 460.0, 620.0, 790.0], 1250.0, 1130.0, 0.0),
-            current(t, 540.0, 1070.0, 195.0, 34.0, 0.45, c(3.90)),
-            current(t, 540.0, 1070.0, 105.0, 15.0, 0.6, c(7.06)),
+            current(t, 540.0, 1070.0, 195.0, 34.0, 0.45, c(4.28)),
+            current(t, 540.0, 1070.0, 105.0, 15.0, 0.6, c(7.26)),
             note(t, "nam châm đổi chiều", 540.0, 1450.0, 58.0, -1.0, 0.2),
-            note_c(t, "dòng điện chạy vòng vòng", 540.0, 420.0, 64.0, -2.0, c(3.90), BLUE),
-            note_c(t, "bị cản lại nên nóng lên", 540.0, 515.0, 64.0, 1.0, c(8.58), HEAT),
-            steam(t, 540.0, 745.0, 340.0, c(10.20)),
-            note(t, "nước nóng", 865.0, 650.0, 60.0, 4.0, c(10.20)),
+            note_c(t, "dòng điện chạy vòng vòng", 540.0, 420.0, 64.0, -2.0, c(4.28), BLUE),
+            note_c(t, "bị cản lại nên nóng lên", 540.0, 515.0, 64.0, 1.0, c(8.74), HEAT),
+            steam(t, 540.0, 745.0, 340.0, c(10.50)),
+            note(t, "nước nóng", 865.0, 650.0, 60.0, 4.0, c(10.50)),
         ]
     } else {
         vec![
@@ -682,9 +682,9 @@ scene!(Eddy, "s05_eddy.wav", D5, CAP5, |t, ctx| {
             note_c(t, "kim loại: có dòng điện", 540.0, 800.0, 62.0, -1.0, 0.0, BLUE),
             rule(80.0, 860.0, 1000.0, 860.0),
             piece(ctx, t, "newspaper.png", 540.0, 980.0, 900.0, 0.0, paper, 24),
-            note(t, "giấy: không phải kim loại", 540.0, 1140.0, 62.0, -1.0, c(12.06)),
-            note_c(t, "không có dòng điện", 540.0, 1250.0, 66.0, 1.0, c(13.04), ARROW),
-            note(t, "nên không tự nóng", 540.0, 1360.0, 74.0, -2.0, c(14.08)),
+            note(t, "giấy: không phải kim loại", 540.0, 1140.0, 62.0, -1.0, c(11.96)),
+            note_c(t, "không có dòng điện", 540.0, 1250.0, 66.0, 1.0, c(13.20), ARROW),
+            note(t, "nên không tự nóng", 540.0, 1360.0, 74.0, -2.0, c(14.62)),
         ]
     }
 });
@@ -758,18 +758,18 @@ scene!(Heat, "s07_heat.wav", D7, CAP7, |t, ctx| {
 scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
     // Period stoves and bus are generated stand-ins, hence the on-screen label.
     let cook = c(5.70);
-    let later = c(13.02);
+    let later = c(12.78);
     let label = note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0);
     if t < cook {
-        let x = 540.0 + 900.0 * (1.0 - ease(t, c(1.90), 0.9));
+        let x = 540.0 + 900.0 * (1.0 - ease(t, c(1.72), 0.9));
         vec![
             title(t, "KEM TRÊN BẾP", 38),
             label,
             note(t, "năm 1953", 260.0, 430.0, 92.0, -3.0, 0.2),
-            if t >= c(1.90) { piece(ctx, 9.0 + t, "bus.png", x, 640.0, 820.0, 0.0, 0.0, 39) } else { empty() },
-            note(t, "hãng xe General Motors", 540.0, 860.0, 66.0, -1.0, c(2.58)),
-            piece(ctx, t, "stove53.png", 400.0, 1150.0, 380.0, 0.0, c(3.84), 40),
-            note_c(t, "cái bếp lạ", 820.0, 1130.0, 78.0, 4.0, c(3.84), ARROW),
+            if t >= c(1.72) { piece(ctx, 9.0 + t, "bus.png", x, 640.0, 820.0, 0.0, 0.0, 39) } else { empty() },
+            note(t, "hãng xe General Motors", 540.0, 860.0, 66.0, -1.0, c(2.40)),
+            piece(ctx, t, "stove53.png", 400.0, 1150.0, 380.0, 0.0, c(3.86), 40),
+            note_c(t, "cái bếp lạ", 820.0, 1130.0, 78.0, 4.0, c(3.86), ARROW),
         ]
     } else if t < later {
         vec![
@@ -779,10 +779,10 @@ scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
             piece(ctx, t, "egg.png", 390.0, 790.0, 380.0, 0.0, cook, 41),
             steam(t, 440.0, 700.0, 170.0, cook + 0.4),
             note_c(t, "trứng chín", 230.0, 480.0, 72.0, -4.0, cook, HEAT),
-            piece(ctx, t, "ice.png", 730.0, 755.0, 165.0, 0.0, c(7.66), 42),
-            note_c(t, "kem vẫn đông cứng", 745.0, 590.0, 56.0, 3.0, c(8.98), BLUE),
-            piece(ctx, t, "women.png", 330.0, 1330.0, 560.0, 0.0, c(10.08), 43),
-            stamp(t, "không bao giờ được bán", 620.0, 1060.0, 790.0, 64.0, -5.0, c(11.64)),
+            piece(ctx, t, "ice.png", 730.0, 755.0, 165.0, 0.0, c(7.48), 42),
+            note_c(t, "kem vẫn đông cứng", 745.0, 590.0, 56.0, 3.0, c(8.94), BLUE),
+            piece(ctx, t, "women.png", 330.0, 1330.0, 560.0, 0.0, c(9.90), 43),
+            stamp(t, "không bao giờ được bán", 620.0, 1060.0, 790.0, 64.0, -5.0, c(11.40)),
         ]
     } else {
         vec![
@@ -790,7 +790,7 @@ scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
             label,
             note(t, "gần 20 năm sau", 540.0, 480.0, 92.0, -2.0, later),
             piece(ctx, t, "stove70.png", 540.0, 910.0, 560.0, 0.0, later + 0.2, 44),
-            note_c(t, "bếp từ bắt đầu được bán", 540.0, 1390.0, 68.0, -2.0, c(14.70), BLUE),
+            note_c(t, "bếp từ bắt đầu được bán", 540.0, 1390.0, 68.0, -2.0, c(14.64), BLUE),
         ]
     }
 });
