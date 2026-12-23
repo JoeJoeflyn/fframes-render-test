@@ -318,13 +318,31 @@ fn field<'a>(t: f32, xs: &[f32], y0: f32, y1: f32, at: f32) -> Svgr<'a> {
     fframes::svgr!(<g opacity={ease(t, at, 0.3)}>{v}</g>)
 }
 
-fn cross<'a>(t: f32, x: f32, y: f32, s: f32, at: f32) -> Svgr<'a> {
-    if t < at {
-        return empty();
-    }
-    let p = 2.0 * ease(t, at, 0.3) - 1.0;
-    let d = format!("M{},{} L{},{} M{},{} L{},{}", x - s, y - s, x + s * p, y + s * p, x + s, y - s, x - s * p, y + s * p);
-    fframes::svgr!(<path d={d} fill="none" stroke={ARROW} stroke-width="20" stroke-linecap="round" />)
+/// Power cord from the plug to the back of the stove, with electricity running along it.
+fn cord<'a>(t: f32, at: f32) -> Svgr<'a> {
+    let (p, q) = ([243.0_f32, 330.0, 120.0, 190.0], [649.0_f32, 700.0, 810.0, 965.0]);
+    let d = format!("M{},{} C{},{} {},{} {},{}", p[0], q[0], p[1], q[1], p[2], q[2], p[3], q[3]);
+    let bez = |v: &[f32; 4], u: f32| {
+        let w = 1.0 - u;
+        w * w * w * v[0] + 3.0 * w * w * u * v[1] + 3.0 * w * u * u * v[2] + u * u * u * v[3]
+    };
+    let dots: Vec<Svgr> = if t < at {
+        Vec::new()
+    } else {
+        (0..4)
+            .map(|k| {
+                let u = (k as f32 / 4.0 + t * 0.5).fract();
+                fframes::svgr!(<circle cx={bez(&p, u)} cy={bez(&q, u)} r="11" fill={BLUE} stroke={CREAM} stroke-width="4" />)
+            })
+            .collect()
+    };
+    fframes::svgr!(
+        <g>
+            <path d={d.clone()} fill="none" stroke={CREAM} stroke-width="24" stroke-linecap="round" />
+            <path d={d} fill="none" stroke="#1E1E1E" stroke-width="13" stroke-linecap="round" />
+            {dots}
+        </g>
+    )
 }
 
 /// Dryer wire at y: grey, then glowing as `heat` goes to 1, with electricity running along it.
@@ -489,7 +507,7 @@ macro_rules! scene {
 const D1: f32 = 7.76 + VO + TAIL;
 const D2: f32 = 8.64 + VO + TAIL;
 const D3: f32 = 11.59 + VO + TAIL;
-const D4: f32 = 10.70 + VO + TAIL;
+const D4: f32 = 14.01 + VO + TAIL;
 const D5: f32 = 15.77 + VO + TAIL;
 const D6: f32 = 19.40 + VO + TAIL;
 const D7: f32 = 11.01 + VO + TAIL;
@@ -513,10 +531,11 @@ const CAP3: &[(f32, &str)] = &[
     (8.47, "Đáy nồi trên bếp từ cũng nóng lên vì có điện chạy bên trong như thế."),
 ];
 const CAP4: &[(f32, &str)] = &[
-    (0.00, "Nhưng cái nồi đâu có cắm điện, vậy điện ở đâu ra?"),
-    (2.69, "Ngay dưới mặt kính của bếp có một cuộn dây đồng."),
-    (5.01, "Khi điện chạy qua, cuộn dây biến thành một cái nam châm."),
-    (7.93, "Nam châm này đổi chiều liên tục, mấy chục nghìn lần mỗi giây."),
+    (0.00, "Bếp thì có cắm điện, nhưng cái nồi thì không có dây điện nào cả."),
+    (3.49, "Vậy điện trong đáy nồi ở đâu ra?"),
+    (5.65, "Ngay dưới mặt kính của bếp có một cuộn dây đồng."),
+    (7.95, "Khi điện chạy qua, cuộn dây biến thành một cái nam châm."),
+    (10.99, "Nam châm này đổi chiều liên tục, mấy chục nghìn lần mỗi giây."),
 ];
 const CAP5: &[(f32, &str)] = &[
     (0.00, "Khi một cái nam châm cứ đổi chiều như vậy ở sát miếng kim loại, trong miếng kim loại sẽ tự sinh ra dòng điện."),
@@ -632,25 +651,27 @@ scene!(Dryer, "s03_dryer.wav", D3, CAP3, |t, ctx| {
 
 // ─── 4. The coil under the glass ─────────────────────────────────────────
 scene!(Coil, "s04_coil.wav", D4, CAP4, |t, ctx| {
-    let flip = c(8.28);
+    let flip = c(11.84);
     let turn = if t >= flip { (((t - flip) * 2.5) as i32 % 2) as f32 * 180.0 } else { 0.0 };
     vec![
         title(t, "ĐIỆN Ở ĐÂU RA?", 13),
-        piece(ctx, t, "plug.png", 190.0, 520.0, 260.0, 0.0, c(0.88), 14),
-        cross(t, 180.0, 520.0, 75.0, c(0.88) + 0.35),
-        note(t, "nồi không cắm điện", 680.0, 480.0, 62.0, -2.0, c(0.88)),
-        note_c(t, "điện ở đâu ra?", 680.0, 600.0, 78.0, 2.0, c(1.42), BLUE),
+        note_c(t, "điện trong đáy nồi ở đâu ra?", 540.0, 395.0, 68.0, -1.0, c(3.34), BLUE),
+        note(t, "bếp: có cắm điện", 255.0, 545.0, 54.0, -2.0, 0.1),
+        cord(t, c(0.50)),
+        piece(ctx, t, "plug.png", 135.0, 640.0, 230.0, 0.0, 0.0, 14),
+        note(t, "nồi: không có dây điện", 765.0, 505.0, 54.0, 1.0, c(1.92)),
+        arrow(t, 800.0, 560.0, 690.0, 700.0, c(1.92)),
         piece(ctx, t, "hob.png", 540.0, 1000.0, 860.0, 0.0, 0.0, 15),
-        piece(ctx, t, "coil.png", 540.0, 1072.0, 560.0, 0.0, c(3.66), 16),
+        piece(ctx, t, "coil.png", 540.0, 1072.0, 560.0, 0.0, c(6.70), 16),
         piece(ctx, t, "pot.png", 540.0, 815.0, 430.0, 0.0, 0.0, 17),
-        current(t, 540.0, 1072.0, 225.0, 62.0, 0.5, c(4.86)),
+        current(t, 540.0, 1072.0, 225.0, 62.0, 0.5, c(7.80)),
         field(t, &[400.0, 540.0, 680.0], 1050.0, 890.0, flip),
-        note(t, "cuộn dây đồng", 270.0, 1245.0, 54.0, -3.0, c(3.66)),
-        arrow(t, 225.0, 1190.0, 290.0, 1120.0, c(3.66)),
-        piece(ctx, t, "magnet.png", 915.0, 1310.0, 170.0, turn, c(6.50), 18),
-        note(t, "= nam châm", 650.0, 1300.0, 58.0, 1.0, c(6.50)),
+        note(t, "cuộn dây đồng", 270.0, 1245.0, 54.0, -3.0, c(6.70)),
+        arrow(t, 225.0, 1190.0, 290.0, 1120.0, c(6.70)),
+        piece(ctx, t, "magnet.png", 915.0, 1310.0, 170.0, turn, c(10.06), 18),
+        note(t, "= nam châm", 650.0, 1300.0, 58.0, 1.0, c(10.06)),
         note(t, "đổi chiều liên tục", 380.0, 1385.0, 58.0, -1.0, flip),
-        note_c(t, "mấy chục nghìn lần mỗi giây", 410.0, 1465.0, 50.0, -1.0, c(9.36), ARROW),
+        note_c(t, "mấy chục nghìn lần mỗi giây", 410.0, 1465.0, 50.0, -1.0, c(12.82), ARROW),
     ]
 });
 
