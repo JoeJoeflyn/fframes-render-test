@@ -66,7 +66,7 @@ def plan():
     """Whole-frame timeline: shots [(start, n, visual)], sounds [(start, n, src, t)], speech [(start, file)], subs [(a, b, text)]."""
     c = case(); SHOTS, BITES = c.SHOTS, c.BITES
     L = json.loads((HERE / 'lines.json').read_text()); ids = [l['id'] for l in L]
-    assert set(SHOTS) <= set(ids), ('SHOTS names a sentence that does not exist', set(SHOTS) - set(ids))
+    assert set(SHOTS) <= set(ids), ('SHOTS names a sentence that does not exist', sorted(set(SHOTS) - set(ids))[:8])
     assert {b[0] for b in BITES} <= {None, *ids}, 'BITES names a sentence that does not exist'
     miss = [i for i in ids if not (VO / f'{i}.wav').exists()]; assert not miss, ('no voice for', miss)
     fr = lambda s: round(s * FPS)
@@ -313,4 +313,7 @@ def render():
 
 if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
-    {f.__name__: f for f in (lines, cuts, look, plan, pack, sheet, render, fix, check, part, join)}[sys.argv[2]](*sys.argv[3:])
+    cmds = {f.__name__: f for f in (lines, cuts, look, plan, pack, sheet, render, fix, check, part, join)}
+    if sys.argv[2] not in cmds: sys.exit(__doc__)
+    try: cmds[sys.argv[2]](*sys.argv[3:])
+    except AssertionError as e: sys.exit(f'PROBLEM: {e}')
