@@ -37,7 +37,7 @@ jobs:
           $B strip 0..100% -n 16 || true
           $B inspect --all-frames > inspect.txt 2>&1 || true
           N=$($B --json timeline | python3 -c 'import json,sys; d=json.load(sys.stdin); json.dump(d, open("timeline.json","w")); print(len(d["scenes"]))')
-          for i in $(seq 0 $((N-1))); do $B strip "#$i" -n 8 -o scene-$i.png & done; wait
+          for i in $(seq 0 $((N-1))); do $B strip "#$i" -n 12 -o scene-$i.png & done; wait
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -51,6 +51,8 @@ fn wobble(seed: u32, t: f32) -> f32 {
 
 /// Back-out drop-in over 9 frames: (progress 0..1 eased, opacity).
 fn drop_in(t: f32, at: f32) -> (f32, f32) {
+    // what opens a scene is already in place on its first frame
+    let at = if at < 0.11 { at - 0.4 } else { at };
     let p = ((t - at) / 0.3).clamp(0.0, 1.0);
     let c1 = 1.6;
     let q = p - 1.0;
@@ -220,7 +222,10 @@ fn glow<'a>(t: f32, x: f32, yb: f32, w: f32, h: f32, at: f32) -> Svgr<'a> {
         return empty();
     }
     let o = ease(t, at, 0.8) * (0.88 + 0.12 * (t * 6.0).sin());
-    fframes::svgr!(<rect x={x - w / 2.0} y={yb - h} width={w} height={h} rx="22" fill="url(#heat)" opacity={o} />)
+    // rounded like the pot's own base, so no heat shows outside the metal
+    let (l, r, top, k) = (x - w / 2.0, x + w / 2.0, yb - h, w * 0.13);
+    let d = format!("M{l},{top} L{r},{top} L{r},{} Q{r},{} {},{yb} L{},{yb} Q{l},{} {l},{} Z", yb - k, yb - k * 0.2, r - k * 1.5, l + k * 1.5, yb - k * 0.2, yb - k);
+    fframes::svgr!(<path d={d} fill="url(#heat)" opacity={o} />)
 }
 
 /// Steam curling up from (x, y).
@@ -263,7 +268,7 @@ fn flames<'a>(t: f32, x: f32, y: f32, spread: f32, h: f32, n: u32, at: f32) -> S
     let v: Vec<Svgr> = (0..n)
         .map(|k| {
             let fx = x + (k as f32 / (n - 1) as f32 - 0.5) * spread;
-            let fh = h * ease(t, at, 0.3) * (0.78 + 0.4 * hash(k + 40, (t * 10.0).round() as u32));
+            let fh = h * ease(t, at, 0.3).max(0.1) * (0.78 + 0.4 * hash(k + 40, (t * 10.0).round() as u32));
             flame(fx, y, fh, true, 1.0)
         })
         .collect();
@@ -555,6 +560,7 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
         piece(ctx, t, "newspaper.png", 540.0, 1128.0, 820.0, 0.0, c(0.42), 3),
         piece(ctx, t, "pot.png", 540.0 + jig, 967.0, 600.0, 0.0, c(1.64), 4),
         steam(t, 540.0, 770.0, 330.0, boil),
+        note(t, "báo có cháy không?", 540.0, 450.0, 84.0, -2.0, 0.1),
         note(t, "bật bếp", 190.0, 1375.0, 60.0, -3.0, c(3.46)),
         note_c(t, "nước sôi!", 215.0, 620.0, 72.0, -4.0, boil, HEAT),
         note(t, "báo không cháy!", 730.0, 1385.0, 72.0, -2.0, c(5.94)),
@@ -582,10 +588,10 @@ scene!(Gas, "s02_gas.wav", D2, CAP2, |t, ctx| {
         piece(ctx, t, "hob.png", 800.0, 1085.0, 480.0, 0.0, ind, 8),
         piece(ctx, t, "pot.png", 800.0, 930.0, 440.0, 0.0, ind, 9),
         note(t, "không có lửa", 800.0, 1230.0, 54.0, 2.0, c(5.16)),
-        note(t, "mặt bếp không tự nóng", 800.0, 1310.0, 46.0, 1.0, c(5.76)),
+        note(t, "mặt bếp không tự nóng", 790.0, 1310.0, 40.0, 1.0, c(5.76)),
         glow(t, 800.0, 1051.0, 290.0, 120.0, c(7.92)),
         steam(t, 800.0, 775.0, 230.0, c(8.60)),
-        note_c(t, "đáy nồi tự nóng!", 800.0, 1390.0, 58.0, 2.0, c(7.92), HEAT),
+        note_c(t, "đáy nồi tự nóng!", 795.0, 1390.0, 53.0, 2.0, c(7.92), HEAT),
     ]
 });
 
@@ -620,7 +626,7 @@ scene!(Dryer, "s03_dryer.wav", D3, CAP3, |t, ctx| {
         piece(ctx, t, "pot.png", 790.0, 1160.0, 460.0, 0.0, pot, 12),
         glow(t, 790.0, 1286.0, 300.0, 130.0, c(9.20)),
         current(t, 790.0, 1255.0, 140.0, 20.0, 0.5, c(10.00)),
-        note_c(t, "đáy nồi cũng thế", 790.0, 1425.0, 58.0, 2.0, c(9.20), HEAT),
+        note_c(t, "đáy nồi cũng thế", 780.0, 1425.0, 54.0, 2.0, c(9.20), HEAT),
     ]
 });
 
@@ -639,10 +645,10 @@ scene!(Coil, "s04_coil.wav", D4, CAP4, |t, ctx| {
         piece(ctx, t, "pot.png", 540.0, 815.0, 430.0, 0.0, 0.0, 17),
         current(t, 540.0, 1072.0, 225.0, 62.0, 0.5, c(4.86)),
         field(t, &[400.0, 540.0, 680.0], 1050.0, 890.0, flip),
-        note(t, "cuộn dây đồng", 230.0, 1245.0, 58.0, -3.0, c(3.66)),
-        arrow(t, 200.0, 1185.0, 280.0, 1110.0, c(3.66)),
-        piece(ctx, t, "magnet.png", 890.0, 1300.0, 185.0, turn, c(6.50), 18),
-        note(t, "= nam châm", 610.0, 1300.0, 66.0, 1.0, c(6.50)),
+        note(t, "cuộn dây đồng", 270.0, 1245.0, 54.0, -3.0, c(3.66)),
+        arrow(t, 225.0, 1190.0, 290.0, 1120.0, c(3.66)),
+        piece(ctx, t, "magnet.png", 915.0, 1310.0, 170.0, turn, c(6.50), 18),
+        note(t, "= nam châm", 650.0, 1300.0, 58.0, 1.0, c(6.50)),
         note(t, "đổi chiều liên tục", 380.0, 1385.0, 58.0, -1.0, flip),
         note_c(t, "mấy chục nghìn lần mỗi giây", 410.0, 1465.0, 50.0, -1.0, c(9.36), ARROW),
     ]
@@ -665,7 +671,7 @@ scene!(Eddy, "s05_eddy.wav", D5, CAP5, |t, ctx| {
             note_c(t, "dòng điện chạy vòng vòng", 540.0, 420.0, 64.0, -2.0, c(3.90), BLUE),
             note_c(t, "bị cản lại nên nóng lên", 540.0, 515.0, 64.0, 1.0, c(8.58), HEAT),
             steam(t, 540.0, 745.0, 340.0, c(10.20)),
-            note(t, "nước nóng", 890.0, 660.0, 60.0, 4.0, c(10.20)),
+            note(t, "nước nóng", 865.0, 650.0, 60.0, 4.0, c(10.20)),
         ]
     } else {
         vec![
@@ -687,9 +693,12 @@ scene!(Eddy, "s05_eddy.wav", D5, CAP5, |t, ctx| {
 scene!(Pots, "s06_pots.wav", D6, CAP6, |t, ctx| {
     let test = c(14.80);
     if t < test {
+        let clay = c(2.18);
         let easy = c(7.56);
         vec![
             title(t, "BẾP TỪ KÉN NỒI", 25),
+            if t < clay { piece(ctx, t, "hob.png", 540.0, 960.0, 880.0, 0.0, 0.0, 49) } else { empty() },
+            if t < clay { note(t, "nồi nào dùng được?", 540.0, 760.0, 88.0, -2.0, 0.2) } else { empty() },
             piece(ctx, t, "clay.png", 285.0, 470.0, 380.0, 0.0, c(2.18), 26),
             piece(ctx, t, "glass.png", 795.0, 470.0, 380.0, 0.0, c(2.76), 27),
             note_c(t, "điện không chạy qua: không nóng", 540.0, 640.0, 54.0, -1.0, c(3.18), ARROW),
@@ -705,13 +714,13 @@ scene!(Pots, "s06_pots.wav", D6, CAP6, |t, ctx| {
         ]
     } else {
         let snap = c(17.66);
-        let y = 1230.0 - 170.0 * ease(t, snap, 0.2);
+        let y = 1230.0 - 214.0 * ease(t, snap, 0.2);
         vec![
             title(9.0, "BẾP TỪ KÉN NỒI", 25),
             piece(ctx, t, "iron.png", 540.0, 720.0, 640.0, 0.0, test, 31),
             piece(ctx, t, "magnet.png", 540.0, y, 260.0, 0.0, c(16.06), 32),
             note(t, "thử nam châm vào đáy nồi", 540.0, 460.0, 66.0, -2.0, c(16.06)),
-            note_c(t, "hít chặt!", 860.0, 1060.0, 88.0, 5.0, snap, ARROW),
+            note_c(t, "hít chặt!", 855.0, 1040.0, 78.0, 5.0, snap, ARROW),
             note_c(t, "thường là dùng được", 540.0, 1400.0, 74.0, -2.0, c(18.62), BLUE),
         ]
     }
@@ -723,24 +732,24 @@ scene!(Heat, "s07_heat.wav", D7, CAP7, |t, ctx| {
     let out = c(1.10);
     vec![
         title(t, "NHIỆT ĐI ĐÂU?", 33),
-        note(t, "bếp ga", 215.0, 420.0, 66.0, -2.0, 0.1),
-        piece(ctx, t, "pot.png", 215.0, 585.0, 300.0, 0.0, 0.0, 34),
-        piece(ctx, t, "burner.png", 215.0, 745.0, 320.0, 0.0, 0.0, 35),
-        flames(t, 215.0, 728.0, 150.0, 75.0, 6, 0.1),
-        arrow_c(t, 90.0, 690.0, 30.0, 590.0, out, HEAT),
-        arrow_c(t, 340.0, 690.0, 400.0, 590.0, out, HEAT),
+        note(t, "bếp ga", 230.0, 420.0, 66.0, -2.0, 0.1),
+        piece(ctx, t, "pot.png", 230.0, 585.0, 300.0, 0.0, 0.0, 34),
+        piece(ctx, t, "burner.png", 230.0, 745.0, 320.0, 0.0, 0.0, 35),
+        flames(t, 230.0, 728.0, 150.0, 75.0, 6, 0.1),
+        arrow_c(t, 105.0, 690.0, 65.0, 600.0, out, HEAT),
+        arrow_c(t, 355.0, 690.0, 400.0, 600.0, out, HEAT),
         note(t, "10 phần nhiệt", 715.0, 420.0, 60.0, 1.0, c(2.68)),
         tenths(t, 485.0, 570.0, 3.0, c(2.68), c(3.74)),
-        note_c(t, "khoảng 3 phần vào đồ ăn", 715.0, 800.0, 54.0, -1.0, c(3.74), HEAT),
+        note_c(t, "khoảng 3 phần vào đồ ăn", 718.0, 800.0, 46.0, -1.0, c(3.74), HEAT),
         rule(80.0, 860.0, 1000.0, 860.0),
-        note(t, "bếp từ", 215.0, 950.0, 66.0, -2.0, ind),
-        piece(ctx, t, "hob.png", 215.0, 1212.0, 370.0, 0.0, ind, 36),
-        piece(ctx, t, "pot.png", 215.0, 1102.0, 300.0, 0.0, ind, 37),
-        glow(t, 215.0, 1184.0, 195.0, 90.0, c(5.60)),
+        note(t, "bếp từ", 230.0, 950.0, 66.0, -2.0, ind),
+        piece(ctx, t, "hob.png", 230.0, 1208.0, 340.0, 0.0, ind, 36),
+        piece(ctx, t, "pot.png", 230.0, 1102.0, 300.0, 0.0, ind, 37),
+        glow(t, 230.0, 1184.0, 195.0, 90.0, c(5.60)),
         tenths(t, 485.0, 1050.0, 8.5, ind, c(7.38)),
         note_c(t, "hơn 8 phần", 715.0, 1280.0, 64.0, -1.0, c(7.38), HEAT),
-        note(t, "nấu nhanh hơn", 290.0, 1385.0, 60.0, -2.0, c(8.74)),
-        note(t, "bếp đỡ nóng hơn", 780.0, 1385.0, 60.0, 2.0, c(9.82)),
+        note(t, "nấu nhanh hơn", 270.0, 1385.0, 54.0, -2.0, c(8.74)),
+        note(t, "bếp đỡ nóng hơn", 785.0, 1385.0, 54.0, 2.0, c(9.82)),
         note(t, "Số liệu: ENERGY STAR", 540.0, 1465.0, 34.0, 0.0, c(3.74)),
     ]
 });
@@ -769,9 +778,9 @@ scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
             piece(ctx, 9.0 + t, "stove53.png", 540.0, 1130.0, 640.0, 0.0, 0.0, 40),
             piece(ctx, t, "egg.png", 390.0, 790.0, 380.0, 0.0, cook, 41),
             steam(t, 440.0, 700.0, 170.0, cook + 0.4),
-            note_c(t, "trứng chín", 230.0, 500.0, 72.0, -4.0, cook, HEAT),
+            note_c(t, "trứng chín", 230.0, 480.0, 72.0, -4.0, cook, HEAT),
             piece(ctx, t, "ice.png", 730.0, 755.0, 165.0, 0.0, c(7.66), 42),
-            note_c(t, "kem vẫn đông cứng", 740.0, 560.0, 62.0, 3.0, c(8.98), BLUE),
+            note_c(t, "kem vẫn đông cứng", 745.0, 590.0, 56.0, 3.0, c(8.98), BLUE),
             piece(ctx, t, "women.png", 330.0, 1330.0, 560.0, 0.0, c(10.08), 43),
             stamp(t, "không bao giờ được bán", 620.0, 1060.0, 790.0, 64.0, -5.0, c(11.64)),
         ]
@@ -790,7 +799,8 @@ scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
 scene!(Outro, "s09_outro.wav", D9, CAP9, |t, ctx| {
     let done = c(4.56);
     let lift = ease(t, done, 0.6);
-    let (px, py) = (540.0 - 230.0 * lift, 945.0 - 235.0 * lift);
+    let k = 1.0 - 0.22 * lift;
+    let (px, py) = (540.0 - 210.0 * lift, 945.0 - 235.0 * lift);
     let touch = c(5.58);
     let burn = c(10.74);
     let hx = 1420.0 - 560.0 * ease(t, touch, 0.5) + 90.0 * ease(t, burn, 0.15);
@@ -801,15 +811,16 @@ scene!(Outro, "s09_outro.wav", D9, CAP9, |t, ctx| {
         title(t, "TÓM LẠI", 45),
         piece(ctx, t, "hob.png", 540.0, 1190.0, 940.0, 0.0, 0.0, 46),
         fframes::svgr!(<ellipse cx="540" cy="1126" rx="270" ry="26" fill="#FF5A1A" opacity={0.85 * glass} />),
-        piece(ctx, t, "pot.png", px, py, 640.0, 0.0, 0.0, 47),
-        glow(t, px, py + 177.0, 420.0, 190.0, c(3.36)),
+        fframes::svgr!(<ellipse cx="540" cy="1126" rx="170" ry="15" fill="#FFB23D" opacity={0.85 * glass} />),
+        piece(ctx, t, "pot.png", px, py, 640.0 * k, 0.0, 0.0, 47),
+        glow(t, px, py + 177.0 * k, 420.0 * k, 190.0 * k, c(3.36)),
         if before { current(t, 540.0, 1070.0, 195.0, 34.0, 0.45, c(2.70)) } else { empty() },
         if before { note(t, "không đốt nóng cái nồi", 540.0, 470.0, 66.0, -2.0, c(1.20)) } else { empty() },
         if before { note_c(t, "nồi tự nóng lên!", 540.0, 1400.0, 84.0, -2.0, c(3.36), HEAT) } else { empty() },
         if t >= touch { piece(ctx, 9.0 + t, "hand.png", hx, 1020.0, 460.0, 0.0, 0.0, 48) } else { empty() },
-        note_c(t, "khoan đã!", 840.0, 840.0, 78.0, 4.0, touch, ARROW),
-        arrow_c(t, 300.0, 920.0, 390.0, 1100.0, conduct, HEAT),
-        arrow_c(t, 430.0, 920.0, 500.0, 1100.0, conduct, HEAT),
+        note_c(t, "khoan đã!", 830.0, 850.0, 74.0, 4.0, touch, ARROW),
+        arrow_c(t, 320.0, 880.0, 420.0, 1095.0, conduct, HEAT),
+        arrow_c(t, 430.0, 880.0, 530.0, 1095.0, conduct, HEAT),
         note(t, "mặt kính vẫn còn nóng", 540.0, 1390.0, 70.0, -2.0, c(7.10)),
         note_c(t, "bỏng!", 850.0, 660.0, 130.0, -6.0, burn, ARROW),
     ]
