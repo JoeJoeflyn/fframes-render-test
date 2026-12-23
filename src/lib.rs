@@ -761,12 +761,12 @@ scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
     let later = c(12.78);
     let label = note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0);
     if t < cook {
-        let x = 540.0 + 900.0 * (1.0 - ease(t, c(1.72), 0.9));
+        let x = 540.0 + 900.0 * (1.0 - ease(t, 0.0, 0.9));
         vec![
             title(t, "KEM TRÊN BẾP", 38),
             label,
-            note(t, "năm 1953", 260.0, 430.0, 92.0, -3.0, 0.2),
-            if t >= c(1.72) { piece(ctx, 9.0 + t, "bus.png", x, 640.0, 820.0, 0.0, 0.0, 39) } else { empty() },
+            note(t, "năm 1953", 260.0, 430.0, 92.0, -3.0, 0.0),
+            piece(ctx, 9.0 + t, "bus.png", x, 640.0, 820.0, 0.0, 0.0, 39),
             note(t, "hãng xe General Motors", 540.0, 860.0, 66.0, -1.0, c(2.40)),
             piece(ctx, t, "stove53.png", 400.0, 1150.0, 380.0, 0.0, c(3.86), 40),
             note_c(t, "cái bếp lạ", 820.0, 1130.0, 78.0, 4.0, c(3.86), ARROW),
@@ -780,7 +780,7 @@ scene!(IceCream, "s08_icecream.wav", D8, CAP8, |t, ctx| {
             steam(t, 440.0, 700.0, 170.0, cook + 0.4),
             note_c(t, "trứng chín", 230.0, 480.0, 72.0, -4.0, cook, HEAT),
             piece(ctx, t, "ice.png", 730.0, 755.0, 165.0, 0.0, c(7.48), 42),
-            note_c(t, "kem vẫn đông cứng", 745.0, 590.0, 56.0, 3.0, c(8.94), BLUE),
+            note_c(t, "kem vẫn đông cứng", 790.0, 590.0, 48.0, 3.0, c(8.94), BLUE),
             piece(ctx, t, "women.png", 330.0, 1330.0, 560.0, 0.0, c(9.90), 43),
             stamp(t, "không bao giờ được bán", 620.0, 1060.0, 790.0, 64.0, -5.0, c(11.40)),
         ]
