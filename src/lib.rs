@@ -423,18 +423,18 @@ fn cross<'a>(t: f32, x: f32, y: f32, r: f32, at: f32) -> Svgr<'a> {
 const GLUE: &str = "#F0A030";
 const HARD: &str = "#F4E3BD";
 
-/// Glue bottle (body.png, 226 px wide) with its red cap `lift` photo pixels above the nozzle; `None` hides the cap.
+/// Glue bottle (body.png, 226 px wide) with its red cap taken off by `lift` (0 = closed); `None` hides the cap.
 fn bottle<'a>(
     ctx: &FFramesContext<'a, '_>, t: f32, x: f32, y: f32, w: f32, rot: f32, at: f32, lift: Option<f32>, glue: &'static str, inside: Svgr<'a>,
 ) -> Svgr<'a> {
     let cap = match (lift, ctx.get_image("cap.png")) {
         (Some(up), Some(img)) => {
             let (cw, ch) = dims("cap.png");
-            fframes::svgr!(<image href={img.href()} x={113.0 - cw / 2.0} y={-14.0 - up} width={cw} height={ch} />)
+            fframes::svgr!(<image href={img.href()} x={113.0 - cw / 2.0 + up * 0.55} y={-14.0 - up * 0.2} width={cw} height={ch} />)
         }
         _ => empty(),
     };
-    let solid = if glue == HARD { 0.92 } else { 0.42 };
+    let solid = if glue == HARD { 0.85 } else { 0.42 };
     piece_with(ctx, t, "body.png", x, y, w, rot, at, 31, fframes::svgr!(
         <g>
             <rect x="22" y="386" width="180" height="192" rx="22" fill={glue} opacity={solid} />
@@ -477,7 +477,7 @@ fn film<'a>(t: f32, x0: f32, x1: f32, y: f32, at: f32, o: f32) -> Svgr<'a> {
 
 /// Drop with its point up, `r` wide at the belly, belly centre at (x, y).
 fn tear<'a>(x: f32, y: f32, r: f32, fill: &'static str) -> Svgr<'a> {
-    let d = format!("M{x},{} Q{},{} {},{y} A{r},{r} 0 1 0 {},{y} Q{},{} {x},{} Z", y - 2.3 * r, x + r * 0.35, y - r, x + r, x - r, x - r * 0.35, y - r, y - 2.3 * r);
+    let d = format!("M{x},{} Q{},{} {},{y} A{r},{r} 0 0 1 {},{y} Q{},{} {x},{} Z", y - 2.3 * r, x + r * 0.35, y - r, x + r, x - r, x - r * 0.35, y - r, y - 2.3 * r);
     fframes::svgr!(<path d={d} fill={fill} stroke={CREAM} stroke-width="7" filter="url(#sh)" />)
 }
 
@@ -501,6 +501,18 @@ fn blob<'a>(x: f32, y: f32, rx: f32, ry: f32, fill: &'static str) -> Svgr<'a> {
             <ellipse cx={x - rx * 0.35} cy={y - ry * 0.35} rx={rx * 0.25} ry={ry * 0.2} fill="#FFFDF6" opacity="0.7" />
         </g>
     )
+}
+
+/// Irregular stain soaking into cloth.
+fn stain<'a>(x: f32, y: f32, r: f32, fill: &'static str) -> Svgr<'a> {
+    let v: Vec<Svgr> = (0..9u32)
+        .map(|i| {
+            let a = i as f32 * 0.7;
+            let (d, k) = (r * 0.62, r * (0.36 + 0.24 * hash(i, 91)));
+            fframes::svgr!(<circle cx={x + d * a.cos()} cy={y + d * 0.8 * a.sin()} r={k} fill={fill} />)
+        })
+        .collect();
+    fframes::svgr!(<g opacity="0.92"><circle cx={x} cy={y} r={r * 0.7} fill={fill} />{v}<ellipse cx={x - r * 0.3} cy={y - r * 0.35} rx={r * 0.2} ry={r * 0.09} fill="#FFFDF6" opacity="0.6" /></g>)
 }
 
 /// Vapour or smoke curling up from (x, y).
@@ -537,9 +549,9 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
         vec![
             drip(t, 555.0, 690.0, 900.0, 15.0, GLUE, 0.1, finger),
             piece(ctx, t, "pour.png", 822.0, 484.0, 570.0, 0.0, 0.0, 3),
-            piece(ctx, t, "plank.png", 470.0, 985.0, 780.0, 0.0, c(1.16), 4),
-            if t >= c(1.16) { blob(300.0, 925.0, 120.0, 20.0, GLUE) } else { empty() },
-            piece(ctx, t, "duck.png", 300.0, 780.0, 330.0, 0.0, c(1.86), 5),
+            piece(ctx, t, "plank.png", 470.0, 985.0, 780.0, 0.0, 0.0, 4),
+            blob(555.0, 928.0, 150.0 * ease(t, 0.5, 1.2), 22.0, GLUE),
+            piece(ctx, t, "duck.png", 330.0, 780.0, 330.0, 0.0, c(1.86), 5),
             piece(ctx, t, "mug.png", 830.0, 1290.0, 440.0, 0.0, finger, 6),
             piece(ctx, t, "point.png", 330.0, 1330.0, 640.0, -2.0, finger, 7),
             if t >= finger + 0.3 { blob(640.0, 1245.0, 34.0, 28.0, GLUE) } else { empty() },
@@ -550,8 +562,8 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
         vec![
             bottle(ctx, t, 540.0, 900.0, 390.0, wave, but, Some(0.0), GLUE, empty()),
             title(9.0, "SAO KHÔNG DÍNH LỌ?", 1),
-            note(t, "mấy tháng", 175.0, 760.0, 60.0, -4.0, c(5.40)),
-            note(t, "vẫn lỏng", 910.0, 1010.0, 66.0, 3.0, c(6.00)),
+            note(t, "mấy tháng", 200.0, 760.0, 54.0, -4.0, c(5.40)),
+            note(t, "vẫn lỏng", 885.0, 1010.0, 56.0, 3.0, c(6.00)),
             note_c(t, "?", 900.0, 780.0, 300.0, 8.0, c(6.80), ARROW),
         ]
     }
@@ -573,8 +585,8 @@ scene!(Dry, "s02_dry.wav", D2, CAP2, |t, ctx| {
             cross(t, 250.0, 960.0, 150.0, c(4.56)),
             bottle(ctx, t, 770.0, 960.0, 330.0, 0.0, glue, Some(0.0), GLUE, empty()),
             title(9.0, "KEO 502 THÌ NGƯỢC LẠI", 2),
-            tear(545.0, 560.0 + 40.0 * (t * 5.0).sin().abs() - 500.0 * (1.0 - ease(t, wet, 0.3)), 60.0, BLUE),
-            note_c(t, "nước", 545.0, 720.0, 92.0, -3.0, wet + 0.1, BLUE),
+            if t >= wet { tear(545.0, 590.0 + 22.0 * (t * 5.0).sin() - 200.0 * (1.0 - ease(t, wet, 0.3)), 62.0, BLUE) } else { empty() },
+            note_c(t, "nước", 520.0, 760.0, 88.0, -3.0, wet + 0.1, BLUE),
             stamp(t, "gặp nước mới cứng", 540.0, 1500.0, 880.0, 90.0, -2.0, c(6.06)),
         ]
     }
@@ -582,7 +594,6 @@ scene!(Dry, "s02_dry.wav", D2, CAP2, |t, ctx| {
 
 // ─── 3. A film of water on everything ────────────────────────────────────
 scene!(Water, "s03_water.wav", D3, CAP3, |t, ctx| {
-    let air = c(1.78);
     let film_at = c(2.78);
     let unseen = c(6.70);
     if t < film_at {
@@ -590,7 +601,7 @@ scene!(Water, "s03_water.wav", D3, CAP3, |t, ctx| {
             piece(ctx, t, "duck.png", 290.0, 760.0, 420.0, 0.0, 0.0, 9),
             piece(ctx, t, "mug.png", 740.0, 1030.0, 560.0, 0.0, 0.0, 10),
             piece(ctx, t, "plank.png", 420.0, 1330.0, 640.0, 0.0, 0.0, 11),
-            mist(t, 46, 60.0, 340.0, 960.0, 1100.0, 17.0, air),
+            mist(t, 46, 60.0, 340.0, 960.0, 1100.0, 17.0, 0.35),
             title(t, "NƯỚC Ở KHẮP NƠI", 3),
             stamp(t, "hơi nước", 790.0, 640.0, 440.0, 90.0, 3.0, c(2.20)),
         ]
@@ -619,7 +630,7 @@ scene!(Chain, "s04_chain.wav", D4, CAP4, |t, ctx| {
             .map(|(row, i)| {
                 let at = |i: u32| {
                     let p = ease(t, link + 0.13 * i as f32, 0.25);
-                    let (fx, fy) = (90.0 + 900.0 * hash(i, row + 20), 420.0 + 180.0 * touch + 520.0 * hash(i, row + 30));
+                    let (fx, fy) = (85.0 + 98.0 * i as f32 + 50.0 * hash(i, row + 20), 450.0 + 180.0 * touch + 175.0 * row as f32 + 110.0 * hash(i, row + 30));
                     let (cx, cy) = (105.0 + 97.0 * i as f32, 640.0 + 190.0 * row as f32 + 34.0 * (i as f32 * 0.9 + row as f32).sin());
                     let j = 8.0 * (1.0 - p) * (t * 6.0 + i as f32).sin();
                     (fx + (cx - fx) * p + j, fy + (cy - fy) * p - j, p)
@@ -640,7 +651,7 @@ scene!(Chain, "s04_chain.wav", D4, CAP4, |t, ctx| {
             fframes::svgr!(<g>{beads}</g>),
             title(t, "HẠT KEO NỐI ĐUÔI NHAU", 4),
             if t < link { note(t, "hạt keo nhỏ xíu", 540.0, 390.0, 72.0, -2.0, c(1.64)) } else { empty() },
-            note_c(t, "nước", 180.0, 1400.0, 80.0, -3.0, c(0.76), BLUE),
+            stamp(t, "lớp nước", 540.0, 1365.0, 380.0, 72.0, -2.0, c(0.76)),
             stamp(t, "thành sợi rất dài", 540.0, 450.0, 760.0, 84.0, -2.0, c(3.40)),
         ]
     } else {
@@ -671,7 +682,7 @@ scene!(Bottle, "s05_bottle.wav", D5, CAP5, |t, ctx| {
     let open = c(9.50);
     let specks: Vec<Svgr> = (0..12u32)
         .map(|i| {
-            let (x, y) = (44.0 + 136.0 * hash(i, 41), 410.0 + 140.0 * hash(i, 42));
+            let (x, y) = (48.0 + 42.0 * (i % 4) as f32 + 14.0 * hash(i, 41), 416.0 + 54.0 * (i / 4) as f32 + 18.0 * hash(i, 42));
             let (dx, dy) = (5.0 * (t * 3.0 + i as f32).sin(), 5.0 * (t * 2.6 + 2.0 * i as f32).cos());
             if i % 3 == 0 { dot(x + dx, y + dy, 9.0, ARROW, ease(t, acid + 0.05 * i as f32, 0.2)) } else { dot(x + dx, y + dy, 10.0, GLUE, 1.0) }
         })
@@ -679,13 +690,13 @@ scene!(Bottle, "s05_bottle.wav", D5, CAP5, |t, ctx| {
     vec![
         bottle(ctx, t, 540.0, 910.0, 410.0, 0.0, 0.0, Some(150.0 * ease(t, open, 0.35)), GLUE, fframes::svgr!(<g>{specks}</g>)),
         title(t, "TRONG LỌ THÌ SAO?", 5),
-        if t < open { note(t, "không khí", 185.0, 720.0, 58.0, -3.0, c(1.36)) } else { empty() },
-        if t < open { note(t, "rất khô", 185.0, 795.0, 66.0, -3.0, c(1.70)) } else { empty() },
+        if t < open { note(t, "không khí", 195.0, 720.0, 54.0, -3.0, c(1.36)) } else { empty() },
+        if t < open { note(t, "rất khô", 195.0, 795.0, 62.0, -3.0, c(1.70)) } else { empty() },
         if t < open { arrow(t, 300.0, 830.0, 420.0, 960.0, c(1.70) + 0.2) } else { empty() },
         if t >= c(2.62) && t < open { fframes::svgr!(<g>{tear(890.0, 740.0, 62.0, BLUE)}{cross(t, 890.0, 700.0, 95.0, c(3.08))}</g>) } else { empty() },
-        if t < open { note_c(t, "chút axit", 185.0, 1180.0, 62.0, -3.0, acid, ARROW) } else { empty() },
-        if t < open { arrow(t, 310.0, 1190.0, 400.0, 1200.0, acid + 0.2) } else { empty() },
-        note(t, "lỏng mãi", 905.0, 1180.0, 66.0, 3.0, c(8.16)),
+        if t < open { note_c(t, "chút axit", 180.0, 1150.0, 52.0, -3.0, acid, ARROW) } else { empty() },
+        if t < open { arrow(t, 300.0, 1180.0, 400.0, 1205.0, acid + 0.2) } else { empty() },
+        note(t, "lỏng mãi", 888.0, 1180.0, 56.0, 3.0, c(8.16)),
         if t >= open { mist(t, 26, 90.0, 380.0, 900.0, 330.0, 17.0, open) } else { empty() },
     ]
 });
@@ -710,27 +721,26 @@ scene!(Finger, "s06_finger.wav", D6, CAP6, |t, ctx| {
         let pull = if t >= no { 7.0 * (t * 20.0).sin() } else { 0.0 };
         vec![
             piece(ctx, t, "pinch.png", 560.0 + pull, 860.0, 940.0, 0.0, stuck, 16),
-            blob(196.0 + pull, 1010.0, 46.0, 38.0, GLUE),
+            blob(270.0 + pull, 1006.0, 36.0, 28.0, GLUE),
             title(9.0, "LỠ DÍNH HAI NGÓN TAY", 6),
-            ring(t, 205.0, 1010.0, 135.0, 120.0, stuck + 0.4),
+            ring(t, 268.0, 1006.0, 140.0, 125.0, stuck + 0.4),
             stamp(t, "đừng giật ra!", 540.0, 1360.0, 760.0, 118.0, -2.0, no),
-            cross(t, 850.0, 560.0, 90.0, no),
         ]
     } else {
         let twist = c(8.60);
         let rot = if t >= twist { 7.0 * ((t - twist) * 5.0).sin() } else { 0.0 };
-        let y = 760.0 + 90.0 * ease(t, soak + 0.3, 0.4);
+        let y = 790.0 + 140.0 * ease(t, soak + 0.3, 0.4);
         vec![
             vapor(t, 540.0, 880.0, 640.0, 190.0, c(6.98), "#FFFDF6"),
             piece(ctx, t, "bowl.png", 500.0, 1160.0, 860.0, 0.0, soak, 17),
             piece(ctx, t, "pinch.png", 680.0, y, 640.0, rot, soak, 18),
-            fframes::svgr!(<g>{(0..9u32).map(|i| {
-                fframes::svgr!(<circle cx={330.0 + 34.0 * i as f32} cy={y + 165.0 + 16.0 * hash(i, 61)} r={28.0 + 16.0 * hash(i, 62)} fill="#F3F1EA" stroke="#D5D0C4" stroke-width="3" />)
+            fframes::svgr!(<g>{(0..16u32).map(|i| {
+                fframes::svgr!(<circle cx={360.0 + 240.0 * hash(i, 61)} cy={y + 88.0 + 50.0 * hash(i, 64)} r={16.0 + 20.0 * hash(i, 62)} fill={if i % 2 == 0 { "#EDEBE4" } else { "#DAD8D0" }} opacity="0.95" />)
             }).collect::<Vec<Svgr>>()}</g>),
             title(9.0, "NGÂM TAY VÀO NƯỚC ẤM", 6),
             note(t, "nước ấm", 250.0, 560.0, 84.0, -3.0, c(6.98)),
             note(t, "+ xà phòng", 250.0, 660.0, 72.0, -3.0, c(7.54)),
-            stamp(t, "xoay nhẹ cho rời ra", 540.0, 1490.0, 880.0, 86.0, -2.0, twist),
+            stamp(t, "xoay nhẹ cho rời ra", 540.0, 1462.0, 880.0, 86.0, -2.0, twist),
         ]
     }
 });
@@ -746,13 +756,13 @@ scene!(Cotton, "s07_cotton.wav", D7, CAP7, |t, ctx| {
         let fill = if t >= hot { HEAT } else if t >= c(5.28) { HARD } else { GLUE };
         vec![
             piece(ctx, t, "shirt.png", 500.0, 990.0, 880.0, 0.0, 0.0, 19),
-            blob(500.0, 1010.0, r, r * 0.72, fill),
+            stain(500.0, 1020.0, r, fill),
             drip(t, 565.0, 700.0, 960.0, 17.0, GLUE, pour, hot),
             if t >= glue && t < hot { piece(ctx, t, "pour.png", 830.0, 487.0, 570.0, 0.0, glue, 20) } else { empty() },
             vapor(t, 500.0, 940.0, 260.0, 330.0, c(7.30), "#6B625A"),
             title(t, "CẨN THẬN VẢI COTTON", 7),
             if t < glue { note_c(t, "vải cotton", 500.0, 1060.0, 110.0, -3.0, c(2.12), ARROW) } else { empty() },
-            note_c(t, "nóng lên!", 830.0, 560.0, 100.0, 4.0, hot, ARROW),
+            note_c(t, "nóng lên!", 800.0, 560.0, 82.0, 4.0, hot, ARROW),
             stamp(t, "làm bỏng da", 540.0, 1440.0, 700.0, 108.0, -2.0, c(8.04)),
         ]
     } else {
@@ -828,6 +838,7 @@ scene!(Print, "s09_print.wav", D9, CAP9, |t, ctx| {
             fade(ease(t, shut, 0.3), fframes::svgr!(<rect x="78" y="622" width="924" height="560" fill="#CFE4EA" opacity="0.22" stroke={CREAM} stroke-width="14" />)),
             title(t, "CẢNH SÁT CŨNG DÙNG", 9),
             note(t, "hộp kín", 260.0, 500.0, 96.0, -3.0, shut),
+            if t < c(2.94) { stamp(t, "tìm hung thủ", 540.0, 1400.0, 640.0, 100.0, -2.0, c(1.72)) } else { empty() },
             stamp(t, "đun nóng keo", 540.0, 1400.0, 700.0, 100.0, -2.0, boil),
         ]
     } else if t < mark {
@@ -882,13 +893,13 @@ scene!(Thin, "s10_thin.wav", D10, CAP10, |t, ctx| {
             .collect();
         vec![
             bottle(ctx, t, 540.0, 910.0, 410.0, 0.0, done, Some(lift), if t >= hard { HARD } else { GLUE }, fframes::svgr!(<g>{fall}</g>)),
-            title(9.0, "DÙNG XONG ĐẬY NẮP NGAY", 10),
-            if t < open { stamp(t, "đậy nắp ngay", 270.0, 700.0, 440.0, 70.0, -4.0, c(8.18)) } else { empty() },
+            title(9.0, "NHỚ ĐẬY NẮP NGAY", 10),
+            if t < open { stamp(t, "đậy nắp ngay", 240.0, 760.0, 370.0, 58.0, -4.0, c(8.18)) } else { empty() },
             if t >= open { mist(t, 22, 60.0, 360.0, 960.0, 260.0, 17.0, open + 0.2) } else { empty() },
-            note_c(t, "hơi nước", 190.0, 740.0, 70.0, -3.0, c(10.22), BLUE),
-            note_c(t, "lọt vào", 190.0, 820.0, 70.0, -3.0, c(10.54), BLUE),
-            note_c(t, "cứng", 890.0, 1130.0, 92.0, 3.0, hard, ARROW),
-            note_c(t, "trong lọ!", 890.0, 1220.0, 66.0, 3.0, hard + 0.2, ARROW),
+            note_c(t, "hơi nước", 200.0, 760.0, 60.0, -3.0, c(10.22), BLUE),
+            note_c(t, "lọt vào", 200.0, 830.0, 60.0, -3.0, c(10.54), BLUE),
+            note_c(t, "cứng", 880.0, 1130.0, 92.0, 3.0, hard, ARROW),
+            note_c(t, "trong lọ!", 880.0, 1220.0, 54.0, 3.0, hard + 0.2, ARROW),
         ]
     }
 });
