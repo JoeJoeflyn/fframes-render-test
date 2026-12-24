@@ -148,15 +148,19 @@ def cuts(*names):
         t = [0.0, *map(float, re.findall(r'pts_time:([\d.]+)', e)), dur(SRC / f'{n}.mp4')]
         J[n] = L = [(round(a, 2), round(b, 2)) for a, b in zip(t, t[1:]) if b - a >= 1.6]; f.write_text(json.dumps(J))
         d = PACK / 'tmp'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
-        for i, (a, b) in enumerate(L): run(['ffmpeg', '-v', 'error', '-y', '-ss', (a + b) / 2, '-i', SRC / f'{n}.mp4', '-frames:v', 1, '-vf', 'scale=240:135,' + LABEL.format(f'{a:.1f}+{b - a:.1f}', 19), d / f'{i:03d}.png'])
+        for i, (a, b) in enumerate(L): run(['ffmpeg', '-v', 'error', '-y', *seek(n, (a + b) / 2), '-frames:v', 1, '-vf', 'scale=240:135,' + LABEL.format(f'{a:.1f}+{b - a:.1f}', 19), d / f'{i:03d}.png'])
         tile(d, PACK / f'cuts_{n}.jpg', 8, len(L))
+
+def seek(src, t):   # start 10 s early and decode up to t: some clips lose whole seconds when ffmpeg jumps straight to a time
+    e = max(0, float(t) - 10); return ['-ss', e, '-i', SRC / f'{src}.mp4', '-ss', float(t) - e]
+
 
 def look(name, *specs):
     c = case(); J = []; d = PACK / 'tmp'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     for s in specs:
         src, a, b, step, *crop = s.split(':'); t = float(a)
         while t < float(b): J.append((src, t, getattr(c, crop[0]) if crop else None)); t += float(step)
-    def one(i): src, t, crop = J[i]; run(['ffmpeg', '-v', 'error', '-y', '-ss', t, '-i', SRC / f'{src}.mp4', '-frames:v', 1, '-vf', vf(c, src, crop) + ',scale=320:150,' + LABEL.format(f'{src} {t:g}', 16), d / f'{i:03d}.png'])
+    def one(i): src, t, crop = J[i]; run(['ffmpeg', '-v', 'error', '-y', *seek(src, t), '-frames:v', 1, '-vf', vf(c, src, crop) + ',scale=320:150,' + LABEL.format(f'{src} {t:g}', 16), d / f'{i:03d}.png'])
     with ThreadPoolExecutor(4) as ex: list(ex.map(one, range(len(J))))
     tile(d, PACK / f'look_{name}.jpg', 6, len(J))
 
@@ -171,10 +175,12 @@ def pack():
     def one(i):
         s, n, (k, src, t, _, crop) = p['shots'][i]
         if k == 'card': keep.add(f's{i:03d}.png'); shutil.copy(PNG / f'{src}.png', PACK / f's{i:03d}.png'); return
-        trim(f's{i:03d}.mp4', f'{src} {t} {n}', lambda o: run(['ffmpeg', '-v', 'error', '-y', '-ss', t, '-i', SRC / f'{src}.mp4', '-t', f'{n / FPS + .2:.3f}', '-an', '-vf', f'fps={FPS}',
+        trim(f's{i:03d}.mp4', f'{src} {t} {n}', lambda o: run(['ffmpeg', '-v', 'error', '-y', *seek(src, t), '-t', f'{n / FPS + .2:.3f}', '-an', '-vf', f'fps={FPS}',
              '-threads', 2, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 17, '-pix_fmt', 'yuv420p', o]))
         if src in c.BED and not any(a <= s < a + m for a, m, *_ in p['sounds']): trim(f'b{i:03d}.wav', f'{src} {t} {n}', wav(src, t, n))
     with ThreadPoolExecutor(3) as ex: list(ex.map(one, range(len(p['shots']))))
+    short = [(i, v[1], v[2]) for i, (_, n, v) in enumerate(p['shots']) if v[0] != 'card' and count(PACK / f's{i:03d}.mp4') < n]
+    if short: sys.exit(f'shot files with too few frames: {short}')
     for j, (s, n, src, t) in enumerate(p['sounds']): trim(f'q{j:03d}.wav', f'{src} {t} {n} {c.CLEAN.get(src, "")}'.strip(), wav(src, t, n))
     for _, w in p['speech']: keep.add(w); shutil.copy(VO / w, PACK / w)
     (PACK / 'plan.json').write_text(json.dumps(p, ensure_ascii=False))
