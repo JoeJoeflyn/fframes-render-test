@@ -535,7 +535,7 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
             rope(-60.0, 540.0, 1140.0, 540.0, 24.0),
             piece(ctx, t, "reach.png", 480.0, 990.0, 240.0, 0.0, 0.0, 3),
             burst(t, 551.0, 552.0, 105.0, c(0.54)),
-            title(t, "SAO CHIM KHÔNG BỊ GIẬT?", 1),
+            title(t, "CHIM KHÔNG BỊ GIẬT?", 1),
             stamp(t, "chết", 800.0, 900.0, 320.0, 130.0, 5.0, c(1.48)),
             note(t, "dây cao thế", 200.0, 480.0, 60.0, -3.0, c(0.84)),
         ]
@@ -547,14 +547,14 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
             bird(ctx, t, 270.0, 760.0, 400.0, birds, 4),
             bird(ctx, t, 760.0, 760.0, 400.0, c(3.42), 5),
             bird(ctx, t, 520.0, 1240.0 + hop.min(0.0), 460.0, c(3.92), 6),
-            title(9.0, "SAO CHIM KHÔNG BỊ GIẬT?", 1),
+            title(9.0, "CHIM KHÔNG BỊ GIẬT?", 1),
             note(t, "không sao hết!", 540.0, 1400.0, 84.0, -3.0, c(5.60)),
         ]
     } else {
         vec![
             rope(-60.0, 1130.0, 1140.0, 1130.0, 52.0),
             bird(ctx, t, 460.0, 1130.0, 920.0, feet, 7),
-            title(9.0, "SAO CHIM KHÔNG BỊ GIẬT?", 1),
+            title(9.0, "CHIM KHÔNG BỊ GIẬT?", 1),
             ring(t, 590.0, 1110.0, 260.0, 100.0, feet + 0.4),
             note_c(t, "có gì đặc biệt?", 560.0, 1370.0, 92.0, -3.0, c(7.34), ARROW),
         ]
@@ -568,7 +568,7 @@ scene!(Feet, "s02_feet.wav", D2, CAP2, |t, ctx| {
     vec![
         rope(-60.0, 1060.0, 1140.0, 1060.0, 44.0),
         bird(ctx, t, 500.0, 1060.0, 780.0, 0.0, 8),
-        title(t, "CHÂN CHIM BÌNH THƯỜNG", 2),
+        title(t, "CHÂN CHIM CÓ GÌ LẠ?", 2),
         if t < place { note(t, "chân chim vẫn dẫn điện", 540.0, 400.0, 68.0, -2.0, c(1.42)) } else { empty() },
         if t < place { flow(t, &[(577.0, 1046.0), (600.0, 960.0), (590.0, 860.0)], hot) } else { empty() },
         if t < place { note_c(t, "dây trần", 250.0, 1240.0, 78.0, -3.0, c(2.90), ARROW) } else { empty() },
@@ -615,7 +615,7 @@ scene!(Same, "s04_same.wav", D4, CAP4, |t, ctx| {
         title(t, "HAI CHÂN, MỘT SỢI DÂY", 4),
         if t < none { arrow(t, 470.0, 1200.0, 540.0, 1085.0, c(0.62)) } else { empty() },
         if t < none { arrow(t, 770.0, 1200.0, 665.0, 1085.0, c(0.62) + 0.2) } else { empty() },
-        if t < none { stamp(t, "cao bằng nhau", 600.0, 1310.0, 720.0, 98.0, -2.0, level) } else { empty() },
+        if t < none { stamp(t, "cao bằng nhau", 600.0, 1310.0, 800.0, 92.0, -2.0, level) } else { empty() },
         cross(t, 500.0, 760.0, 120.0, c(5.18)),
         note_c(t, "không qua người nó", 540.0, 400.0, 74.0, -2.0, c(5.18), ARROW),
         note(t, "đi tiếp theo dây", 540.0, 1240.0, 92.0, -2.0, c(6.76)),
@@ -637,7 +637,6 @@ scene!(You, "s05_you.wav", D5, CAP5, |t, ctx| {
         title(t, "CÒN BẠN THÌ SAO?", 5),
         note_c(t, "đất: chỗ thấp", 800.0, 1420.0, 72.0, 0.0, c(1.50), ARROW),
         note_c(t, "đầu cao", 860.0, 640.0, 92.0, 2.0, c(3.96), ARROW),
-        arrow(t, 860.0, 575.0, 860.0, 545.0, c(3.96) + 0.1),
         note_c(t, "đầu thấp", 840.0, 1310.0, 92.0, -2.0, c(4.92), ARROW),
         stamp(t, "điện qua người", 780.0, 980.0, 500.0, 66.0, 3.0, c(6.60)),
     ]
@@ -655,11 +654,11 @@ scene!(Wing, "s06_wing.wav", D6, CAP6, |t, ctx| {
             if t >= steel - 0.35 { rail(135.0, 300.0, 1560.0) } else { empty() },
             piece(ctx, t, "eagle.png", 500.0, 880.0, 760.0, 0.0, 0.0, 13),
             title(t, "CHẠM THÊM LÀ CHẾT", 6),
-            note(t, "dây 1", 610.0, 440.0, 70.0, 0.0, 0.3),
-            note(t, "dây 2", 975.0, 440.0, 70.0, 0.0, c(2.10)),
+            note(t, "dây 1", 580.0, 440.0, 50.0, 0.0, 0.3),
+            note(t, "dây 2", 965.0, 440.0, 50.0, 0.0, c(2.10)),
             flow(t, &[(500.0, 900.0), (680.0, 850.0), (868.0, 775.0)], second),
             burst(t, 868.0, 775.0, 85.0, second),
-            note_c(t, "cột sắt", 270.0, 440.0, 66.0, 0.0, steel, ARROW),
+            note_c(t, "cột sắt", 255.0, 440.0, 50.0, 0.0, steel, ARROW),
             flow(t, &[(500.0, 900.0), (320.0, 850.0), (135.0, 775.0)], steel),
             burst(t, 135.0, 775.0, 85.0, steel),
             stamp(t, "chết ngay", 500.0, 1290.0, 560.0, 116.0, -2.0, c(4.60)),
@@ -705,7 +704,7 @@ scene!(Heli, "s07_heli.wav", D7, CAP7, |t, ctx| {
             piece(ctx, t, "worker.jpg", 540.0, 890.0, 960.0, -1.0, fix, 18),
             title(9.0, "NGƯỜI LÀM Y NHƯ CHIM", 7),
             ring(t, 590.0, 800.0, 130.0, 110.0, fix + 0.5),
-            note_c(t, "sửa bằng tay", 300.0, 620.0, 72.0, -3.0, fix + 0.6, CREAM),
+            note_c(t, "sửa bằng tay", 335.0, 620.0, 66.0, -3.0, fix + 0.6, CREAM),
             stamp(t, "điện vẫn đang chạy", 540.0, 1460.0, 860.0, 88.0, -2.0, c(7.36)),
             credit("Ảnh minh họa: Western Area Power Administration, CC BY 2.0"),
         ]
@@ -741,17 +740,17 @@ scene!(Suit, "s08_suit.wav", D8, CAP8, |t, ctx| {
         vec![
             rope(-60.0, 390.0, 1140.0, 390.0, 28.0),
             piece(ctx, t, "suit.png", 540.0, 960.0, 370.0, 0.0, suit, 20),
-            title(9.0, "BỘ ĐỒ CÓ SỢI KIM LOẠI", 8),
+            title(9.0, "BỘ ĐỒ ĐẶC BIỆT", 8),
             if t < out { note(t, "có dệt", 190.0, 800.0, 84.0, -3.0, c(7.88)) } else { empty() },
             if t < out { note(t, "sợi", 190.0, 890.0, 84.0, -3.0, c(7.88)) } else { empty() },
             if t < out { note(t, "kim loại", 190.0, 980.0, 84.0, -3.0, c(7.88)) } else { empty() },
             if t < out { arrow(t, 330.0, 870.0, 420.0, 850.0, c(7.88) + 0.2) } else { empty() },
             flow(t, &[(480.0, 390.0), (440.0, 590.0), (335.0, 700.0), (325.0, 1060.0), (410.0, 1120.0), (415.0, 1470.0)], out),
             flow(t, &[(600.0, 390.0), (640.0, 590.0), (745.0, 700.0), (755.0, 1060.0), (670.0, 1120.0), (665.0, 1470.0)], out),
-            note_c(t, "chạy bên", 170.0, 860.0, 66.0, -3.0, out, ARROW),
-            note_c(t, "ngoài", 170.0, 930.0, 66.0, -3.0, out, ARROW),
-            note_c(t, "không vào", 910.0, 860.0, 62.0, 3.0, c(10.76), ARROW),
-            note_c(t, "người", 910.0, 930.0, 62.0, 3.0, c(10.76), ARROW),
+            note_c(t, "chạy bên", 165.0, 860.0, 50.0, -3.0, out, ARROW),
+            note_c(t, "ngoài", 165.0, 920.0, 50.0, -3.0, out, ARROW),
+            note_c(t, "không vào", 915.0, 860.0, 50.0, 3.0, c(10.76), ARROW),
+            note_c(t, "người", 915.0, 920.0, 50.0, 3.0, c(10.76), ARROW),
         ]
     }
 });
@@ -775,21 +774,21 @@ scene!(Ground, "s09_ground.wav", D9, CAP9, |t, ctx| {
     let bars: Vec<Svgr> = (0..7).map(|i| {
         let h = 330.0 * 0.66f32.powi(i) * ease(t, near + 0.12 * i as f32, 0.3);
         let x = 330.0 + 105.0 * i as f32;
-        fframes::svgr!(<rect x={x} y={gy - h} width="92" height={h} fill={HEAT} opacity={if t < step { 0.85 } else { 0.4 }} />)
+        fframes::svgr!(<rect x={x} y={gy - h} width="92" height={h.max(1.0)} fill={HEAT} opacity={if t < step { 0.85 } else { 0.4 }} />)
     }).collect();
     vec![
         fframes::svgr!(<g>{rain}</g>),
         if t >= near { fframes::svgr!(<g>{bars}</g>) } else { empty() },
         ground(gy),
         fallen(ctx, t, 150.0, gy, 330.0, down),
-        title(t, "CHUYỆN NÀY CỨU MẠNG BẠN", 9),
+        title(t, "CỨU MẠNG BẠN", 9),
         if t < near { note_c(t, "đất cũng có điện", 680.0, 1330.0, 76.0, -2.0, c(3.64), ARROW) } else { empty() },
         if t >= near && t < step { note_c(t, "gần: cao", 520.0, 1000.0, 88.0, -3.0, near, ARROW) } else { empty() },
         if t < step { note_c(t, "xa: thấp", 850.0, 1240.0, 88.0, 3.0, c(7.00), ARROW) } else { empty() },
         piece(ctx, t, "walker.png", 690.0, gy - 325.0, 335.0, 0.0, step, 21),
         flow(t, &[(570.0, gy), (590.0, 1290.0), (665.0, 1090.0), (700.0, 1060.0), (735.0, 1100.0), (800.0, 1290.0), (815.0, gy)], run),
-        note_c(t, "chân cao", 480.0, 1500.0, 80.0, -2.0, c(9.54), CREAM),
-        note_c(t, "chân thấp", 860.0, 1500.0, 80.0, 2.0, c(10.24), CREAM),
+        note_c(t, "chân cao", 510.0, 1500.0, 60.0, -2.0, c(9.54), CREAM),
+        note_c(t, "chân thấp", 860.0, 1500.0, 60.0, 2.0, c(10.24), CREAM),
     ]
 });
 
@@ -831,8 +830,8 @@ scene!(Shuffle, "s10_shuffle.wav", D10, CAP10, |t, ctx| {
             piece(ctx, t, "stand.png", x, gy - 470.0, 348.0, 0.0, tiny, 24),
             title(9.0, "CHỤM HAI CHÂN LẠI", 10),
             ring(t, x, gy - 45.0, 125.0, 70.0, tiny + 0.3),
-            note_c(t, "nhích", 890.0, 700.0, 84.0, -3.0, go, ARROW),
-            note_c(t, "từng chút", 890.0, 790.0, 66.0, -3.0, go, ARROW),
+            note_c(t, "nhích", 900.0, 700.0, 72.0, -3.0, go, ARROW),
+            note_c(t, "từng chút", 900.0, 780.0, 54.0, -3.0, go, ARROW),
             arrow_c(t, 700.0, 1500.0, 960.0, 1500.0, go + 0.3, CREAM),
         ]
     } else {
@@ -844,7 +843,7 @@ scene!(Shuffle, "s10_shuffle.wav", D10, CAP10, |t, ctx| {
             title(9.0, "GIỐNG NHƯ CON CHIM", 10),
             ring(t, 270.0, gy - 45.0, 125.0, 70.0, c(9.72)),
             ring(t, 850.0, 1030.0, 140.0, 62.0, c(9.72) + 0.1),
-            stamp(t, "hai chân sát nhau", 660.0, 1290.0, 740.0, 80.0, -2.0, c(10.70)),
+            stamp(t, "hai chân sát nhau", 730.0, 1290.0, 620.0, 64.0, -2.0, c(10.70)),
         ]
     }
 });
