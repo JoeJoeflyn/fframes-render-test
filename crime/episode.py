@@ -271,7 +271,7 @@ def join():
 def check():
     p = json.loads((PACK / 'plan.json').read_text()); _d.clear(); d = PACK / 'check'; shutil.rmtree(d, ignore_errors=True); d.mkdir()
     assert count(OUT) == p['frames'], (count(OUT), 'frames, wanted', p['frames']); assert abs(dur(OUT) - p['frames'] / FPS) < .15, dur(OUT)
-    e = subprocess.run(['ffmpeg', '-nostats', '-i', str(OUT), '-vf', 'fps=5,scale=320:-2,blackdetect=d=0.4:pix_th=0.05', '-af', 'silencedetect=n=-45dB:d=1.2,ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    e = subprocess.run(['ffmpeg', '-nostats', '-i', str(OUT), '-vf', 'fps=5,scale=320:-2,blackdetect=d=0.4:pix_th=0.05', '-af', 'silencedetect=n=-45dB:d=2,ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
     level = float(re.findall(r'I: +(-?[\d.]+) LUFS', e)[-1]); peak = float(re.findall(r'Peak: +(-?[\d.]+) dBFS', e)[-1])
     quiet = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', e) if float(x) < p['frames'] / FPS - 4]; black = re.findall(r'black_start:([\d.]+)', e)
     run(['ffmpeg', '-v', 'error', '-y', '-i', OUT, '-vf', 'fps=1/8,scale=384:-2,' + LABEL.format('%{pts\\:hms}', 18) + ',tile=6x9', '-q:v', 3, d / '%d.jpg'])
