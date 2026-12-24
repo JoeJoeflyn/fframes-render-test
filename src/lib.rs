@@ -591,7 +591,7 @@ fn works<'a>(ctx: &FFramesContext<'a, '_>, t: f32, m: Works, at: f32) -> Svgr<'a
     fframes::svgr!(
         <g>
             <g opacity={o}>
-                <line x1="868" y1="850" x2="868" y2="1235" stroke={INK} stroke-width="8" stroke-dasharray="22 16" opacity="0.4" />
+                <line x1="889" y1="850" x2="889" y2="1235" stroke={INK} stroke-width="8" stroke-dasharray="22 16" opacity="0.4" />
                 {spring}
                 <line x1="365" y1={bar(365.0)} x2="955" y2={bar(955.0)} stroke={CREAM} stroke-width="36" stroke-linecap="round" filter="url(#sh)" />
                 <line x1="365" y1={bar(365.0)} x2="955" y2={bar(955.0)} stroke="#6E675C" stroke-width="20" stroke-linecap="round" />
@@ -765,7 +765,7 @@ scene!(Magnet, "s04_magnet.wav", D4, CAP4, |t, ctx| {
         vec![
             title(9.0, "MỘT CỤC NAM CHÂM", 15),
             works(ctx, t, m, inside),
-            note(t, "miếng nhỏ", 742.0, 990.0, 50.0, -2.0, c(6.58)),
+            note(t, "miếng nhỏ", 768.0, 992.0, 45.0, -2.0, c(6.58)),
             arrow(t, 705.0, 945.0, 642.0, 905.0, c(6.58)),
             note(t, "nam châm", 540.0, 1330.0, 66.0, -1.0, c(7.30)),
             if t < press { arrow(t, 540.0, 1275.0, 540.0, 1205.0, c(7.30)) } else { empty() },
@@ -828,7 +828,7 @@ scene!(Click, "s06_click.wav", D6, CAP6, |t, ctx| {
         works(ctx, t, m, 0.0),
         note(t, "cạn nước", 230.0, 405.0, 68.0, -3.0, c(0.66)),
         note_c(t, "đáy nồi nóng lên", 745.0, 405.0, 60.0, 2.0, hot, HEAT),
-        note_c(t, "nóng theo", 748.0, 975.0, 52.0, -2.0, warm, HEAT),
+        note_c(t, "nóng theo", 768.0, 975.0, 46.0, -2.0, warm, HEAT),
         note(t, "lò xo đẩy", 185.0, 990.0, 54.0, -4.0, c(5.58)),
         arrow(t, 300.0, 1080.0, 300.0, 1210.0, push),
         if t < up { note(t, "nam châm hết bám", 540.0, 1400.0, 70.0, -1.0, weak) } else { empty() },
@@ -996,10 +996,10 @@ scene!(Outro, "s10_outro.wav", D10, CAP10, |t, ctx| {
         vec![
             title(t, "CHỈ ĐỢI HẾT NƯỚC", 65),
             piece(ctx, t, "digital.png", 280.0, 610.0, 420.0, 0.0, 0.0, 66),
-            note(t, "có màn hình", 290.0, 860.0, 58.0, -1.0, c(1.42)),
+            note(t, "có màn hình", 290.0, 874.0, 58.0, -1.0, c(1.42)),
             piece(ctx, t, "chip.png", 790.0, 570.0, 340.0, 0.0, c(2.08), 67),
             note(t, "máy tính nhỏ", 790.0, 780.0, 66.0, -1.0, c(2.08)),
-            if t >= one { rule(80.0, 905.0, 1000.0, 905.0) } else { empty() },
+            if t >= one { rule(80.0, 918.0, 1000.0, 918.0) } else { empty() },
             piece(ctx, t, "cooker.png", 280.0, 1140.0, 420.0, 0.0, one, 68),
             piece(ctx, t, "ring.png", 670.0, 1130.0, 270.0, 0.0, magnet, 69),
             note(t, "+", 838.0, 1155.0, 110.0, 0.0, spring - 0.15),
