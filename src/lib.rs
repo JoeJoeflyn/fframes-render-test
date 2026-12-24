@@ -505,6 +505,9 @@ fn blob<'a>(x: f32, y: f32, rx: f32, ry: f32, fill: &'static str) -> Svgr<'a> {
 
 /// Irregular stain soaking into cloth.
 fn stain<'a>(x: f32, y: f32, r: f32, fill: &'static str) -> Svgr<'a> {
+    if r < 1.0 {
+        return empty();
+    }
     let v: Vec<Svgr> = (0..9u32)
         .map(|i| {
             let a = i as f32 * 0.7;
@@ -871,6 +874,7 @@ scene!(Thin, "s10_thin.wav", D10, CAP10, |t, ctx| {
         vec![
             piece(ctx, t, "plank.png", 540.0, 700.0, 860.0, 0.0, 0.0, 33),
             fade(ease(t, thin, 0.3), fframes::svgr!(<rect x="170" y="604" width="740" height="16" rx="8" fill={GLUE} stroke={INK} stroke-width="3" />)),
+            if t < thin { piece(ctx, t, "pour.png", 822.0, 400.0, 570.0, 0.0, 0.0, 35) } else { empty() },
             title(t, "DÙNG SAO CHO ĐÚNG?", 10),
             note(t, "một lớp thật mỏng", 540.0, 500.0, 84.0, -2.0, thin),
             piece(ctx, t, "plank.png", 540.0, 1330.0, 860.0, 0.0, thick, 34),
@@ -894,7 +898,7 @@ scene!(Thin, "s10_thin.wav", D10, CAP10, |t, ctx| {
         vec![
             bottle(ctx, t, 540.0, 910.0, 410.0, 0.0, done, Some(lift), if t >= hard { HARD } else { GLUE }, fframes::svgr!(<g>{fall}</g>)),
             title(9.0, "NHỚ ĐẬY NẮP NGAY", 10),
-            if t < open { stamp(t, "đậy nắp ngay", 240.0, 760.0, 370.0, 58.0, -4.0, c(8.18)) } else { empty() },
+            if t < open { stamp(t, "đậy nắp ngay", 240.0, 760.0, 370.0, 52.0, -4.0, c(8.18)) } else { empty() },
             if t >= open { mist(t, 22, 60.0, 360.0, 960.0, 260.0, 17.0, open + 0.2) } else { empty() },
             note_c(t, "hơi nước", 200.0, 760.0, 60.0, -3.0, c(10.22), BLUE),
             note_c(t, "lọt vào", 200.0, 830.0, 60.0, -3.0, c(10.54), BLUE),
