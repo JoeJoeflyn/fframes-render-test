@@ -306,9 +306,13 @@ def render():
     old = [x['databaseId'] for x in last()]; gh('workflow', 'run', 'episode.yml', '--ref', 'main')
     while not (r := last()) or r[0]['databaseId'] in old: time.sleep(5)
     i = str(r[0]['databaseId']); print(f'rendering: https://github.com/{REPO}/actions/runs/{i}', flush=True)
-    while (r := json.loads(gh('run', 'view', i, '--json', 'status,conclusion')))['status'] != 'completed': time.sleep(15)
-    if r['conclusion'] != 'success': sys.exit(f'RENDER FAILED. Reason: gh run view {i} --log-failed -R {REPO}\nThen: gh release delete {TAG} -y -R {REPO}')
+    for again in (True, True, False):   # a machine sometimes starts without ffmpeg: run only the failed parts again
+        while (r := json.loads(gh('run', 'view', i, '--json', 'status,conclusion')))['status'] != 'completed': time.sleep(15)
+        if r['conclusion'] == 'success': break
+        if again: print('a part failed, running it again', flush=True); gh('run', 'rerun', i, '--failed'); time.sleep(20)
+    else: sys.exit(f'RENDER FAILED. Reason: gh run view {i} --log-failed -R {REPO}\nThen: gh release delete {TAG} -y -R {REPO}')
     for a in json.loads(gh('release', 'view', TAG, '--json', 'assets', '-q', '.assets')):
+        if a['name'] == tar.name: continue
         f = PACK / a['name']; f.unlink(missing_ok=True)
         for _ in range(6):   # the line drops now and then; a cut-off part shows only in its size
             subprocess.run(['gh', 'release', 'download', TAG, '-p', a['name'], '-D', str(PACK), '--clobber', '-R', REPO])
