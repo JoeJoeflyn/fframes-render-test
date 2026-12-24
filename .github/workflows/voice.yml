@@ -1,0 +1,29 @@
+# Copied to the render repo by voice.py. Edit it here, not there. The sentences travel in a draft release, never in the repo.
+name: voice
+on:
+  workflow_dispatch:
+permissions:
+  contents: write   # needed to read and write a draft release
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  VIENEU: ${{ github.workspace }}/vieneu-linux-x86_64/vieneu
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
+    steps:
+      - run: gh release download crime-voice -p in.tar -O - | tar xf -
+      - name: same voice program and models as on the box
+        run: |
+          gh release download v0.2.3 -R vuisme/VieNeu-TTS-Rust -p vieneu-linux-x86_64.tar.gz
+          echo "ea1915b07179acfdcbf1ab9ba0179c3b36bf14a334b07293cf59cd92a0418632  vieneu-linux-x86_64.tar.gz" | sha256sum -c
+          tar xf vieneu-linux-x86_64.tar.gz && cd vieneu-linux-x86_64
+          for i in 1 2 3; do ./vieneu download && break; sleep 5; done
+          echo "119003a9e121760d1c3b9b50bd675bfde8d5f3de2b12641cf97a17d3883a5da7  models/vieneu-tts-v3-turbo/update/model.safetensors" | sha256sum -c
+      - run: pip install -q faster-whisper soundfile soxr
+      - run: time python3 voice.py --part ${{ matrix.k }} 16
+      - run: gh release upload crime-voice out${{ matrix.k }}.tar --clobber
