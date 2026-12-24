@@ -591,7 +591,7 @@ fn works<'a>(ctx: &FFramesContext<'a, '_>, t: f32, m: Works, at: f32) -> Svgr<'a
     fframes::svgr!(
         <g>
             <g opacity={o}>
-                <line x1="868" y1="850" x2="868" y2="1330" stroke={INK} stroke-width="8" stroke-dasharray="22 16" opacity="0.4" />
+                <line x1="868" y1="850" x2="868" y2="1235" stroke={INK} stroke-width="8" stroke-dasharray="22 16" opacity="0.4" />
                 {spring}
                 <line x1="365" y1={bar(365.0)} x2="955" y2={bar(955.0)} stroke={CREAM} stroke-width="36" stroke-linecap="round" filter="url(#sh)" />
                 <line x1="365" y1={bar(365.0)} x2="955" y2={bar(955.0)} stroke="#6E675C" stroke-width="20" stroke-linecap="round" />
@@ -611,7 +611,7 @@ fn works<'a>(ctx: &FFramesContext<'a, '_>, t: f32, m: Works, at: f32) -> Svgr<'a
 
 /// Pot inside a pot: the outer layer holds one cup of water.
 fn double_pot<'a>(ctx: &FFramesContext<'a, '_>, t: f32, water: f32, boil: bool, at: f32) -> Svgr<'a> {
-    let (x0, x1, top, bot) = (90.0, 730.0, 790.0, 1270.0);
+    let (x0, x1, top, bot) = (80.0, 700.0, 790.0, 1270.0);
     let shell = |k: f32| format!("M{},{top} L{},{} Q{},{} {},{} L{},{} Q{},{} {},{} L{},{top} Z",
         x0 + k, x0 + k, bot - 70.0, x0 + k, bot - k, x0 + 70.0 + k, bot - k, x1 - 70.0 - k, bot - k, x1 - k, bot - k, x1 - k, bot - 70.0, x1 - k);
     let level = bot - 24.0 - 190.0 * water;
@@ -652,7 +652,7 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
     vec![
         title(t, "SAO NÓ BIẾT CƠM CHÍN?", 1),
         piece(ctx, t, "cooker.png", 540.0, 760.0 + jump, 700.0, 0.0, 0.0, 2),
-        note(t, "chỉ có một nút", 820.0, 1120.0, 66.0, -3.0, c(0.98)),
+        note(t, "chỉ có một nút", 770.0, 1125.0, 64.0, -3.0, c(0.98)),
         if t < one { arrow(t, 720.0, 1070.0, 590.0, 985.0, c(0.98)) } else { empty() },
         if t < one { piece(ctx, t, "clock.png", 200.0, 1290.0, 260.0, 0.0, no_clock, 3) } else { empty() },
         if t < one { cross(t, 200.0, 1290.0, 105.0, no_clock + 0.35) } else { empty() },
@@ -674,7 +674,7 @@ scene!(Boil, "s02_boil.wav", D2, CAP2, |t, ctx| {
         let wet = c(2.50);
         let dry = c(3.06);
         vec![
-            title(t, "NÓ CHỈ BIẾT MỘT CHUYỆN", 5),
+            title(t, "CÒN NƯỚC HAY HẾT?", 5),
             piece(ctx, t, "cooker.png", 540.0, 590.0, 460.0, 0.0, 0.0, 6),
             note_c(t, "không biết cơm chín", 540.0, 880.0, 82.0, -2.0, c(0.54), ARROW),
             rice_pot(ctx, t, 285.0, 1150.0, 420.0, wet, 7, Pot { rice: 0.35, water: 0.75, boil: true, hot: 0.0 }),
@@ -692,13 +692,13 @@ scene!(Boil, "s02_boil.wav", D2, CAP2, |t, ctx| {
             title(9.0, "NƯỚC SÔI: 100 ĐỘ", 5),
             steam(t, 390.0, 640.0, 330.0, look),
             if t >= fast { steam(t * 2.2, 390.0, 600.0, 460.0, fast * 2.2) } else { empty() },
-            piece(ctx, t, "pot.png", 390.0, 860.0, 600.0, 0.0, look, 9),
             piece(ctx, t, "burner.png", 390.0, 1165.0, 600.0, 0.0, look, 10),
-            flames(t, 390.0, 1135.0, 290.0 + 130.0 * up, 110.0 + 120.0 * up, 8, look + 0.2),
+            flames(t, 390.0, 1140.0, 290.0 + 170.0 * up, 110.0 + 130.0 * up, 8, look + 0.2),
+            piece(ctx, t, "pot.png", 390.0, 860.0, 600.0, 0.0, look, 9),
             thermo(t, 930.0, 880.0, 560.0, 0.55 + 0.45 * ease(t, look + 0.3, hundred + 0.6 - look), look),
             note(t, "nước đang sôi", 390.0, 440.0, 72.0, -2.0, c(5.00)),
-            note_c(t, "lửa to hơn", 270.0, 1385.0, 76.0, -2.0, more, HEAT),
-            note_c(t, "vẫn 100 độ!", 800.0, 1385.0, 84.0, 2.0, same, ARROW),
+            note_c(t, "lửa to hơn", 270.0, 1385.0, 72.0, -2.0, more, HEAT),
+            note_c(t, "vẫn 100 độ!", 775.0, 1385.0, 78.0, 2.0, same, ARROW),
             arrow(t, 880.0, 1310.0, 925.0, 1245.0, same),
         ]
     }
@@ -714,17 +714,17 @@ scene!(Dry, "s03_dry.wav", D3, CAP3, |t, ctx| {
     let p = Pot { rice: 0.35 + 0.27 * out, water: 0.78 * (1.0 - out), boil: t < gone, hot: 0.25 + 0.75 * ease(t, leap, 0.5) };
     let seek = 14.0 * (t * 3.0).sin();
     vec![
-        title(t, "HẾT NƯỚC MỚI NÓNG HƠN", 11),
-        steam(t, 400.0, 520.0, 330.0, 0.0),
+        title(t, "HẾT NƯỚC THÌ NÓNG", 11),
+        fade(1.0 - ease(t, gone, 0.6), steam(t, 400.0, 520.0, 330.0, 0.0)),
         rice_pot(ctx, t, 400.0, 790.0, 660.0, 0.0, 12, p),
-        thermo(t, 940.0, 790.0, 560.0, 1.0 + 0.42 * ease(t, leap, 0.6), 0.1),
-        if t < soak { note_c(t, "còn nước: khoảng 100 độ", 420.0, 1130.0, 66.0, -2.0, c(2.18), BLUE) } else { empty() },
-        note_c(t, "hết nước", 250.0, 1130.0, 78.0, -2.0, gone, INK),
-        note_c(t, "nóng vọt lên!", 700.0, 1130.0, 84.0, 2.0, leap, HEAT),
-        if t >= need { fframes::svgr!(<circle cx={400.0 + seek} cy="1310" r="92" fill={CREAM} stroke={INK} stroke-width="16" filter="url(#sh)" />) } else { empty() },
-        note_c(t, "?", 400.0 + seek, 1362.0, 150.0, 0.0, need, ARROW),
-        note(t, "cái gì nhận ra", 740.0, 1290.0, 64.0, 1.0, c(7.24)),
-        note(t, "được lúc này?", 740.0, 1370.0, 64.0, 1.0, c(7.24)),
+        thermo(t, 940.0, 730.0, 560.0, 1.0 + 0.42 * ease(t, leap, 0.6), 0.1),
+        if t < soak { note_c(t, "còn nước: khoảng 100 độ", 530.0, 1165.0, 64.0, -2.0, c(2.18), BLUE) } else { empty() },
+        note_c(t, "hết nước", 240.0, 1165.0, 72.0, -2.0, gone, INK),
+        note_c(t, "nóng vọt lên!", 700.0, 1165.0, 76.0, 2.0, leap, HEAT),
+        if t >= need { fframes::svgr!(<circle cx={400.0 + seek} cy="1325" r="88" fill={CREAM} stroke={INK} stroke-width="16" filter="url(#sh)" />) } else { empty() },
+        note_c(t, "?", 400.0 + seek, 1375.0, 142.0, 0.0, need, ARROW),
+        note(t, "cái gì nhận ra", 740.0, 1305.0, 64.0, 1.0, c(7.24)),
+        note(t, "được lúc này?", 740.0, 1385.0, 64.0, 1.0, c(7.24)),
     ]
 });
 
@@ -748,9 +748,9 @@ scene!(Magnet, "s04_magnet.wav", D4, CAP4, |t, ctx| {
             piece(ctx, 9.0 + t, "lift.png", 800.0, 590.0 + up, 600.0, 0.0, 0.0, 18),
             note(t, "nhấc ruột nồi ra", 420.0, 400.0, 70.0, -2.0, lift + 0.2),
             fframes::svgr!(<ellipse cx="408" cy={1087.0 + press} rx="62" ry="40" fill="none" stroke={ARROW} stroke-width="11" opacity={ease(t, button, 0.25)} />),
-            arrow(t, 720.0, 1190.0, 490.0, 1100.0, button),
-            note_c(t, "nút tròn", 850.0, 1190.0, 78.0, 2.0, button, ARROW),
-            note(t, "ấn xuống được", 850.0, 1275.0, 60.0, 2.0, c(4.76)),
+            arrow(t, 770.0, 1120.0, 490.0, 1090.0, button),
+            note_c(t, "nút tròn", 845.0, 1200.0, 74.0, 2.0, button, ARROW),
+            note(t, "ấn xuống được", 845.0, 1280.0, 50.0, 2.0, c(4.76)),
         ]
     } else {
         let press = c(8.80);
@@ -765,13 +765,13 @@ scene!(Magnet, "s04_magnet.wav", D4, CAP4, |t, ctx| {
         vec![
             title(9.0, "MỘT CỤC NAM CHÂM", 15),
             works(ctx, t, m, inside),
-            note(t, "miếng nhỏ", 770.0, 960.0, 56.0, -2.0, c(6.58)),
-            arrow(t, 690.0, 930.0, 640.0, 902.0, c(6.58)),
+            note(t, "miếng nhỏ", 742.0, 990.0, 50.0, -2.0, c(6.58)),
+            arrow(t, 705.0, 945.0, 642.0, 905.0, c(6.58)),
             note(t, "nam châm", 540.0, 1330.0, 66.0, -1.0, c(7.30)),
-            arrow(t, 540.0, 1275.0, 540.0, 1205.0, c(7.30)),
-            note(t, "cần nấu", 960.0, 1310.0, 52.0, 2.0, press - 0.1),
+            if t < press { arrow(t, 540.0, 1275.0, 540.0, 1205.0, c(7.30)) } else { empty() },
+            note(t, "cần nấu", 900.0, 1310.0, 52.0, 2.0, press - 0.1),
             arrow(t, 955.0, 960.0, 955.0, 1070.0, press),
-            note_c(t, "hít chặt!", 215.0, 960.0, 76.0, -5.0, grip, ARROW),
+            note_c(t, "hít chặt!", 190.0, 965.0, 62.0, -5.0, grip, ARROW),
             note_c(t, "còn dính nhau = còn nấu", 540.0, 1440.0, 76.0, -1.0, c(13.04), HEAT),
         ]
     }
@@ -796,14 +796,14 @@ scene!(Curie, "s05_curie.wav", D5, CAP5, |t, ctx| {
         if t < hot { note(t, "sắt nguội: hít", 780.0, 620.0, 72.0, -2.0, 0.4) } else { empty() },
         note_c(t, "sắt nóng quá:", 780.0, 500.0, 70.0, -2.0, hot, HEAT),
         note_c(t, "hết hít!", 780.0, 600.0, 100.0, -2.0, drop, ARROW),
-        note(t, "phải hơn 700 độ", 780.0, 740.0, 66.0, 1.0, c(5.16)),
+        note(t, "phải hơn 700 độ", 775.0, 740.0, 56.0, 1.0, c(5.16)),
         if t >= small { rule(80.0, 930.0, 1000.0, 930.0) } else { empty() },
         piece_with(ctx, t, "disc.png", 290.0, 1060.0, 240.0, 0.0, small, 23, warm),
         piece(ctx, t, "ring.png", 290.0, 1195.0 + 150.0 * slip, 260.0, -5.0 * slip, small + 0.15, 24),
         note(t, "miếng nhỏ", 780.0, 1030.0, 70.0, -1.0, small),
-        note(t, "trong nồi cơm", 780.0, 1110.0, 70.0, -1.0, small),
-        note_c(t, "hơn 100 độ một chút", 760.0, 1235.0, 60.0, 1.0, c(9.56), HEAT),
-        note_c(t, "là hết hít!", 780.0, 1370.0, 96.0, -2.0, free, ARROW),
+        note(t, "trong nồi cơm", 780.0, 1110.0, 64.0, -1.0, small),
+        note_c(t, "hơn 100 độ một chút", 765.0, 1235.0, 48.0, 1.0, c(9.56), HEAT),
+        note_c(t, "là hết hít!", 780.0, 1370.0, 88.0, -2.0, free, ARROW),
     ]
 });
 
@@ -827,14 +827,14 @@ scene!(Click, "s06_click.wav", D6, CAP6, |t, ctx| {
         title(t, "TÁCH! NHẢY NÚT", 30),
         works(ctx, t, m, 0.0),
         note(t, "cạn nước", 230.0, 405.0, 68.0, -3.0, c(0.66)),
-        note_c(t, "đáy nồi nóng lên", 760.0, 405.0, 66.0, 2.0, hot, HEAT),
-        note_c(t, "nóng theo", 775.0, 960.0, 58.0, -2.0, warm, HEAT),
-        note(t, "lò xo đẩy", 195.0, 990.0, 62.0, -4.0, c(5.58)),
+        note_c(t, "đáy nồi nóng lên", 745.0, 405.0, 60.0, 2.0, hot, HEAT),
+        note_c(t, "nóng theo", 748.0, 975.0, 52.0, -2.0, warm, HEAT),
+        note(t, "lò xo đẩy", 185.0, 990.0, 54.0, -4.0, c(5.58)),
         arrow(t, 300.0, 1080.0, 300.0, 1210.0, push),
-        if t < click { note(t, "nam châm hết bám", 540.0, 1400.0, 70.0, -1.0, weak) } else { empty() },
-        arrow(t, 1020.0, 1290.0, 1020.0, 1130.0, up),
-        note(t, "bật lên", 930.0, 1360.0, 60.0, 2.0, up),
-        stamp(t, "TÁCH!", 480.0, 1440.0, 460.0, 150.0, -4.0, click),
+        if t < up { note(t, "nam châm hết bám", 540.0, 1400.0, 70.0, -1.0, weak) } else { empty() },
+        arrow(t, 955.0, 1310.0, 955.0, 1185.0, up),
+        note(t, "bật lên", 910.0, 1365.0, 56.0, 2.0, up),
+        stamp(t, "TÁCH!", 460.0, 1405.0, 460.0, 150.0, -4.0, click),
     ]
 });
 
@@ -854,11 +854,11 @@ scene!(Kitchen, "s07_kitchen.wav", D7, CAP7, |t, ctx| {
             note(t, "nấu lâu hơn", 830.0, 850.0, 66.0, -2.0, long),
             note_c(t, "phải đợi hết nước", 330.0, 890.0, 58.0, -1.0, c(3.10), BLUE),
             if t >= porridge { rule(80.0, 960.0, 1000.0, 960.0) } else { empty() },
-            piece(ctx, t, "chao.png", 300.0, 1200.0, 440.0, 0.0, porridge, 39),
-            steam(t, 300.0, 1070.0, 230.0, porridge + 0.3),
-            note(t, "nấu cháo:", 770.0, 1090.0, 70.0, -1.0, porridge),
-            note_c(t, "không nhảy nút", 770.0, 1210.0, 72.0, 1.0, c(5.42), ARROW),
-            note_c(t, "vì vẫn còn nước", 770.0, 1330.0, 64.0, -1.0, c(6.38), BLUE),
+            piece(ctx, t, "chao.png", 300.0, 1270.0, 430.0, 0.0, porridge, 39),
+            steam(t, 300.0, 1165.0, 230.0, porridge + 0.3),
+            note(t, "nấu cháo:", 785.0, 1140.0, 66.0, -1.0, porridge),
+            note_c(t, "không nhảy nút", 785.0, 1250.0, 60.0, 1.0, c(5.42), ARROW),
+            note_c(t, "vì vẫn còn nước", 785.0, 1350.0, 54.0, -1.0, c(6.38), BLUE),
         ]
     } else {
         let stuck = c(9.92);
@@ -867,19 +867,19 @@ scene!(Kitchen, "s07_kitchen.wav", D7, CAP7, |t, ctx| {
         let gone = 1.0 - ease(t, stuck, 0.35);
         vec![
             title(9.0, "NHỚ LAU NÚT TRÒN", 35),
-            piece(ctx, t, "open.png", 370.0, 890.0, 600.0, 0.0, wipe, 40),
-            fade(gone, piece(ctx, t, "cloth.png", 500.0 + sway, 985.0, 420.0, 0.0, wipe + 0.2, 41)),
-            if t < stuck { note(t, "lau sạch chỗ này", 790.0, 1240.0, 66.0, -2.0, c(8.08)) } else { empty() },
-            piece(ctx, t, "grain.png", 406.0, 1040.0, 60.0, 0.0, stuck + 0.2, 42),
+            piece(ctx, t, "open.png", 370.0, 850.0, 600.0, 0.0, wipe, 40),
+            fade(gone, piece(ctx, t, "cloth.png", 500.0 + sway, 945.0, 420.0, 0.0, wipe + 0.2, 41)),
+            if t < stuck { note(t, "lau sạch chỗ này", 540.0, 1445.0, 80.0, -2.0, c(8.08)) } else { empty() },
+            piece(ctx, t, "grain.png", 406.0, 1000.0, 60.0, 0.0, stuck + 0.2, 42),
             if t >= stuck + 0.4 { fframes::svgr!(<g opacity={ease(t, stuck + 0.4, 0.25)}>
-                <line x1="455" y1="1030" x2="660" y2="860" stroke={INK} stroke-width="9" />
-                <circle cx="820" cy="760" r="215" fill="#EADBBB" stroke={CREAM} stroke-width="18" filter="url(#sh)" />
+                <line x1="455" y1="990" x2="650" y2="860" stroke={INK} stroke-width="9" />
+                <circle cx="800" cy="760" r="200" fill="#EADBBB" stroke={CREAM} stroke-width="18" filter="url(#sh)" />
             </g>) } else { empty() },
-            piece(ctx, t, "disc.png", 820.0, 835.0, 290.0, 0.0, stuck + 0.4, 43),
-            piece(ctx, t, "grain.png", 815.0, 715.0, 170.0, 0.0, c(10.18) + 0.3, 44),
-            note_c(t, "nồi đo sai", 820.0, 1060.0, 78.0, -2.0, wrong, ARROW),
-            stamp(t, "cơm sống", 290.0, 1425.0, 380.0, 84.0, -3.0, c(12.72)),
-            stamp(t, "cơm khét", 780.0, 1425.0, 380.0, 84.0, 3.0, c(13.38)),
+            piece(ctx, t, "disc.png", 800.0, 830.0, 270.0, 0.0, stuck + 0.4, 43),
+            piece(ctx, t, "grain.png", 795.0, 715.0, 170.0, 0.0, c(10.18) + 0.3, 44),
+            note_c(t, "nồi đo sai", 850.0, 1070.0, 64.0, -2.0, wrong, ARROW),
+            stamp(t, "cơm sống", 290.0, 1445.0, 380.0, 78.0, -3.0, c(12.72)),
+            stamp(t, "cơm khét", 780.0, 1445.0, 380.0, 78.0, 3.0, c(13.38)),
         ]
     }
 });
@@ -896,11 +896,11 @@ scene!(Toshiba, "s08_history.wav", D8, CAP8, |t, ctx| {
             title(t, "NỒI CƠM NĂM 1955", 45),
             label,
             piece(ctx, t, "old.png", 540.0, 680.0, 640.0, 0.0, 0.0, 46),
-            note(t, "tự tắt đầu tiên", 540.0, 1010.0, 78.0, -2.0, c(0.60)),
+            note(t, "tự tắt đầu tiên", 540.0, 1035.0, 78.0, -2.0, c(0.60)),
             piece(ctx, t, "ring.png", 280.0, 1260.0, 300.0, 0.0, no, 47),
             cross(t, 280.0, 1260.0, 105.0, no + 0.35),
             piece(ctx, t, "glass.png", 790.0, 1240.0, 230.0, 0.0, cup, 48),
-            note_c(t, "một cốc nước!", 790.0, 1460.0, 70.0, 2.0, cup + 0.1, BLUE),
+            note_c(t, "một cốc nước!", 780.0, 1465.0, 64.0, 2.0, cup + 0.1, BLUE),
         ]
     } else {
         let two = c(8.08);
@@ -912,27 +912,29 @@ scene!(Toshiba, "s08_history.wav", D8, CAP8, |t, ctx| {
         let gone = ease(t, wait, empty_at + 0.3 - wait);
         let water = ease(t, pour + 0.3, 0.9) * (1.0 - gone);
         let tip = ease(t, pour, 0.5);
+        let mid = if t < two { 540.0 } else { 695.0 };
         let p = Pot { rice: 0.35 + 0.27 * gone, water: 0.7 * (1.0 - gone), boil: t >= wait && t < empty_at, hot: 0.0 };
         vec![
             title(9.0, "NỒI CƠM NĂM 1955", 45),
             label,
-            piece(ctx, t, "old.png", 210.0, 530.0, 300.0, 0.0, year, 49),
-            note_c(t, "năm 1955", 610.0, 480.0, 104.0, -2.0, year, ARROW),
-            note(t, "hãng Toshiba, Nhật", 610.0, 580.0, 60.0, -1.0, c(5.76)),
+            if t < two { piece(ctx, 9.0 + t, "old.png", 540.0, 1000.0, 680.0, 0.0, 0.0, 49) } else { piece(ctx, 9.0 + t, "old.png", 210.0, 530.0, 290.0, 0.0, 0.0, 49) },
+            note_c(t, "năm 1955", mid, 500.0, 104.0, -2.0, year, ARROW),
+            note(t, "hãng Toshiba, Nhật", mid, 600.0, 60.0, -1.0, c(5.76)),
             double_pot(ctx, t, water, t >= wait, two),
-            rice_pot(ctx, t, 410.0, 985.0, 500.0, two + 0.15, 50, p),
-            if t < wait { note(t, "lớp trong", 905.0, 960.0, 60.0, 2.0, two + 0.2) } else { empty() },
-            if t < wait { note(t, "lớp ngoài", 905.0, 1215.0, 60.0, -2.0, two + 0.35) } else { empty() },
-            if t < wait { arrow(t, 800.0, 1200.0, 715.0, 1215.0, two + 0.4) } else { empty() },
-            if t < wait { arrow(t, 800.0, 950.0, 665.0, 950.0, two + 0.3) } else { empty() },
-            if t < wait { piece(ctx, t, "glass.png", 790.0, 740.0, 150.0, -55.0 * tip, pour - 0.2, 51) } else { empty() },
-            piece(ctx, t, "clock.png", 905.0, 960.0, 280.0, 0.0, wait, 52),
-            if t >= wait { slice(905.0, 960.0, 92.0, 0.333 * gone) } else { empty() },
-            note_c(t, "khoảng 20 phút", 865.0, 1180.0, 54.0, 2.0, wait, INK),
-            if t >= wait && t < off { steam(t, 410.0, 780.0, 300.0, wait) } else { empty() },
-            note_c(t, "nước cạn", 230.0, 1365.0, 70.0, -2.0, empty_at, BLUE),
-            note_c(t, "cơm chín", 545.0, 1365.0, 70.0, 1.0, done, HEAT),
-            stamp(t, "nồi tự tắt", 830.0, 1385.0, 380.0, 76.0, -3.0, off),
+            rice_pot(ctx, t, 390.0, 985.0, 480.0, two + 0.15, 50, p),
+            if t < wait { note(t, "lớp trong", 905.0, 970.0, 52.0, 2.0, two + 0.2) } else { empty() },
+            if t < wait { note(t, "lớp ngoài", 905.0, 1225.0, 52.0, -2.0, two + 0.35) } else { empty() },
+            if t < wait { arrow(t, 775.0, 1210.0, 700.0, 1215.0, two + 0.4) } else { empty() },
+            if t < wait { arrow(t, 775.0, 955.0, 640.0, 955.0, two + 0.3) } else { empty() },
+            if t < wait { piece(ctx, t, "glass.png", 775.0, 750.0, 150.0, -55.0 * tip, pour - 0.2, 51) } else { empty() },
+            piece(ctx, t, "clock.png", 880.0, 950.0, 270.0, 0.0, wait, 52),
+            if t >= wait { slice(880.0, 950.0, 88.0, 0.333 * gone) } else { empty() },
+            note(t, "khoảng", 880.0, 1155.0, 60.0, 1.0, wait),
+            note(t, "20 phút", 880.0, 1235.0, 74.0, 1.0, wait),
+            if t >= wait && t < off { steam(t, 430.0, 800.0, 220.0, wait) } else { empty() },
+            note_c(t, "nước cạn", 210.0, 1385.0, 60.0, -2.0, empty_at, BLUE),
+            note_c(t, "cơm chín", 490.0, 1385.0, 60.0, 1.0, done, HEAT),
+            stamp(t, "nồi tự tắt", 825.0, 1385.0, 360.0, 70.0, -3.0, off),
         ]
     }
 });
@@ -960,21 +962,21 @@ scene!(Fumiko, "s09_fumiko.wav", D9, CAP9, |t, ctx| {
             title(9.0, "BÀ FUMIKO NẤU THỬ", 55),
             label,
             piece(ctx, t, "roof.jpg", 370.0, 580.0, 620.0, -3.0, roof, 58),
-            note(t, "trên mái nhà", 860.0, 560.0, 60.0, 3.0, c(5.48)),
-            note_c(t, "trời nắng", 860.0, 645.0, 60.0, 3.0, c(6.22), HEAT),
+            note(t, "trên mái nhà", 865.0, 560.0, 52.0, 3.0, c(5.48)),
+            note_c(t, "trời nắng", 865.0, 640.0, 52.0, 3.0, c(6.22), HEAT),
             piece(ctx, t, "bath.jpg", 700.0, 935.0, 620.0, 2.0, bath, 59),
-            note(t, "phòng tắm", 195.0, 925.0, 60.0, -3.0, bath + 0.2),
-            note_c(t, "đầy hơi nước", 195.0, 1010.0, 54.0, -3.0, c(8.08), BLUE),
+            note(t, "phòng tắm", 205.0, 925.0, 52.0, -3.0, bath + 0.2),
+            note_c(t, "đầy hơi nước", 205.0, 1000.0, 46.0, -3.0, c(8.08), BLUE),
             piece(ctx, t, "snow.jpg", 370.0, 1285.0, 620.0, -2.0, snow, 60),
-            note(t, "ngoài trời", 860.0, 1260.0, 60.0, 3.0, snow + 0.2),
-            note_c(t, "giữa mùa đông", 865.0, 1345.0, 54.0, 3.0, c(9.68), BLUE),
+            note(t, "ngoài trời", 865.0, 1265.0, 52.0, 3.0, snow + 0.2),
+            note_c(t, "giữa mùa đông", 865.0, 1340.0, 44.0, 3.0, c(9.68), BLUE),
         ]
     } else {
         let three = c(11.78);
         vec![
             title(9.0, "BÀ FUMIKO NẤU THỬ", 55),
             label,
-            piece(ctx, 9.0 + t, "fumiko.png", 310.0, 820.0, 560.0, 0.0, 0.0, 56),
+            piece(ctx, 9.0 + t, "fumiko.png", 325.0, 820.0, 540.0, 0.0, 0.0, 56),
             piece(ctx, t, "clock.png", 800.0, 700.0, 400.0, 0.0, wish, 61),
             if t >= three { slice(800.0, 700.0, 132.0, 0.25 * ease(t, three, 0.6)) } else { empty() },
             note_c(t, "3 tiếng", 800.0, 1010.0, 110.0, -2.0, three, ARROW),
@@ -994,9 +996,10 @@ scene!(Outro, "s10_outro.wav", D10, CAP10, |t, ctx| {
         vec![
             title(t, "CHỈ ĐỢI HẾT NƯỚC", 65),
             piece(ctx, t, "digital.png", 280.0, 610.0, 420.0, 0.0, 0.0, 66),
+            note(t, "có màn hình", 290.0, 860.0, 58.0, -1.0, c(1.42)),
             piece(ctx, t, "chip.png", 790.0, 570.0, 340.0, 0.0, c(2.08), 67),
             note(t, "máy tính nhỏ", 790.0, 780.0, 66.0, -1.0, c(2.08)),
-            if t >= one { rule(80.0, 880.0, 1000.0, 880.0) } else { empty() },
+            if t >= one { rule(80.0, 905.0, 1000.0, 905.0) } else { empty() },
             piece(ctx, t, "cooker.png", 280.0, 1140.0, 420.0, 0.0, one, 68),
             piece(ctx, t, "ring.png", 670.0, 1130.0, 270.0, 0.0, magnet, 69),
             note(t, "+", 838.0, 1155.0, 110.0, 0.0, spring - 0.15),
