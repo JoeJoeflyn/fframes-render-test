@@ -549,6 +549,7 @@ macro_rules! scene {
             }
         }
     };
+}
 
 // Scene lengths (audio + offset + tail) for the camera push.
 const D1: f32 = 10.10 + VO + TAIL;
