@@ -133,12 +133,12 @@ fn backdrop<'a>(ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
                 <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
                     <feGaussianBlur stdDeviation="11" />
                 </filter>
-                <radialGradient id="gold">
+                <radialGradient id="goldeye">
                     <stop offset="0" stop-color="#FFF6C4" />
                     <stop offset="0.45" stop-color="#FFD03E" />
                     <stop offset="1" stop-color="#C77A08" />
                 </radialGradient>
-                <radialGradient id="blue">
+                <radialGradient id="blueeye">
                     <stop offset="0" stop-color="#D6F0FF" />
                     <stop offset="0.45" stop-color="#3F9BF0" />
                     <stop offset="1" stop-color="#0B3E96" />
@@ -164,11 +164,11 @@ fn shine<'a>(x: f32, y: f32, rx: f32, ry: f32, gold: f32, blue: f32) -> Svgr<'a>
         <g>
             <g opacity={gold}>
                 <ellipse cx={x} cy={y} rx={rx * 1.9} ry={ry * 1.9} fill="url(#goldhalo)" />
-                <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#gold)" />
+                <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#goldeye)" />
             </g>
             <g opacity={blue}>
                 <ellipse cx={x} cy={y} rx={rx * 1.9} ry={ry * 1.9} fill="url(#bluehalo)" />
-                <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#blue)" />
+                <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#blueeye)" />
             </g>
         </g>
     )
@@ -189,7 +189,7 @@ fn beam<'a>(t: f32, pts: &'static str, at: f32, until: f32) -> Svgr<'a> {
     if t < at || t >= until {
         return empty();
     }
-    fframes::svgr!(<polygon points={pts} fill={LIGHT} opacity={0.55 * ease(t, at, 0.15)} />)
+    fframes::svgr!(<polygon points={pts} fill="#FFF7D6" opacity={0.5 * ease(t, at, 0.15)} />)
 }
 
 /// Light ray drawn along `pts` over `dur` seconds, arrowhead when it lands.
@@ -621,6 +621,7 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
     let blue = c(7.60);
     let ask = c(8.60);
     let trot = 30.0 * (t / D1) + 5.0 * (t * 7.0).sin();
+    let dy = 200.0 * (1.0 - ease(t, summer - 0.15, 0.35)) - 30.0;
     let torch = |lit: bool| fframes::svgr!(
         <g>
             {if lit { beam(t, "495,1262 214,1030 262,955 342,1000", 0.0, 99.0) } else { empty() }}
@@ -629,14 +630,14 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
     );
     vec![
         title(t, "MẮT ĐỔI MÀU?", 1),
-        fframes::svgr!(<line x1={500.0 + trot} y1="600" x2={760.0 + trot} y2="560" stroke="#8E2A20" stroke-width="9" stroke-linecap="round" />),
-        piece(ctx, t, "sleigh.png", 275.0 + trot, 610.0, 470.0, 0.0, 0.0, 2),
-        piece(ctx, t, "reindeer.png", 770.0 + trot, 555.0, 400.0, 0.0, 0.0, 3),
-        if t < summer { note(t, "chuyện lạ mà có thật", 540.0, 1010.0, 92.0, -2.0, 0.3) } else { empty() },
+        fframes::svgr!(<line x1={500.0 + trot} y1={600.0 + dy} x2={760.0 + trot} y2={560.0 + dy} stroke="#8E2A20" stroke-width="9" stroke-linecap="round" />),
+        piece(ctx, t, "sleigh.png", 275.0 + trot, 610.0 + dy, 470.0, 0.0, 0.0, 2),
+        piece(ctx, t, "reindeer.png", 770.0 + trot, 555.0 + dy, 400.0, 0.0, 0.0, 3),
+        if t < summer { note(t, "chuyện lạ mà có thật", 540.0, 1200.0, 92.0, -2.0, 0.3) } else { empty() },
         deer_eye(ctx, t, 285.0, 1010.0, 470.0, summer, 6, ease(t, gold, 0.2), 0.0),
-        note_c(t, "mùa hè", 285.0, 815.0, 76.0, -3.0, summer, GOLD),
+        note_c(t, "mùa hè", 285.0, 822.0, 70.0, -3.0, summer, GOLD),
         deer_eye(ctx, t, 795.0, 1010.0, 470.0, winter, 7, 0.0, ease(t, blue, 0.2)),
-        note_c(t, "mùa đông", 795.0, 815.0, 76.0, 3.0, winter, BLUE),
+        note_c(t, "mùa đông", 795.0, 822.0, 70.0, 3.0, winter, BLUE),
         if t < summer + 0.2 || t >= ask { empty() } else if t < winter { torch(t >= gold) } else { flipped(540.0, torch(t >= blue)) },
         note_c(t, "cùng một con mắt", 540.0, 1330.0, 72.0, -1.0, ask, INK),
         note_c(t, "?", 540.0, 1120.0, 330.0, 6.0, ask, ARROW),
@@ -671,16 +672,16 @@ scene!(Mirror, "s02_mirror.wav", D2, CAP2, |t, ctx| {
             title(9.0, "TẤM GƯƠNG TRONG MẮT", 10),
             note(t, "cắt ngang con mắt", 420.0, 410.0, 60.0, -2.0, inside),
             eye_side(t, s),
-            note(t, "đáy mắt", 935.0, 1090.0, 62.0, 3.0, c(5.13)),
-            arrow(t, 940.0, 1030.0, 870.0, 935.0, c(5.13)),
+            note(t, "đáy mắt", 905.0, 1100.0, 56.0, 3.0, c(5.13)),
+            arrow(t, 905.0, 1040.0, 870.0, 945.0, c(5.13)),
             piece(ctx, t, "mirror.png", 770.0, 850.0, 185.0, 0.0, back, 13),
             ray(t, &[(50.0, 700.0), (340.0, 780.0), (752.0, 790.0)], go, 0.9, LIGHT),
             ray(t, &[(752.0, 830.0), (430.0, 960.0)], bounce, 0.5, LIGHT),
             note(t, "lần 1", 150.0, 650.0, 60.0, 8.0, go + 0.3),
             note(t, "lần 2", 560.0, 1025.0, 60.0, -14.0, bounce + 0.3),
             note(t, "mắt bắt sáng được hai lần", 540.0, 1215.0, 70.0, -1.0, c(10.68)),
-            piece(ctx, t, "cat.png", 175.0, 1330.0, 130.0, 0.0, night, 14),
-            note(t, "nhìn trong tối tốt hơn mình", 620.0, 1370.0, 58.0, -1.0, night + 0.3),
+            piece(ctx, t, "cat.png", 165.0, 1375.0, 115.0, 0.0, night, 14),
+            note(t, "nhìn trong tối tốt hơn mình", 620.0, 1395.0, 58.0, -1.0, night + 0.3),
         ]
     } else {
         let turn = c(15.90);
@@ -694,7 +695,7 @@ scene!(Mirror, "s02_mirror.wav", D2, CAP2, |t, ctx| {
             eye_side(t, s),
             arrow(t, 930.0, 1130.0, 965.0, 960.0, c(14.60)),
             note(t, "tấm gương", 850.0, 1190.0, 62.0, -2.0, c(14.60)),
-            note_c(t, "thứ đổi màu là tấm gương!", 540.0, 1370.0, 78.0, -1.0, turn, ARROW),
+            note_c(t, "thứ đổi màu là tấm gương!", 540.0, 1370.0, 68.0, -1.0, turn, ARROW),
         ]
     }
 });
@@ -712,7 +713,7 @@ scene!(Dark, "s03_dark.wav", D3, CAP3, |t, ctx| {
             piece(ctx, t, "summer.jpg", 540.0, 580.0, 780.0, -2.0, summer, 22),
             note_c(t, "mùa hè: nắng suốt ngày đêm", 540.0, 880.0, 66.0, -1.0, c(3.70), GOLD),
             piece(ctx, t, "night.jpg", 540.0, 1150.0, 780.0, 2.0, winter, 23),
-            note_c(t, "mùa đông: nhiều tuần không có nắng", 540.0, 1455.0, 56.0, -1.0, c(5.90), BLUE),
+            note_c(t, "mùa đông: nhiều tuần không có nắng", 540.0, 1455.0, 52.0, -1.0, c(5.90), BLUE),
         ]
     } else {
         let hunt = c(9.16);
@@ -723,7 +724,7 @@ scene!(Dark, "s03_dark.wav", D3, CAP3, |t, ctx| {
             piece(ctx, t, "reindeer.png", 265.0, 880.0, 370.0, 0.0, dim, 25),
             if t >= hunt { piece(ctx, 9.0 + t, "wolf.png", 1080.0 - 300.0 * near, 960.0, 430.0, 0.0, 0.0, 26) } else { empty() },
             note(t, "chó sói vẫn đi săn", 540.0, 1290.0, 82.0, -2.0, hunt),
-            note_c(t, "không thấy sói thì khó sống", 540.0, 1410.0, 72.0, 1.0, c(11.30), ARROW),
+            note_c(t, "không thấy sói thì khó sống", 540.0, 1410.0, 66.0, 1.0, c(11.30), ARROW),
         ]
     }
 });
@@ -739,17 +740,17 @@ scene!(Pupil, "s04_pupil.wav", D4, CAP4, |t, ctx| {
     let ring = fframes::svgr!(<ellipse cx="236" cy="191" rx={26.0 + 38.0 * q} ry={23.0 + 35.0 * q} fill="#05070C" stroke={CREAM} stroke-width="5" stroke-dasharray="12 8" />);
     vec![
         title(t, "CON NGƯƠI MỞ TO", 30),
-        piece(ctx, t, "door.png", 180.0, 610.0, 250.0, 0.0, 0.0, 31),
-        note(t, "phòng tối", 180.0, 875.0, 60.0, -2.0, c(0.64)),
+        piece(ctx, t, "door.png", 195.0, 610.0, 250.0, 0.0, 0.0, 31),
+        note(t, "phòng tối", 200.0, 875.0, 56.0, -2.0, c(0.64)),
         piece_with(ctx, t, "eye_human.png", 690.0, 600.0, 640.0, 0.0, 0.0, 32, pupil),
         note(t, "mắt người: mở to ra", 690.0, 900.0, 62.0, -1.0, grow),
         rule(80.0, 950.0, 1000.0, 950.0),
         piece_with(ctx, t, "eye_deer.png", 300.0, 1195.0, 500.0, 0.0, deer, 33, ring),
         note(t, "mắt tuần lộc", 300.0, 1455.0, 60.0, -2.0, deer),
-        month(t, "11", 640.0, 1160.0, -5.0, months),
-        month(t, "12", 800.0, 1150.0, 2.0, months + 0.25),
-        month(t, "1", 955.0, 1165.0, 6.0, months + 0.5),
-        note_c(t, "suốt mấy tháng trời", 795.0, 1370.0, 58.0, -2.0, months + 0.3, ARROW),
+        month(t, "11", 635.0, 1160.0, -5.0, months),
+        month(t, "12", 790.0, 1150.0, 2.0, months + 0.25),
+        month(t, "1", 943.0, 1165.0, 6.0, months + 0.5),
+        note_c(t, "suốt mấy tháng trời", 795.0, 1370.0, 44.0, -2.0, months + 0.3, ARROW),
     ]
 });
 
@@ -773,20 +774,20 @@ scene!(Pressure, "s05_pressure.wav", D5, CAP5, |t, _ctx| {
     };
     let go = |k: f32| ray(t, &[(640.0, 850.0 + 60.0 * k), (800.0, 850.0 + 130.0 * k)], push, 0.35, "#3F9BF0");
     vec![
-        title(t, "NƯỚC KHÔNG THOÁT ĐƯỢC", 40),
+        title(t, "NƯỚC KẸT TRONG MẮT", 40),
         if t < shut { note(t, "các nhà khoa học cho rằng...", 540.0, 410.0, 60.0, -1.0, 0.1) } else { empty() },
         eye_side(t, s),
-        note(t, "con ngươi", 150.0, 830.0, 56.0, -3.0, wide),
-        note(t, "mở to quá lâu", 170.0, 895.0, 50.0, -3.0, c(3.18)),
-        note_c(t, "đường thoát nước bị chèn", 430.0, 410.0, 62.0, -1.0, shut, ARROW),
+        if t < stuck { note(t, "con ngươi mở to quá lâu", 540.0, 1300.0, 70.0, -1.0, wide) } else { empty() },
+        note_c(t, "đường thoát nước bị chèn", 450.0, 410.0, 62.0, -1.0, shut, ARROW),
         arrow(t, 250.0, 440.0, 262.0, 540.0, shut),
         note_c(t, "nước kẹt lại", 300.0, 1300.0, 74.0, -2.0, stuck, BLUE),
-        note_c(t, "mắt căng lên", 785.0, 1300.0, 74.0, 2.0, swell, ARROW),
+        note_c(t, "mắt căng lên", 300.0, 1410.0, 74.0, -2.0, swell, ARROW),
         go(-1.0),
         go(0.0),
         go(1.0),
-        note(t, "ép vào tấm gương", 700.0, 1410.0, 74.0, -1.0, push),
-        arrow(t, 930.0, 1350.0, 890.0, 1010.0, push + 0.3),
+        note(t, "ép vào", 810.0, 1310.0, 74.0, -1.0, push),
+        note(t, "tấm gương", 810.0, 1405.0, 74.0, -1.0, push + 0.15),
+        arrow(t, 880.0, 1230.0, 868.0, 1035.0, push + 0.3),
     ]
 });
 
@@ -807,16 +808,16 @@ scene!(Fibres, "s06_fibres.wav", D6, CAP6, |t, ctx| {
     vec![
         title(t, "SỢI THƯA, SỢI SÁT", 41),
         fframes::svgr!(<g>{ropes}</g>),
-        note(t, "sợi trong tấm gương", 790.0, 420.0, 54.0, 1.0, 0.8),
-        if !squeezed { note(t, "nằm thưa", 850.0, 800.0, 76.0, 3.0, c(3.32)) } else { empty() },
+        note(t, "sợi trong tấm gương", 775.0, 430.0, 48.0, 1.0, 0.8),
+        if !squeezed { note(t, "nằm thưa", 885.0, 908.0, 62.0, 0.0, c(3.32)) } else { empty() },
         if !squeezed { light_in(gold - 0.3) } else { light_in(blue - 0.3) },
         if !squeezed { ray(t, &[(640.0, 920.0), (1000.0, 1230.0)], gold + 0.05, 0.4, "#FFC21F") } else { empty() },
-        if !squeezed { note_c(t, "màu vàng", 820.0, 1330.0, 88.0, -2.0, gold + 0.2, GOLD) } else { empty() },
+        if !squeezed { note_c(t, "màu vàng", 840.0, 1330.0, 78.0, -2.0, gold + 0.2, GOLD) } else { empty() },
         arrow(t, 350.0, 390.0, 350.0, top, press),
-        arrow(t, 350.0, 1390.0, 350.0, bottom, press),
-        note(t, "ép sát lại", 850.0, 800.0, 76.0, 3.0, press),
+        arrow(t, 350.0, 1350.0, 350.0, bottom, press),
+        note(t, "ép sát lại", 885.0, 908.0, 62.0, 0.0, press),
         ray(t, &[(640.0, 920.0), (1000.0, 1230.0)], blue + 0.05, 0.4, "#3F9BF0"),
-        note_c(t, "màu xanh", 820.0, 1330.0, 88.0, -2.0, blue + 0.2, BLUE),
+        note_c(t, "màu xanh", 840.0, 1330.0, 78.0, -2.0, blue + 0.2, BLUE),
         stamp(t, "không có màu nhuộm", 540.0, 1450.0, 760.0, 70.0, -1.0, dye),
     ]
 });
@@ -827,7 +828,7 @@ scene!(Sensitive, "s07_sensitive.wav", D7, CAP7, |t, ctx| {
     let blurry = c(10.26);
     if t < measure {
         let spread = c(3.46);
-        let s = Side { x: 570.0, y: 830.0, r: 320.0, open: 1.0, blue: 1.0, ..SIDE };
+        let s = Side { x: 570.0, y: 830.0, r: 320.0, open: 1.0, blue: 1.0, block: 1.0, ..SIDE };
         vec![
             title(t, "NHẠY HƠN 1.000 LẦN", 60),
             eye_side(t, s),
@@ -877,7 +878,7 @@ scene!(Spring, "s08_spring.wav", D8, CAP8, |t, ctx| {
     if t < year {
         let drain = c(2.74);
         let s = Side {
-            x: 580.0,
+            x: 620.0,
             y: 1010.0,
             r: 235.0,
             open: 1.0 - 0.9 * ease(t, c(1.88), 0.8),
@@ -889,13 +890,13 @@ scene!(Spring, "s08_spring.wav", D8, CAP8, |t, ctx| {
         };
         vec![
             title(t, "SANG XUÂN", 70),
-            piece(ctx, t, "summer.jpg", 540.0, 510.0, 640.0, -2.0, 0.0, 71),
-            note_c(t, "mặt trời trở lại", 800.0, 730.0, 60.0, 3.0, c(0.78), GOLD),
+            piece(ctx, t, "summer.jpg", 540.0, 490.0, 590.0, -2.0, 0.0, 71),
+            note_c(t, "mặt trời trở lại", 800.0, 742.0, 56.0, 3.0, c(0.78), GOLD),
             eye_side(t, s),
-            note(t, "con ngươi", 135.0, 960.0, 54.0, -3.0, c(1.88)),
-            note(t, "thu nhỏ", 135.0, 1020.0, 54.0, -3.0, c(1.88)),
-            note_c(t, "nước thoát ra", 215.0, 1300.0, 62.0, -3.0, drain, BLUE),
-            note_c(t, "lại thành màu vàng!", 660.0, 1390.0, 84.0, -1.0, gold, GOLD),
+            note(t, "con ngươi", 180.0, 985.0, 50.0, -3.0, c(1.88)),
+            note(t, "thu nhỏ", 180.0, 1045.0, 50.0, -3.0, c(1.88)),
+            note_c(t, "nước thoát ra", 260.0, 1340.0, 56.0, -3.0, drain, BLUE),
+            note_c(t, "lại thành màu vàng!", 580.0, 1450.0, 72.0, -1.0, gold, GOLD),
         ]
     } else if t < last {
         let k = (((t - year) / 0.45) as i32) % 2 == 0;
@@ -916,7 +917,7 @@ scene!(Spring, "s08_spring.wav", D8, CAP8, |t, ctx| {
             fade(rest, piece(ctx, t, "cat.png", 175.0, 960.0, 250.0, 0.0, last, 73)),
             fade(rest, piece(ctx, t, "wolf.png", 850.0, 1030.0, 400.0, 0.0, last + 0.2, 74)),
             if t >= only { piece_with(ctx, t, "head.png", 530.0, 830.0, 620.0, 0.0, only, 75, eyes) } else { empty() },
-            note_c(t, "mới chỉ thấy ở tuần lộc", 540.0, 1420.0, 88.0, -1.0, only, ARROW),
+            note_c(t, "mới chỉ thấy ở tuần lộc", 540.0, 1420.0, 76.0, -1.0, only, ARROW),
         ]
     }
 });
