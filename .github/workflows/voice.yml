@@ -1,12 +1,15 @@
 # Copied to the render repo by voice.py. Edit it here, not there. The sentences travel in a draft release, never in the repo.
 name: voice
+run-name: ${{ inputs.tag }}
 on:
   workflow_dispatch:
+    inputs: { tag: { required: true, type: string } }
 permissions:
   contents: write   # needed to read and write a draft release
 env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
+  TAG: ${{ inputs.tag }}
   VIENEU: ${{ github.workspace }}/vieneu-linux-x86_64/vieneu
 jobs:
   part:
@@ -16,7 +19,7 @@ jobs:
       fail-fast: false
       matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
     steps:
-      - run: gh release download crime-voice -p in.tar -O - | tar xf -
+      - run: gh release download "$TAG" -p in.tar -O - | tar xf -
       - name: same voice program and models as on the box
         run: |
           gh release download v0.2.3 -R vuisme/VieNeu-TTS-Rust -p vieneu-linux-x86_64.tar.gz
@@ -26,4 +29,4 @@ jobs:
           echo "119003a9e121760d1c3b9b50bd675bfde8d5f3de2b12641cf97a17d3883a5da7  models/vieneu-tts-v3-turbo/update/model.safetensors" | sha256sum -c
       - run: pip install -q faster-whisper soundfile soxr
       - run: time python3 voice.py --part ${{ matrix.k }} 16
-      - run: gh release upload crime-voice out${{ matrix.k }}.tar --clobber
+      - run: gh release upload "$TAG" out${{ matrix.k }}.tar --clobber
