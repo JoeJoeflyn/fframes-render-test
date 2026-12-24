@@ -680,9 +680,9 @@ scene!(Wheel, "s04_wheel.wav", D4, CAP4, |t, ctx| {
         if t < fast { note_c(t, "riêng", 800.0, 1000.0, 60.0, 2.0, own, ARROW) } else { empty() },
         if t < fast { arrow(t, 750.0, 1030.0, 672.0, 1100.0, own + 0.2) } else { empty() },
         if t >= run && t < fast { note(t, "quay theo", 800.0, 1210.0, 50.0, -2.0, c(9.46)) } else { empty() },
-        note_c(t, "nhanh hơn,", 800.0, 930.0, 48.0, 2.0, fast, ARROW),
-        note_c(t, "quay cũng", 800.0, 1000.0, 48.0, 2.0, c(11.52), ARROW),
-        note_c(t, "nhanh hơn", 800.0, 1070.0, 48.0, 2.0, c(11.52), ARROW),
+        note_c(t, "nhanh hơn,", 800.0, 930.0, 42.0, 2.0, fast, ARROW),
+        note_c(t, "quay cũng", 800.0, 995.0, 42.0, 2.0, c(11.52), ARROW),
+        note_c(t, "nhanh hơn", 800.0, 1060.0, 42.0, 2.0, c(11.52), ARROW),
         streaks(t, 320.0, y - 300.0, 330.0, if t >= fast { 0.8 } else { 0.0 }),
     ]
 });
@@ -795,7 +795,7 @@ scene!(Otis, "s07_otis.wav", D7, CAP7, |t, ctx| {
     if t < year {
         vec![
             snapped(ctx, 540.0, 0.0, 640.0, 60.0),
-            title(t, "HỒI XƯA, KHÔNG AI DÁM ĐI", 60),
+            title(t, "HỒI XƯA, AI CŨNG SỢ", 60),
             piece(ctx, t, "crowd.png", 540.0, 1355.0, 580.0, 0.0, c(0.56), 64),
             note_c(t, "dây đứt là chết", 540.0, 1090.0, 110.0, -3.0, c(2.50), ARROW),
         ]
@@ -807,14 +807,14 @@ scene!(Otis, "s07_otis.wav", D7, CAP7, |t, ctx| {
             if t < cut { rope(536.0, 0.0, 536.0, top, 20.0) } else { snapped(ctx, 536.0, 0.0, 330.0 - 60.0 * snap, 20.0) },
             piece(ctx, t, "otis.png", 540.0, y, 520.0, 0.0, year, 61),
             piece(ctx, t, "crowd.png", 540.0, 1355.0, 580.0, 0.0, crowd, 62),
-            title(9.0, "CẮT DÂY TRƯỚC ĐÁM ĐÔNG", 60),
+            title(9.0, "ÔNG OTIS CẮT DÂY", 60),
             note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0),
             note_c(t, "1854", 155.0, 500.0, 86.0, -6.0, year, ARROW),
             note(t, "New York", 155.0, 580.0, 46.0, -6.0, c(5.68)),
             note(t, "ông Otis", 930.0, 720.0, 56.0, 4.0, c(6.52)),
             if t < cut { arrow(t, 850.0, 740.0, 640.0, 800.0, c(6.52) + 0.2) } else { empty() },
             if t < drop { cross(t, 536.0, 410.0, 60.0, cut) } else { empty() },
-            note_c(t, "cắt!", 430.0, 400.0, 84.0, -6.0, cut, ARROW),
+            note_c(t, "cắt!", 700.0, 425.0, 70.0, 6.0, cut, ARROW),
             note_c(t, "đứng lại!", 150.0, 960.0, 46.0, -5.0, c(13.18), ARROW),
             note(t, "lò xo móc", 930.0, 960.0, 46.0, 3.0, hook),
             note(t, "vào hai bên", 930.0, 1020.0, 42.0, 3.0, hook + 0.2),
@@ -826,7 +826,7 @@ scene!(Otis, "s07_otis.wav", D7, CAP7, |t, ctx| {
             title(9.0, "TÊN ÔNG VẪN CÒN ĐÓ", 60),
             cab(ctx, t, 540.0, 870.0, 580.0, now, 63, "man.png"),
             stamp(t, "OTIS", 540.0, 440.0, 330.0, 130.0, -3.0, c(16.54)),
-            note(t, "trên rất nhiều thang máy", 540.0, 1420.0, 80.0, -1.0, c(17.62)),
+            note(t, "trên rất nhiều thang máy", 540.0, 1420.0, 70.0, -1.0, c(17.62)),
         ]
     }
 });
@@ -848,7 +848,7 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
             snapped(ctx, 420.0, 0.0, 560.0, 34.0),
             snapped(ctx, 540.0, 0.0, 640.0, 34.0),
             snapped(ctx, 660.0, 0.0, 590.0, 34.0),
-            title(t, "ĐÃ BAO GIỜ XẢY RA CHƯA?", 70),
+            title(t, "ĐÃ TỪNG XẢY RA CHƯA?", 70),
             stamp(t, "CÓ", 540.0, 1180.0, 420.0, 230.0, -4.0, yes),
         ]
     } else if t < cables {
@@ -906,7 +906,7 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
             label(),
             if t < betty { stamp(t, "75 tầng", 540.0, 1430.0, 540.0, 120.0, -3.0, c(16.86)) } else { empty() },
             note_c(t, "cô Betty", 540.0, 1410.0, 110.0, -2.0, c(19.00), ARROW),
-            note(t, "nhân viên bấm thang máy", 540.0, 1500.0, 52.0, -1.0, c(19.66)),
+            note(t, "nhân viên bấm thang máy", 540.0, 1500.0, 46.0, -1.0, c(19.66)),
         ]
     }
 });
@@ -947,7 +947,7 @@ scene!(Betty, "s09_betty.wav", D9, CAP9, |t, ctx| {
             piece(ctx, t, "pile.png", 540.0, 1385.0, 450.0, 0.0, coil, 82),
             cab(ctx, 9.0 + t, 540.0, y, 390.0, 0.0, 83, "betty.png"),
             title(9.0, "ĐỆM HƠI DƯỚI ĐÁY", 80),
-            if t < coil { note_c(t, "không khí", 945.0, 1130.0, 46.0, 4.0, air, BLUE) } else { empty() },
+            if t < coil { note_c(t, "không khí", 935.0, 1130.0, 42.0, 4.0, air, BLUE) } else { empty() },
             note_c(t, "đệm hơi", 140.0, 1180.0, 52.0, -6.0, c(5.92), BLUE),
             note(t, "dây cáp", 945.0, 1300.0, 50.0, 4.0, coil + 0.2),
             note(t, "đỡ thêm", 945.0, 1365.0, 50.0, 4.0, c(9.06)),
@@ -963,7 +963,7 @@ scene!(Betty, "s09_betty.wav", D9, CAP9, |t, ctx| {
             if t >= none { rule(500.0, 930.0, 1000.0, 930.0) } else { empty() },
             note(t, "từ độ cao đó,", 750.0, 1050.0, 74.0, -1.0, none),
             note_c(t, "chưa có ai khác", 750.0, 1160.0, 66.0, -1.0, c(13.42), ARROW),
-            stamp(t, "còn sống", 750.0, 1310.0, 460.0, 110.0, -3.0, c(15.36)),
+            stamp(t, "còn sống", 750.0, 1310.0, 500.0, 98.0, -3.0, c(15.36)),
         ]
     }
 });
@@ -984,7 +984,7 @@ scene!(Door, "s10_door.wav", D10, CAP10, |t, ctx| {
             cab(ctx, t, 540.0, 890.0 + jolt, 480.0, 0.0, 91, "man.png"),
             title(t, "ĐỪNG SỢ THANG RƠI", 90),
             note_c(t, "khựng!", 920.0, 700.0, 80.0, 8.0, shake, ARROW),
-            stamp(t, "đừng sợ nó rơi", 540.0, 1410.0, 700.0, 100.0, -2.0, c(1.86)),
+            stamp(t, "đừng sợ nó rơi", 540.0, 1410.0, 780.0, 94.0, -2.0, c(1.86)),
         ]
     } else if t < stuck {
         let x = 890.0 - 260.0 * ease(t, blind - 0.3, step + 0.5 - blind);
