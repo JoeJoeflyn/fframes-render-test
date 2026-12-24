@@ -466,7 +466,7 @@ fn snapped<'a>(ctx: &FFramesContext<'a, '_>, x: f32, y1: f32, y2: f32, w: f32) -
 
 /// Lift cabin, 426 x 634 px of art scaled to `w`, with somebody in it ("" = nobody).
 fn cab<'a>(ctx: &FFramesContext<'a, '_>, t: f32, x: f32, y: f32, w: f32, at: f32, seed: u32, who: &'static str) -> Svgr<'a> {
-    let top = ctx.get_image(who).map_or(empty(), |img| {
+    let top = (!who.is_empty()).then(|| ctx.get_image(who)).flatten().map_or(empty(), |img| {
         let (iw, ih) = dims(who);
         let (h, k) = (440.0, 440.0 / ih);
         fframes::svgr!(<image href={img.href()} x={214.0 - iw * k / 2.0} y={586.0 - h} width={iw * k} height={h} />)
@@ -561,18 +561,18 @@ scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
             cab(ctx, t, 540.0, y, 450.0, 0.0, 2, "man.png"),
             if t >= film { streaks(t, 540.0, y - 350.0, 380.0, 1.0) } else { empty() },
             title(t, "ĐỨT CÁP THÌ CÓ RƠI?", 1),
-            if t < ask { note_c(t, "khựng!", 885.0, 760.0, 104.0, 8.0, jolt, ARROW) } else { empty() },
-            note_c(t, "đứt cáp thì sao?", 815.0, 470.0, 66.0, 3.0, ask, ARROW),
+            if t < ask { note_c(t, "khựng!", 905.0, 760.0, 88.0, 8.0, jolt, ARROW) } else { empty() },
+            note_c(t, "đứt cáp thì sao?", 805.0, 470.0, 54.0, 3.0, ask, ARROW),
             if t < film { arrow(t, 690.0, 500.0, 575.0, 530.0, ask + 0.2) } else { empty() },
-            note(t, "trong phim", 205.0, 520.0, 70.0, -4.0, c(5.06)),
+            note(t, "trong phim", 235.0, 520.0, 62.0, -4.0, c(5.06)),
         ]
     } else {
         vec![
             rope(540.0, 0.0, 540.0, 630.0, 26.0),
             cab(ctx, 9.0 + t, 540.0, 960.0, 450.0, 0.0, 2, "man.png"),
             title(9.0, "ĐỨT CÁP THÌ CÓ RƠI?", 1),
-            note(t, "ngoài đời", 215.0, 520.0, 76.0, -4.0, real),
-            stamp(t, "gần như không bao giờ", 540.0, 1400.0, 860.0, 86.0, -2.0, c(8.10)),
+            note(t, "ngoài đời", 235.0, 520.0, 68.0, -4.0, real),
+            stamp(t, "gần như không bao giờ", 540.0, 1400.0, 920.0, 74.0, -2.0, c(8.10)),
         ]
     }
 });
@@ -591,7 +591,8 @@ scene!(Cables, "s02_cables.wav", D2, CAP2, |t, ctx| {
                 return empty();
             }
             let dim = if i != 2 && t >= one && t < cut { 0.16 } else { 1.0 };
-            let s = if i == 4 && t >= cut { snapped(ctx, x(i), 430.0, 560.0, 20.0) } else { rope(x(i), 430.0, x(i), 800.0, 20.0) };
+            let y0 = 440.0 + (160.0f32.powi(2) - (x(i) - 540.0).powi(2)).sqrt(); // lower rim of the wheel
+            let s = if i == 4 && t >= cut { snapped(ctx, x(i), y0, y0 + 45.0, 20.0) } else { rope(x(i), y0, x(i), 800.0, 20.0) };
             fade(dim, s)
         })
         .collect();
@@ -600,17 +601,18 @@ scene!(Cables, "s02_cables.wav", D2, CAP2, |t, ctx| {
         fframes::svgr!(<g>{ropes}</g>),
         piece(ctx, t, "sheave.png", 540.0, 450.0, 330.0, 0.0, 0.0, 11),
         cab(ctx, t, 540.0, 1110.0 + sag, 440.0, 0.0, 12, ""),
-        piece(ctx, t, "group.png", 540.0, 1290.0 + sag, 470.0, 0.0, full, 13),
+        piece(ctx, t, "group.png", 540.0, 1276.0 + sag, 300.0, 0.0, full, 13),
         title(t, "KHÔNG CHỈ MỘT SỢI CÁP", 10),
         if t < many { note(t, "một sợi?", 800.0, 660.0, 76.0, 3.0, c(0.80)) } else { empty() },
         if t < many { cross(t, 800.0, 640.0, 95.0, c(1.34)) } else { empty() },
-        if t < one { note_c(t, "2 tới 6 sợi", 210.0, 640.0, 76.0, -4.0, many, ARROW) } else { empty() },
-        if t < one { note(t, "nhà cao tầng: nhiều hơn", 835.0, 655.0, 42.0, 2.0, c(4.10)) } else { empty() },
+        if t < one { note_c(t, "2 tới 6 sợi", 210.0, 650.0, 58.0, -4.0, many, ARROW) } else { empty() },
+        if t < one { note(t, "nhà cao tầng", 870.0, 640.0, 52.0, 2.0, c(4.10)) } else { empty() },
+        if t < one { note(t, "còn nhiều hơn", 870.0, 710.0, 52.0, 2.0, c(4.74)) } else { empty() },
         if t < cut { note_c(t, "1 sợi", 210.0, 610.0, 96.0, -4.0, one, ARROW) } else { empty() },
-        if t < cut { note(t, "cũng giữ nổi", 210.0, 700.0, 62.0, -4.0, c(6.80)) } else { empty() },
+        if t < cut { note(t, "cũng giữ nổi", 210.0, 700.0, 52.0, -4.0, c(6.80)) } else { empty() },
         if t < cut { arrow(t, 320.0, 600.0, 490.0, 600.0, one + 0.2) } else { empty() },
         note(t, "đứt 1 sợi", 855.0, 600.0, 72.0, 3.0, cut),
-        note_c(t, "vẫn giữ được!", 215.0, 660.0, 66.0, -4.0, c(10.22), ARROW),
+        note_c(t, "vẫn giữ được!", 210.0, 660.0, 48.0, -4.0, c(10.22), ARROW),
     ]
 });
 
@@ -623,7 +625,7 @@ scene!(Weight, "s03_weight.wav", D3, CAP3, |t, ctx| {
     let alone = c(9.10);
     let broken = c(10.70);
     let pull = c(12.86);
-    let m = ease(t, up, 1.2) - ease(t, heavy - 0.4, 1.0) + 1.5 * ease(t, pull, 0.9);
+    let m = ease(t, up, 1.2) - ease(t, heavy - 0.4, 1.0) + 1.05 * ease(t, pull, 0.9);
     let (cy, wy) = (1010.0 - 120.0 * m, 860.0 + 120.0 * m);
     let tilt = 9.0 * (ease(t, saw, 0.5) - 2.0 * ease(t, saw + 0.7, 0.5)) * if t < heavy { 1.0 } else { 0.0 };
     vec![
@@ -638,10 +640,10 @@ scene!(Weight, "s03_weight.wav", D3, CAP3, |t, ctx| {
         if t < heavy { arrow(t, 965.0, 800.0, 965.0, 1000.0, c(3.34)) } else { empty() },
         if t < heavy { piece(ctx, t, "seesaw.png", 640.0, 1385.0, 520.0, tilt, saw - 0.3, 24) } else { empty() },
         if t < alone { note(t, "không có người", 330.0, 1390.0, 58.0, -2.0, c(7.00)) } else { empty() },
-        if t < pull { note_c(t, "nặng hơn thang", 790.0, 1190.0, 62.0, 2.0, heavy, ARROW) } else { empty() },
-        if t < pull { stamp(t, "máy kéo, phanh: hỏng", 540.0, 1410.0, 720.0, 74.0, -2.0, broken) } else { empty() },
+        if t < pull { note_c(t, "nặng hơn thang", 780.0, 1190.0, 56.0, 2.0, heavy, ARROW) } else { empty() },
+        if t < pull { stamp(t, "máy kéo, phanh: hỏng", 540.0, 1410.0, 800.0, 68.0, -2.0, broken) } else { empty() },
         arrow(t, 95.0, 1090.0, 95.0, 780.0, pull),
-        stamp(t, "bị kéo ngược lên!", 540.0, 1410.0, 720.0, 88.0, -2.0, c(13.44)),
+        stamp(t, "bị kéo ngược lên!", 540.0, 1410.0, 820.0, 86.0, -2.0, c(13.44)),
     ]
 });
 
@@ -656,7 +658,7 @@ scene!(Wheel, "s04_wheel.wav", D4, CAP4, |t, ctx| {
     // distance the lift has run: slow first, then fast
     let gone = 60.0 * (t - run).max(0.0) + 170.0 * (t - fast).max(0.0);
     let y = 760.0 + gone.min(430.0);
-    let shut = t >= all && t < save;
+    let shut = t >= all && t < wheel;
     let hangs = |x: f32| if shut { snapped(ctx, x, 0.0, 330.0, 18.0) } else { rope(x, 0.0, x, y - 260.0, 18.0) };
     vec![
         hangs(270.0),
@@ -665,22 +667,22 @@ scene!(Wheel, "s04_wheel.wav", D4, CAP4, |t, ctx| {
         if t >= own { rope(655.0, 470.0, 655.0, 1420.0, 14.0) } else { empty() },
         if t >= own { rope(945.0, 470.0, 945.0, 1420.0, 14.0) } else { empty() },
         if t >= own { fframes::svgr!(<path d="M655,1415 A145,70 0 0 0 945,1415" fill="none" stroke="#55504A" stroke-width="14" />) } else { empty() },
-        if t >= own { fframes::svgr!(<g>
-            <line x1="480" y1={y - 150.0} x2="662" y2={y - 150.0} stroke={CREAM} stroke-width="34" stroke-linecap="round" filter="url(#sh)" />
-            <line x1="480" y1={y - 150.0} x2="662" y2={y - 150.0} stroke={RED} stroke-width="20" stroke-linecap="round" />
-        </g>) } else { empty() },
+        if t >= own { fframes::svgr!(<rect x="480" y={y - 164.0} width="188" height="28" rx="12" fill={RED} stroke={CREAM} stroke-width="7" />) } else { empty() },
         cab(ctx, t, 320.0, y, 370.0, 0.0, 32, "man.png"),
         governor(ctx, t, 800.0, 470.0, 310.0, gone * 0.42 * 1.6, -1.0, wheel),
         title(t, "BÁNH XE CỨU BẠN", 30),
-        if t < save { note_c(t, "đứt hết cáp?", 760.0, 640.0, 100.0, -3.0, all, ARROW) } else { empty() },
+        if t < save { note_c(t, "đứt hết cáp?", 785.0, 640.0, 78.0, -3.0, all, ARROW) } else { empty() },
         if t < wheel { note(t, "?", 800.0, 720.0, 330.0, 6.0, save) } else { empty() },
         if t < wheel { note(t, "ít ai nhìn thấy", 790.0, 830.0, 66.0, -2.0, c(3.10)) } else { empty() },
-        note(t, "bánh xe nhỏ", 800.0, 720.0, 66.0, -2.0, c(5.62)),
-        if t < fast { note_c(t, "sợi dây riêng", 800.0, 930.0, 58.0, 2.0, own, ARROW) } else { empty() },
-        if t < fast { arrow(t, 745.0, 960.0, 672.0, 1030.0, own + 0.2) } else { empty() },
-        if t >= run && t < fast { note(t, "quay theo", 800.0, 1130.0, 66.0, -2.0, c(9.46)) } else { empty() },
-        note_c(t, "thang nhanh", 800.0, 930.0, 64.0, 2.0, fast, ARROW),
-        note_c(t, "= quay nhanh", 800.0, 1020.0, 64.0, 2.0, c(11.52), ARROW),
+        note(t, "bánh xe", 800.0, 710.0, 60.0, -2.0, c(5.62)),
+        note(t, "nhỏ", 800.0, 780.0, 60.0, -2.0, c(5.62)),
+        if t < fast { note_c(t, "sợi dây", 800.0, 930.0, 60.0, 2.0, own, ARROW) } else { empty() },
+        if t < fast { note_c(t, "riêng", 800.0, 1000.0, 60.0, 2.0, own, ARROW) } else { empty() },
+        if t < fast { arrow(t, 750.0, 1030.0, 672.0, 1100.0, own + 0.2) } else { empty() },
+        if t >= run && t < fast { note(t, "quay theo", 800.0, 1210.0, 50.0, -2.0, c(9.46)) } else { empty() },
+        note_c(t, "nhanh hơn,", 800.0, 930.0, 48.0, 2.0, fast, ARROW),
+        note_c(t, "quay cũng", 800.0, 1000.0, 48.0, 2.0, c(11.52), ARROW),
+        note_c(t, "nhanh hơn", 800.0, 1070.0, 48.0, 2.0, c(11.52), ARROW),
         streaks(t, 320.0, y - 300.0, 330.0, if t >= fast { 0.8 } else { 0.0 }),
     ]
 });
@@ -699,6 +701,8 @@ scene!(Spin, "s05_spin.wav", D5, CAP5, |t, ctx| {
     let angle = 24.0 * u + 230.0 * (u - quick).max(0.0);
     let slide = 40.0 * (t.min(jam) * 3.0).fract();
     let (gx, gy, gw) = (470.0, 715.0, 560.0);
+    let q = (angle + 45.0).to_radians(); // where a weight meets the ring
+    let hit = (gw * 0.57 * q.cos(), gw * 0.57 * q.sin());
     vec![
         fframes::svgr!(<g>
             {rope(gx + gw * 0.485, gy, gx + gw * 0.485, 1500.0, 20.0)}
@@ -708,17 +712,18 @@ scene!(Spin, "s05_spin.wav", D5, CAP5, |t, ctx| {
         if t >= fling { fframes::svgr!(<circle cx={gx} cy={gy} r={gw * 0.60} fill="none" stroke="#6E675C" stroke-width="20" opacity={ease(t, fling, 0.3)} />) } else { empty() },
         governor(ctx, t, gx, gy, gw, angle, out, 0.0),
         title(t, "HAI CỤC NẶNG VĂNG RA", 40),
-        if t < quick { note(t, "hai cục nặng", 250.0, 1190.0, 78.0, -3.0, c(0.74)) } else { empty() },
+        if t < quick { note(t, "hai cục nặng", 270.0, 1190.0, 66.0, -3.0, c(0.74)) } else { empty() },
         if t < quick { arrow(t, 300.0, 1110.0, 420.0, 850.0, c(0.74) + 0.2) } else { empty() },
-        if t < quick { note(t, "bình thường: nằm yên", 380.0, 1320.0, 66.0, -1.0, calm) } else { empty() },
-        if t < ride { note_c(t, "quay nhanh quá", 330.0, 1210.0, 78.0, -3.0, quick, HEAT) } else { empty() },
+        if t < quick { note(t, "bình thường: nằm yên", 370.0, 1320.0, 56.0, -1.0, calm) } else { empty() },
+        if t < ride { note_c(t, "quay nhanh quá", 350.0, 1210.0, 72.0, -3.0, quick, HEAT) } else { empty() },
         if t < ride { note_c(t, "văng ra!", 330.0, 1330.0, 108.0, -3.0, fling, ARROW) } else { empty() },
         if t < c(10.56) { piece(ctx, t, "ride.jpg", 380.0, 1290.0, 620.0, -2.0, ride, 41) } else { empty() },
         if t < c(10.56) { arrow(t, 480.0, 1240.0, 660.0, 1190.0, c(9.08)) } else { empty() },
-        burst(t, gx + 205.0, gy - 285.0, 75.0, jam),
-        stamp(t, "KẸT CỨNG", 370.0, 1230.0, 520.0, 118.0, -3.0, jam),
-        note_c(t, "dây đứng lại", 370.0, 1400.0, 80.0, -1.0, still, ARROW),
-        arrow(t, 590.0, 1375.0, 715.0, 1340.0, still + 0.2),
+        burst(t, gx + hit.0, gy + hit.1, 62.0, jam),
+        burst(t, gx - hit.0, gy - hit.1, 62.0, jam),
+        stamp(t, "KẸT CỨNG", 370.0, 1230.0, 620.0, 104.0, -3.0, jam),
+        note_c(t, "dây đứng lại", 350.0, 1400.0, 72.0, -1.0, still, ARROW),
+        arrow(t, 610.0, 1375.0, 722.0, 1340.0, still + 0.2),
     ]
 });
 
@@ -756,24 +761,25 @@ scene!(Wedge, "s06_wedge.wav", D6, CAP6, |t, ctx| {
             <line x1="760" y1={foot + 6.0} x2="1000" y2={arm} stroke="#2F2A24" stroke-width="20" stroke-linecap="round" />
             <circle cx="1000" cy={arm} r="17" fill={RED} stroke={CREAM} stroke-width="7" />
         </g>),
+        fframes::svgr!(<rect x="222" y={foot - 6.0} width="636" height="24" rx="6" fill="#2F2A24" stroke={CREAM} stroke-width="6" />),
         shoe(-1.0),
         shoe(1.0),
         title(t, "KẸP CHẶT VÀO HAI BÊN", 50),
         if t < steel { note_c(t, "thang đang rơi", 540.0, 1290.0, 78.0, -2.0, c(0.42), HEAT) } else { empty() },
-        if t < steel { note(t, "dây đứng yên", 540.0, 1400.0, 78.0, 1.0, stop) } else { empty() },
+        if t < steel { note(t, "dây đứng yên", 480.0, 1400.0, 74.0, 1.0, stop) } else { empty() },
         if t < steel { arrow(t, 760.0, 1380.0, 975.0, 1310.0, stop + 0.2) } else { empty() },
-        if t >= yank && t < steel { note_c(t, "giật!", 800.0, 930.0, 84.0, -6.0, yank, ARROW) } else { empty() },
+        if t >= yank && t < steel { note_c(t, "giật!", 770.0, 1180.0, 84.0, -6.0, yank, ARROW) } else { empty() },
         if t < door { note_c(t, "miếng thép", 540.0, 1290.0, 78.0, -2.0, steel, ARROW) } else { empty() },
-        if t < door { arrow(t, 380.0, 1240.0, 250.0, foot - 10.0, steel + 0.2) } else { empty() },
-        if t < door { arrow(t, 700.0, 1240.0, 830.0, foot - 10.0, steel + 0.2) } else { empty() },
-        if t < door { stamp(t, "kẹp chặt vào ray", 540.0, 1420.0, 640.0, 82.0, -2.0, grip) } else { empty() },
-        if t >= door && t < power { piece(ctx, t, "wedge.png", 540.0, 1310.0, 300.0, -2.0, door, 53) } else { empty() },
+        if t < door { arrow(t, 380.0, 1240.0, 250.0, foot + 28.0, steel + 0.2) } else { empty() },
+        if t < door { arrow(t, 700.0, 1240.0, 830.0, foot + 28.0, steel + 0.2) } else { empty() },
+        if t < door { stamp(t, "kẹp chặt vào ray", 540.0, 1420.0, 660.0, 70.0, -2.0, grip) } else { empty() },
+        if t >= door && t < power { piece(ctx, t, "wedge.png", 540.0, 1295.0, 290.0, -2.0, door, 53) } else { empty() },
         if t >= door && t < again { note(t, "miếng gỗ chèn cửa", 540.0, 1510.0, 50.0, -1.0, c(9.24)) } else { empty() },
         if t >= again && t < power { note_c(t, "càng rơi càng chặt", 540.0, 1512.0, 62.0, -1.0, again, ARROW) } else { empty() },
         if t >= power { fframes::svgr!(<g transform="translate(-600 0)"><path d={bolt} fill="#F2A03D" stroke={CREAM} stroke-width="12" filter="url(#sh)" /></g>) } else { empty() },
         cross(t, 305.0, 1320.0, 105.0, c(15.90)),
-        note_c(t, "không cần điện", 665.0, 1310.0, 78.0, -2.0, c(15.90), ARROW),
-        note(t, "cúp điện vẫn cứu", 665.0, 1420.0, 66.0, 1.0, c(17.38)),
+        note_c(t, "không cần điện", 645.0, 1310.0, 58.0, -2.0, c(15.90), ARROW),
+        note(t, "cúp điện vẫn cứu", 645.0, 1400.0, 50.0, 1.0, c(17.38)),
     ]
 });
 
@@ -790,7 +796,8 @@ scene!(Otis, "s07_otis.wav", D7, CAP7, |t, ctx| {
         vec![
             snapped(ctx, 540.0, 0.0, 640.0, 60.0),
             title(t, "HỒI XƯA, KHÔNG AI DÁM ĐI", 60),
-            note_c(t, "dây đứt là chết", 540.0, 1230.0, 116.0, -3.0, c(2.50), ARROW),
+            piece(ctx, t, "crowd.png", 540.0, 1355.0, 580.0, 0.0, c(0.56), 64),
+            note_c(t, "dây đứt là chết", 540.0, 1090.0, 110.0, -3.0, c(2.50), ARROW),
         ]
     } else if t < now {
         let y = 900.0 - 150.0 * ease(t, high, 1.0) + 55.0 * ease(t, drop, 0.16);
@@ -799,18 +806,18 @@ scene!(Otis, "s07_otis.wav", D7, CAP7, |t, ctx| {
         vec![
             if t < cut { rope(536.0, 0.0, 536.0, top, 20.0) } else { snapped(ctx, 536.0, 0.0, 330.0 - 60.0 * snap, 20.0) },
             piece(ctx, t, "otis.png", 540.0, y, 520.0, 0.0, year, 61),
-            piece(ctx, t, "crowd.png", 540.0, 1400.0, 640.0, 0.0, crowd, 62),
+            piece(ctx, t, "crowd.png", 540.0, 1355.0, 580.0, 0.0, crowd, 62),
             title(9.0, "CẮT DÂY TRƯỚC ĐÁM ĐÔNG", 60),
             note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0),
-            note_c(t, "1854", 160.0, 500.0, 120.0, -6.0, year, ARROW),
-            note(t, "New York", 160.0, 590.0, 58.0, -6.0, c(5.68)),
-            note(t, "ông Otis", 920.0, 720.0, 72.0, 4.0, c(6.52)),
+            note_c(t, "1854", 155.0, 500.0, 86.0, -6.0, year, ARROW),
+            note(t, "New York", 155.0, 580.0, 46.0, -6.0, c(5.68)),
+            note(t, "ông Otis", 930.0, 720.0, 56.0, 4.0, c(6.52)),
             if t < cut { arrow(t, 850.0, 740.0, 640.0, 800.0, c(6.52) + 0.2) } else { empty() },
             if t < drop { cross(t, 536.0, 410.0, 60.0, cut) } else { empty() },
-            note_c(t, "cắt!", 700.0, 470.0, 92.0, 6.0, cut, ARROW),
-            note_c(t, "đứng lại!", 160.0, 930.0, 74.0, -5.0, c(13.18), ARROW),
-            note(t, "lò xo móc", 920.0, 930.0, 60.0, 3.0, hook),
-            note(t, "vào hai bên", 920.0, 1000.0, 60.0, 3.0, hook + 0.2),
+            note_c(t, "cắt!", 430.0, 400.0, 84.0, -6.0, cut, ARROW),
+            note_c(t, "đứng lại!", 150.0, 960.0, 46.0, -5.0, c(13.18), ARROW),
+            note(t, "lò xo móc", 930.0, 960.0, 46.0, 3.0, hook),
+            note(t, "vào hai bên", 930.0, 1020.0, 42.0, 3.0, hook + 0.2),
             arrow(t, 830.0, 880.0, 755.0, 830.0, hook + 0.3),
             arrow(t, 250.0, 860.0, 325.0, 810.0, hook + 0.3),
         ]
@@ -838,10 +845,10 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
     let label = || note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0);
     if t < year {
         vec![
-            title(t, "ĐÃ BAO GIỜ XẢY RA CHƯA?", 70),
             snapped(ctx, 420.0, 0.0, 560.0, 34.0),
             snapped(ctx, 540.0, 0.0, 640.0, 34.0),
             snapped(ctx, 660.0, 0.0, 590.0, 34.0),
+            title(t, "ĐÃ BAO GIỜ XẢY RA CHƯA?", 70),
             stamp(t, "CÓ", 540.0, 1180.0, 420.0, 230.0, -4.0, yes),
         ]
     } else if t < cables {
@@ -858,7 +865,7 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
             fade(ease(t, fog - 0.4, 0.6), fframes::svgr!(<g>{clouds}</g>)),
             burst(t, 735.0, 700.0, 150.0, hit + 0.15),
             title(9.0, "NĂM 1945, NEW YORK", 70),
-            label(),
+            note(9.0, "(ảnh minh họa)", 190.0, 350.0, 36.0, 0.0, 0.0),
             note(t, "lạc trong sương mù", 330.0, 940.0, 62.0, -2.0, c(5.40)),
             note(t, "tòa nhà cao nhất", 330.0, 1180.0, 64.0, -2.0, c(6.90)),
             note(t, "thế giới lúc đó", 330.0, 1260.0, 64.0, -2.0, c(7.60)),
@@ -873,9 +880,11 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
             rope(945.0, 500.0, 945.0, 1420.0, 14.0),
             governor(ctx, t, 800.0, 500.0, 310.0, 20.0, -1.0, cables),
             title(9.0, "NĂM 1945, NEW YORK", 70),
-            note_c(t, "đứt cáp", 160.0, 700.0, 74.0, -5.0, c(10.26), ARROW),
-            note_c(t, "đứt cả dây này", 800.0, 880.0, 66.0, 2.0, small, ARROW),
-            stamp(t, "phanh không kẹp được", 540.0, 1420.0, 800.0, 76.0, -2.0, loose),
+            note(9.0, "(ảnh minh họa)", 320.0, 1300.0, 36.0, 0.0, 0.0),
+            note_c(t, "đứt cáp", 510.0, 610.0, 62.0, -5.0, c(10.26), ARROW),
+            note_c(t, "đứt cả", 800.0, 890.0, 60.0, 2.0, small, ARROW),
+            note_c(t, "dây này", 800.0, 965.0, 60.0, 2.0, small, ARROW),
+            stamp(t, "phanh không kẹp được", 540.0, 1430.0, 840.0, 70.0, -2.0, loose),
         ]
     } else {
         let d = (t - fall).max(0.0);
@@ -884,8 +893,8 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
                 let speed = if t < betty { 1500.0 } else { 1500.0 * (1.0 - ease(t, betty, 0.5)) };
                 let y = 1500.0 - (d.min(betty - fall) * 1500.0 + (t - betty).max(0.0) * speed * 0.3 + 170.0 * i as f32).rem_euclid(1530.0);
                 fframes::svgr!(<g>
-                    <line x1="60" y1={y} x2="270" y2={y} stroke={INK} stroke-width="10" opacity="0.5" />
-                    <line x1="810" y1={y} x2="1020" y2={y} stroke={INK} stroke-width="10" opacity="0.5" />
+                    <line x1="60" y1={y} x2="230" y2={y} stroke={INK} stroke-width="10" opacity="0.5" />
+                    <line x1="850" y1={y} x2="1020" y2={y} stroke={INK} stroke-width="10" opacity="0.5" />
                 </g>)
             })
             .collect();
@@ -895,9 +904,9 @@ scene!(Crash, "s08_crash.wav", D8, CAP8, |t, ctx| {
             cab(ctx, 9.0 + t, 540.0, 920.0, 500.0, 0.0, 74, "betty.png"),
             title(9.0, "RƠI 75 TẦNG", 70),
             label(),
-            if t < betty { stamp(t, "75 tầng", 540.0, 1430.0, 470.0, 130.0, -3.0, c(16.86)) } else { empty() },
+            if t < betty { stamp(t, "75 tầng", 540.0, 1430.0, 540.0, 120.0, -3.0, c(16.86)) } else { empty() },
             note_c(t, "cô Betty", 540.0, 1410.0, 110.0, -2.0, c(19.00), ARROW),
-            note(t, "nhân viên bấm thang máy", 540.0, 1500.0, 60.0, -1.0, c(19.66)),
+            note(t, "nhân viên bấm thang máy", 540.0, 1500.0, 52.0, -1.0, c(19.66)),
         ]
     }
 });
@@ -920,7 +929,7 @@ scene!(Betty, "s09_betty.wav", D9, CAP9, |t, ctx| {
             stamp(t, "vẫn sống!", 540.0, 1420.0, 560.0, 126.0, -3.0, c(0.76)),
         ]
     } else if t < hurt {
-        let y = 560.0 + 210.0 * ease(t, rush, squeeze + 0.3 - rush);
+        let y = 605.0 + 165.0 * ease(t, rush, squeeze + 0.3 - rush);
         let under = y + 300.0;
         let rows: Vec<Svgr> = (0..5)
             .map(|i| {
@@ -930,18 +939,18 @@ scene!(Betty, "s09_betty.wav", D9, CAP9, |t, ctx| {
             })
             .collect();
         vec![
-            rail(215.0, 300.0, 1500.0),
-            rail(865.0, 300.0, 1500.0),
-            fframes::svgr!(<rect x="190" y="1480" width="700" height="34" fill={INK} opacity="0.8" />),
+            rail(285.0, 300.0, 1500.0),
+            rail(795.0, 300.0, 1500.0),
+            fframes::svgr!(<rect x="260" y="1480" width="560" height="34" fill={INK} opacity="0.8" />),
             streaks(t, 540.0, y - 310.0, 330.0, 1.0 - ease(t, squeeze, 0.4)),
             fade(ease(t, air, 0.3), fframes::svgr!(<g>{rows}</g>)),
-            piece(ctx, t, "pile.png", 540.0, 1385.0, 520.0, 0.0, coil, 82),
+            piece(ctx, t, "pile.png", 540.0, 1385.0, 450.0, 0.0, coil, 82),
             cab(ctx, 9.0 + t, 540.0, y, 390.0, 0.0, 83, "betty.png"),
             title(9.0, "ĐỆM HƠI DƯỚI ĐÁY", 80),
-            if t < coil { note_c(t, "không khí", 960.0, 1130.0, 50.0, 4.0, air, BLUE) } else { empty() },
-            note_c(t, "đệm hơi", 115.0, 1180.0, 56.0, -6.0, c(5.92), BLUE),
-            note(t, "dây cáp", 965.0, 1300.0, 54.0, 4.0, coil + 0.2),
-            note(t, "đỡ thêm", 965.0, 1370.0, 54.0, 4.0, c(9.06)),
+            if t < coil { note_c(t, "không khí", 945.0, 1130.0, 46.0, 4.0, air, BLUE) } else { empty() },
+            note_c(t, "đệm hơi", 140.0, 1180.0, 52.0, -6.0, c(5.92), BLUE),
+            note(t, "dây cáp", 945.0, 1300.0, 50.0, 4.0, coil + 0.2),
+            note(t, "đỡ thêm", 945.0, 1365.0, 50.0, 4.0, c(9.06)),
         ]
     } else {
         vec![
@@ -953,7 +962,7 @@ scene!(Betty, "s09_betty.wav", D9, CAP9, |t, ctx| {
             note(t, "được cứu kịp", 750.0, 860.0, 86.0, -2.0, saved),
             if t >= none { rule(500.0, 930.0, 1000.0, 930.0) } else { empty() },
             note(t, "từ độ cao đó,", 750.0, 1050.0, 74.0, -1.0, none),
-            note_c(t, "chưa có ai khác", 750.0, 1160.0, 74.0, -1.0, c(13.42), ARROW),
+            note_c(t, "chưa có ai khác", 750.0, 1160.0, 66.0, -1.0, c(13.42), ARROW),
             stamp(t, "còn sống", 750.0, 1310.0, 460.0, 110.0, -3.0, c(15.36)),
         ]
     }
@@ -967,28 +976,31 @@ scene!(Door, "s10_door.wav", D10, CAP10, |t, ctx| {
     let stuck = c(8.70);
     let pry = c(10.80);
     let look = c(11.66);
+    let shake = c(1.08);
+    let jolt = if t >= shake && t < shake + 0.5 { 16.0 * ((t - shake) * 26.0).sin() * (1.0 - (t - shake) / 0.5) } else { 0.0 };
     if t < door {
         vec![
-            rope(540.0, 0.0, 540.0, 540.0, 26.0),
-            cab(ctx, t, 540.0, 890.0, 480.0, 0.0, 91, "man.png"),
+            rope(540.0, 0.0, 540.0, 560.0, 26.0),
+            cab(ctx, t, 540.0, 890.0 + jolt, 480.0, 0.0, 91, "man.png"),
             title(t, "ĐỪNG SỢ THANG RƠI", 90),
+            note_c(t, "khựng!", 920.0, 700.0, 80.0, 8.0, shake, ARROW),
             stamp(t, "đừng sợ nó rơi", 540.0, 1410.0, 700.0, 100.0, -2.0, c(1.86)),
         ]
     } else if t < stuck {
-        let x = 960.0 - 330.0 * ease(t, blind - 0.3, step + 0.5 - blind);
+        let x = 890.0 - 260.0 * ease(t, blind - 0.3, step + 0.5 - blind);
         vec![
             piece(ctx, t, "doorway.png", 340.0, 860.0, 560.0, 0.0, door, 92),
             piece(ctx, t, "walker.png", x, 960.0, 330.0, 0.0, c(4.58), 93),
             title(9.0, "ĐÁNG SỢ HƠN: CÁNH CỬA", 90),
-            note(t, "không nhìn", 800.0, 560.0, 74.0, 3.0, blind),
-            stamp(t, "không có thang!", 540.0, 1420.0, 740.0, 104.0, -3.0, c(7.56)),
+            note(t, "không nhìn", 840.0, 560.0, 66.0, 3.0, blind),
+            stamp(t, "không có thang!", 540.0, 1430.0, 800.0, 94.0, -3.0, c(7.56)),
             arrow(t, 400.0, 1330.0, 345.0, 1100.0, c(7.56)),
         ]
     } else if t < look {
         vec![
             title(9.0, "THANG KẸT THÌ LÀM GÌ?", 90),
             piece(ctx, t, "alarm.png", 540.0, 750.0, 720.0, 0.0, stuck, 94),
-            stamp(t, "bấm chuông, rồi đợi", 540.0, 1210.0, 820.0, 92.0, -2.0, c(10.00)),
+            stamp(t, "bấm chuông, rồi đợi", 540.0, 1210.0, 880.0, 82.0, -2.0, c(10.00)),
             note_c(t, "đừng cạy cửa!", 540.0, 1400.0, 108.0, -2.0, pry, ARROW),
         ]
     } else {
@@ -997,7 +1009,7 @@ scene!(Door, "s10_door.wav", D10, CAP10, |t, ctx| {
             piece(ctx, t, "doorway.png", 390.0, 860.0, 600.0, 0.0, look, 95),
             piece(ctx, 9.0 + t, "walker.png", 860.0, 970.0, 330.0, 0.0, 0.0, 93),
             arrow(t, 720.0, 850.0, 420.0, 1210.0, c(12.98)),
-            stamp(t, "nhìn xuống!", 540.0, 1430.0, 620.0, 122.0, -3.0, c(12.98)),
+            stamp(t, "nhìn xuống!", 540.0, 1430.0, 740.0, 116.0, -3.0, c(12.98)),
         ]
     }
 });
