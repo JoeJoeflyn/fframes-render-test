@@ -1,7 +1,7 @@
-//! Mắt tuần lộc: Vox-style paper collage, 1080x1920 @ 30 fps.
-//! Flow cutouts on kraft paper, stepped (10 fps) motion. Gold is always summer, blue is always winter.
+//! Nồi cơm điện: Vox-style paper collage, 1080x1920 @ 30 fps.
+//! Flow cutouts on kraft paper, stepped (10 fps) motion. Blue is always water, orange is always heat.
 //! lib.rs is generated from lib.rs.in by ../fill.py: cues are scene-local seconds = 0.15 s audio offset + Whisper t0
-//! (apps/tech-short/timings/mat-tuan-loc-vox.json). Edit lib.rs.in, not lib.rs.
+//! (apps/tech-short/timings/noi-com-dien-vox.json). Edit lib.rs.in, not lib.rs.
 use fframes::{
     AudioMap, AudioTimestamp::*, AudioTrack, Color, Duration, FFramesContext, FontQuery, Frame,
     Overlap, Scene, Scenes, Svgr, Video, include_media_dir,
@@ -20,8 +20,7 @@ const ARROW: &str = "#D4402B";
 const CREAM: &str = "#F6EBD3";
 const BLUE: &str = "#1F5F99";
 const INK: &str = "#3A2614";
-const GOLD: &str = "#B8770A";
-const LIGHT: &str = "#FFD65A";
+const HEAT: &str = "#CF4413";
 
 const VO: f32 = 0.15; // voice track start inside each scene
 const TAIL: f32 = 0.5;
@@ -68,19 +67,31 @@ fn ease(t: f32, at: f32, dur: f32) -> f32 {
 
 fn dims(name: &str) -> (f32, f32) {
     match name {
-        "car.png" => (538.0, 460.0),
-        "cat.png" => (351.0, 617.0),
-        "door.png" => (199.0, 330.0),
-        "eye_deer.png" => (492.0, 375.0),
-        "eye_human.png" => (492.0, 371.0),
-        "head.png" => (420.0, 625.0),
-        "mirror.png" => (199.0, 330.0),
-        "night.jpg" | "summer.jpg" => (1228.0, 712.0),
-        "reindeer.png" => (515.0, 528.0),
-        "rope.png" => (359.0, 74.0),
-        "sleigh.png" => (602.0, 368.0),
-        "torch.png" => (360.0, 199.0),
-        "wolf.png" | "wolf_dark.png" => (608.0, 390.0),
+        "bath.jpg" => (1228.0, 712.0),
+        "burner.png" => (531.0, 248.0),
+        "can.png" => (257.0, 328.0),
+        "chao.png" => (384.0, 294.0),
+        "chip.png" => (372.0, 309.0),
+        "clock.png" => (310.0, 310.0),
+        "cloth.png" => (398.0, 306.0),
+        "cooker.png" => (504.0, 421.0),
+        "digital.png" => (426.0, 424.0),
+        "disc.png" => (332.0, 220.0),
+        "fumiko.png" => (497.0, 629.0),
+        "glass.png" => (241.0, 327.0),
+        "grain.png" => (330.0, 227.0),
+        "inner.png" => (404.0, 289.0),
+        "lift.png" => (637.0, 573.0),
+        "magnet.png" => (268.0, 325.0),
+        "nail.png" => (545.0, 123.0),
+        "nail_cold.png" => (545.0, 123.0),
+        "old.png" => (492.0, 406.0),
+        "open.png" => (432.0, 673.0),
+        "pot.png" => (597.0, 358.0),
+        "ring.png" => (352.0, 241.0),
+        "roof.jpg" => (1228.0, 712.0),
+        "snow.jpg" => (1228.0, 712.0),
+        "spring.png" => (192.0, 326.0),
         _ => (100.0, 100.0),
     }
 }
@@ -97,7 +108,7 @@ fn piece<'a>(
     piece_with(ctx, t, name, x, y, w, rot, at, seed, empty())
 }
 
-/// Same, with something drawn on top in the photo's own pixel coordinates (an eye's shine).
+/// Same, with something drawn on top in the photo's own pixel coordinates (what is in a pot).
 fn piece_with<'a>(
     ctx: &FFramesContext<'a, '_>, t: f32, name: &'static str, x: f32, y: f32, w: f32, rot: f32,
     at: f32, seed: u32, top: Svgr<'a>,
@@ -130,234 +141,16 @@ fn backdrop<'a>(ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
                 <filter id="sh" x="-20%" y="-20%" width="140%" height="160%">
                     <feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#5a3a1a" flood-opacity="0.42" />
                 </filter>
-                <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="11" />
-                </filter>
-                <radialGradient id="goldeye">
-                    <stop offset="0" stop-color="#FFF6C4" />
-                    <stop offset="0.45" stop-color="#FFD03E" />
-                    <stop offset="1" stop-color="#C77A08" />
-                </radialGradient>
-                <radialGradient id="blueeye">
-                    <stop offset="0" stop-color="#D6F0FF" />
-                    <stop offset="0.45" stop-color="#3F9BF0" />
-                    <stop offset="1" stop-color="#0B3E96" />
-                </radialGradient>
-                <radialGradient id="goldhalo">
-                    <stop offset="0.35" stop-color="#FFD03E" stop-opacity="0.75" />
-                    <stop offset="1" stop-color="#FFD03E" stop-opacity="0" />
-                </radialGradient>
-                <radialGradient id="bluehalo">
-                    <stop offset="0.35" stop-color="#4FA8FF" stop-opacity="0.75" />
-                    <stop offset="1" stop-color="#4FA8FF" stop-opacity="0" />
-                </radialGradient>
+                <linearGradient id="heat" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#FF8A2B" stop-opacity="0" />
+                    <stop offset="0.6" stop-color="#FF6A1A" stop-opacity="0.75" />
+                    <stop offset="1" stop-color="#FFB23D" stop-opacity="1" />
+                </linearGradient>
             </defs>
             <rect width={WIDTH} height={HEIGHT} fill="#d9b98a" />
             <image href={paper} width={WIDTH} height={HEIGHT} preserveAspectRatio="xMidYMid slice" />
         </g>
     )
-}
-
-/// Light coming back out of a pupil. Gold is always summer, blue is always winter.
-fn shine<'a>(x: f32, y: f32, rx: f32, ry: f32, gold: f32, blue: f32) -> Svgr<'a> {
-    fframes::svgr!(
-        <g>
-            <g opacity={gold}>
-                <ellipse cx={x} cy={y} rx={rx * 1.9} ry={ry * 1.9} fill="url(#goldhalo)" />
-                <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#goldeye)" />
-            </g>
-            <g opacity={blue}>
-                <ellipse cx={x} cy={y} rx={rx * 1.9} ry={ry * 1.9} fill="url(#bluehalo)" />
-                <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#blueeye)" />
-            </g>
-        </g>
-    )
-}
-
-/// Close-up reindeer eye; pupil centre measured on eye_deer.png.
-fn deer_eye<'a>(ctx: &FFramesContext<'a, '_>, t: f32, x: f32, y: f32, w: f32, at: f32, seed: u32, gold: f32, blue: f32) -> Svgr<'a> {
-    piece_with(ctx, t, "eye_deer.png", x, y, w, 0.0, at, seed, shine(236.0, 191.0, 50.0, 46.0, gold, blue))
-}
-
-/// Mirror image of a layer about the vertical line at `x`.
-fn flipped<'a>(x: f32, s: Svgr<'a>) -> Svgr<'a> {
-    fframes::svgr!(<g transform={format!("translate({} 0) scale(-1 1)", 2.0 * x)}>{s}</g>)
-}
-
-/// Translucent light cone, flickering on in 0.15 s.
-fn beam<'a>(t: f32, pts: &'static str, at: f32, until: f32) -> Svgr<'a> {
-    if t < at || t >= until {
-        return empty();
-    }
-    fframes::svgr!(<polygon points={pts} fill="#FFF7D6" opacity={0.5 * ease(t, at, 0.15)} />)
-}
-
-/// Light ray drawn along `pts` over `dur` seconds, arrowhead when it lands.
-fn ray<'a>(t: f32, pts: &[(f32, f32)], at: f32, dur: f32, color: &'static str) -> Svgr<'a> {
-    if t < at {
-        return empty();
-    }
-    let len = |a: (f32, f32), b: (f32, f32)| ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
-    let total: f32 = pts.windows(2).map(|w| len(w[0], w[1])).sum();
-    let p = ((t - at) / dur).clamp(0.0, 1.0);
-    let mut left = total * p;
-    let mut d = format!("M{},{}", pts[0].0, pts[0].1);
-    let (mut end, mut ang) = (pts[0], 0.0_f32);
-    for w in pts.windows(2) {
-        let l = len(w[0], w[1]);
-        let f = (left / l).clamp(0.0, 1.0);
-        if f <= 0.0 {
-            break;
-        }
-        end = (w[0].0 + (w[1].0 - w[0].0) * f, w[0].1 + (w[1].1 - w[0].1) * f);
-        ang = (w[1].1 - w[0].1).atan2(w[1].0 - w[0].0);
-        d.push_str(&format!(" L{},{}", end.0, end.1));
-        left -= l;
-    }
-    let tip = |k: f32, a: f32| format!("{},{}", end.0 + k * (ang + a).cos(), end.1 + k * (ang + a).sin());
-    let head = format!("{} {} {}", tip(20.0, 0.0), tip(34.0, 2.5), tip(34.0, -2.5));
-    fframes::svgr!(
-        <g>
-            <path d={d.clone()} fill="none" stroke={INK} stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
-            <path d={d} fill="none" stroke={color} stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-            <polygon points={head} fill={color} stroke={INK} stroke-width="5" stroke-linejoin="round" />
-        </g>
-    )
-}
-
-/// Paper section through an eye, front on the left, mirror layer at the back.
-#[derive(Clone, Copy)]
-struct Side {
-    x: f32,
-    y: f32,
-    r: f32,
-    open: f32,  // pupil, 0 small .. 1 wide
-    blue: f32,  // mirror layer, 0 gold .. 1 blue
-    swell: f32, // pressure
-    block: f32, // drain closed
-    water: f32, // trapped water
-    layer: f32, // opacity of the mirror layer
-}
-
-const SIDE: Side = Side { x: 540.0, y: 870.0, r: 300.0, open: 0.4, blue: 0.0, swell: 0.0, block: 0.0, water: 0.0, layer: 1.0 };
-
-fn lerp_hex(a: (f32, f32, f32), b: (f32, f32, f32), p: f32) -> String {
-    let m = |a: f32, b: f32| (a + (b - a) * p) as u8;
-    format!("#{:02x}{:02x}{:02x}", m(a.0, b.0), m(a.1, b.1), m(a.2, b.2))
-}
-
-fn eye_side<'a>(t: f32, s: Side) -> Svgr<'a> {
-    let (x, y) = (s.x, s.y);
-    let r = s.r * (1.0 + 0.07 * s.swell);
-    let (cx, cy) = (0.788 * r, 0.616 * r); // corner between white and clear front
-    let ball = format!("M{},{} A{r},{r} 0 1 1 {},{} Q{},{y} {},{} Z", x - cx, y - cy, x - cx, y + cy, x - 1.42 * r, x - cx, y - cy);
-    let a = 50.0_f32.to_radians();
-    let m = 0.89 * r;
-    let mirror = format!("M{},{} A{m},{m} 0 0 1 {},{}", x + m * a.cos(), y - m * a.sin(), x + m * a.cos(), y + m * a.sin());
-    let color = lerp_hex((240.0, 176.0, 32.0), (47.0, 128.0, 224.0), s.blue);
-    let gap = r * (0.10 + 0.32 * s.open);
-    let iw = r * (0.09 + 0.08 * s.open);
-    let half = |k: f32| {
-        // iris leaf, then the drain at its root (k = -1 top, 1 bottom)
-        let leaf = format!("M{},{} L{},{}", x - cx + 0.05 * r, y + k * (cy - 0.05 * r), x - 0.80 * r, y + k * gap);
-        let (dx, dy) = (x - cx, y + k * cy);
-        let tube = format!("M{dx},{dy} L{},{}", dx - 0.17 * r, dy + k * 0.17 * r);
-        let drops: Vec<Svgr> = (0..3)
-            .map(|i| {
-                let u = (t * 0.9 + i as f32 / 3.0).fract();
-                let o = (1.0 - s.block) * (1.0 - u * u);
-                fframes::svgr!(<circle cx={dx - (0.10 + 0.42 * u) * r} cy={dy + k * (0.10 + 0.42 * u) * r} r={0.036 * r} fill="#3F9BF0" stroke={CREAM} stroke-width="4" opacity={o} />)
-            })
-            .collect();
-        let (qx, qy, q) = (dx - 0.13 * r, dy + k * 0.13 * r, 0.12 * r * s.block);
-        let cross = format!("M{},{} L{},{} M{},{} L{},{}", qx - q, qy - q, qx + q, qy + q, qx - q, qy + q, qx + q, qy - q);
-        fframes::svgr!(
-            <g>
-                <path d={tube.clone()} fill="none" stroke={CREAM} stroke-width={0.15 * r} stroke-linecap="round" />
-                <path d={tube} fill="none" stroke="#7FB9E6" stroke-width={0.08 * r} stroke-linecap="round" />
-                {drops}
-                <path d={leaf.clone()} fill="none" stroke={CREAM} stroke-width={iw + 14.0} stroke-linecap="round" />
-                <path d={leaf} fill="none" stroke="#7A4A22" stroke-width={iw} stroke-linecap="round" />
-                <path d={cross} fill="none" stroke={ARROW} stroke-width={0.055 * r} stroke-linecap="round" opacity={s.block} />
-            </g>
-        )
-    };
-    let trapped: Vec<Svgr> = (0..34)
-        .map(|i| {
-            let (u, v) = (hash(i, 91), hash(i, 17));
-            let (rad, ang) = (0.74 * r * u.sqrt(), std::f32::consts::TAU * v);
-            let jig = 5.0 * (t * 9.0 + i as f32).sin() * s.swell;
-            let o = ((s.water * 34.0 - i as f32).clamp(0.0, 1.0)) * 0.85;
-            fframes::svgr!(<circle cx={x - 0.04 * r + rad * ang.cos() + jig} cy={y + rad * ang.sin()} r={0.036 * r} fill="#3F9BF0" stroke={CREAM} stroke-width="4" opacity={o} />)
-        })
-        .collect();
-    fframes::svgr!(
-        <g>
-            <path d={ball.clone()} fill="#EEF1E8" stroke={CREAM} stroke-width="26" stroke-linejoin="round" filter="url(#sh)" />
-            <path d={ball.clone()} fill="#8CC4EE" opacity={0.18 + 0.30 * s.water} />
-            <path d={ball} fill="none" stroke={INK} stroke-width="6" stroke-linejoin="round" />
-            <g opacity={s.layer}>
-                <path d={mirror.clone()} fill="none" stroke={INK} stroke-width={0.15 * r + 10.0} stroke-linecap="round" />
-                <path d={mirror} fill="none" stroke={color} stroke-width={0.15 * r} stroke-linecap="round" />
-            </g>
-            <ellipse cx={x - 0.56 * r} cy={y} rx={0.13 * r} ry={0.34 * r} fill="#FFFFFF" stroke={INK} stroke-width="4" opacity="0.55" />
-            {half(-1.0)}
-            {half(1.0)}
-            {trapped}
-        </g>
-    )
-}
-
-/// Dark paper card for night-time pieces.
-fn card<'a>(x: f32, y: f32, w: f32, h: f32, fill: &'static str) -> Svgr<'a> {
-    fframes::svgr!(<rect x={x - w / 2.0} y={y - h / 2.0} width={w} height={h} rx="8" fill={fill} stroke={CREAM} stroke-width="14" filter="url(#sh)" />)
-}
-
-/// Month card.
-fn month<'a>(t: f32, n: &'static str, x: f32, y: f32, rot: f32, at: f32) -> Svgr<'a> {
-    if t < at {
-        return empty();
-    }
-    let (e, o) = drop_in(t, at);
-    let tr = format!("translate({x} {}) rotate({rot})", y - 160.0 * (1.0 - e));
-    fframes::svgr!(
-        <g transform={tr} opacity={o}>
-            <rect x="-72" y="-92" width="144" height="184" rx="8" fill={CREAM} filter="url(#sh)" />
-            <rect x="-72" y="-92" width="144" height="56" rx="8" fill={RED} />
-            <text x="0" y="-50" font-family={TITLE} font-size="36" font-weight="700" fill={CREAM} text-anchor="middle">{"tháng"}</text>
-            <text x="0" y="66" font-family={TITLE} font-size="96" font-weight="700" fill={INK} text-anchor="middle">{n}</text>
-        </g>
-    )
-}
-
-/// `n` equal dots in rows of 40, filling up as `p` goes to 1.
-fn dots<'a>(x: f32, y: f32, n: usize, p: f32, step: f32, size: f32, color: &'static str) -> Svgr<'a> {
-    let mut d = String::new();
-    for i in 0..((n as f32 * p) as usize).min(n) {
-        d.push_str(&format!("M{},{}h0.1", x + (i % 40) as f32 * step, y + (i / 40) as f32 * step));
-    }
-    if d.is_empty() {
-        return empty();
-    }
-    fframes::svgr!(<path d={d} fill="none" stroke={color} stroke-width={size} stroke-linecap="round" />)
-}
-
-/// Light spreading inside the eye instead of leaving it, clipped to the ball.
-fn scatter<'a>(t: f32, s: Side, at: f32) -> Svgr<'a> {
-    if t < at {
-        return empty();
-    }
-    let v: Vec<Svgr> = (0..60)
-        .map(|i| {
-            let u = (hash(i, 5) + (t - at) * 0.55).fract();
-            let ang = std::f32::consts::PI * (0.62 + 0.76 * hash(i, 9));
-            let (px, py) = (s.x + 0.72 * s.r + 1.35 * s.r * u * ang.cos(), s.y + 1.35 * s.r * u * ang.sin());
-            let inside = ((px - s.x).powi(2) + (py - s.y).powi(2)).sqrt() < 0.80 * s.r;
-            let o = if inside { ease(t, at, 0.4) } else { 0.0 };
-            fframes::svgr!(<circle cx={px} cy={py} r="10" fill={LIGHT} stroke={INK} stroke-width="3" opacity={o} />)
-        })
-        .collect();
-    fframes::svgr!(<g>{v}</g>)
 }
 
 /// Torn red title strip with cream Oswald text.
@@ -431,6 +224,53 @@ fn arrow_c<'a>(t: f32, x1: f32, y1: f32, x2: f32, y2: f32, at: f32, color: &'sta
             {head}
         </g>
     )
+}
+
+/// Steam curling up from (x, y).
+fn steam<'a>(t: f32, x: f32, y: f32, w: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let v: Vec<Svgr> = (0..5)
+        .map(|k| {
+            let u = ((t - at) * 0.6 + k as f32 * 0.37).fract();
+            let x0 = x + (k as f32 / 4.0 - 0.5) * w;
+            let y0 = y - u * 90.0;
+            let o = (1.0 - u) * ((t - at) * 2.0).min(1.0);
+            let d = format!("M{x0},{y0} q-26,-28 0,-56 q26,-28 0,-56");
+            fframes::svgr!(<path d={d} fill="none" stroke="#FFFDF6" stroke-width="17" stroke-linecap="round" opacity={o} />)
+        })
+        .collect();
+    fframes::svgr!(<g>{v}</g>)
+}
+
+fn flame<'a>(x: f32, y: f32, h: f32, hot: bool, o: f32) -> Svgr<'a> {
+    let shape = |k: f32| {
+        let (w, h) = (h * 0.34 * k, h * k);
+        format!("M{},{y} Q{},{} {x},{} Q{},{} {},{y} Q{x},{} {},{y} Z", x - w * 0.7, x - w * 1.5, y - h * 0.45, y - h, x + w * 1.5, y - h * 0.45, x + w * 0.7, y + h * 0.12, x - w * 0.7)
+    };
+    let (outer, inner) = if hot { ("#E8571C", "#FFC23D") } else { ("#A99B86", "#CDBFA8") };
+    fframes::svgr!(
+        <g opacity={o}>
+            <path d={shape(1.0)} fill={outer} filter="url(#sh)" />
+            <path d={shape(0.55)} fill={inner} />
+        </g>
+    )
+}
+
+/// Row of flickering paper flames, `spread` px wide.
+fn flames<'a>(t: f32, x: f32, y: f32, spread: f32, h: f32, n: u32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let v: Vec<Svgr> = (0..n)
+        .map(|k| {
+            let fx = x + (k as f32 / (n - 1) as f32 - 0.5) * spread;
+            let fh = h * ease(t, at, 0.3).max(0.1) * (0.78 + 0.4 * hash(k + 40, (t * 10.0).round() as u32));
+            flame(fx, y, fh, true, 1.0)
+        })
+        .collect();
+    fframes::svgr!(<g>{v}</g>)
 }
 
 /// Fade a layer without moving it.
@@ -552,372 +392,628 @@ macro_rules! scene {
 }
 
 // Scene lengths (audio + offset + tail) for the camera push.
-const D1: f32 = 10.10 + VO + TAIL;
-const D2: f32 = 17.35 + VO + TAIL;
-const D3: f32 = 12.91 + VO + TAIL;
-const D4: f32 = 8.08 + VO + TAIL;
-const D5: f32 = 9.84 + VO + TAIL;
-const D6: f32 = 11.23 + VO + TAIL;
-const D7: f32 = 16.59 + VO + TAIL;
-const D8: f32 = 10.24 + VO + TAIL;
+const D1: f32 = 9.75 + VO + TAIL;
+const D2: f32 = 12.21 + VO + TAIL;
+const D3: f32 = 10.16 + VO + TAIL;
+const D4: f32 = 14.77 + VO + TAIL;
+const D5: f32 = 12.09 + VO + TAIL;
+const D6: f32 = 11.91 + VO + TAIL;
+const D7: f32 = 13.91 + VO + TAIL;
+const D8: f32 = 14.44 + VO + TAIL;
+const D9: f32 = 13.44 + VO + TAIL;
+const D10: f32 = 10.79 + VO + TAIL;
 
 const CAP1: &[(f32, &str)] = &[
-    (0.00, "Con tuần lộc kéo xe cho ông già Noel có một chuyện lạ mà có thật."),
-    (3.08, "Mùa hè, rọi đèn vào thì mắt nó ánh lên màu vàng."),
-    (6.10, "Tới mùa đông, cũng con mắt đó lại ánh lên màu xanh."),
-    (8.60, "Vì sao mắt nó đổi màu được?"),
+    (0.00, "Cái nồi cơm điện loại một nút không có đồng hồ, cũng không có máy tính bên trong."),
+    (4.12, "Vậy mà bạn nấu một lon gạo hay ba lon gạo, nó vẫn tự nhảy nút đúng lúc cơm chín."),
+    (8.90, "Sao nó biết hay vậy?"),
 ];
 const CAP2: &[(f32, &str)] = &[
-    (0.00, "Bạn để ý con mèo buổi tối."),
-    (1.80, "Đèn xe rọi trúng là hai con mắt nó sáng rực lên."),
-    (4.50, "Đó là vì ở đáy mắt mèo có một lớp giống như tấm gương."),
-    (7.52, "Ánh sáng đi vào, mắt chưa bắt hết thì tấm gương hắt lại cho mắt bắt thêm lần nữa."),
-    (11.84, "Nhờ vậy mèo nhìn trong tối tốt hơn mình."),
-    (13.72, "Tuần lộc cũng có tấm gương đó, và thứ đổi màu chính là tấm gương."),
+    (0.00, "Thật ra nó không biết cơm chín."),
+    (1.80, "Nó chỉ biết trong nồi còn nước hay hết nước."),
+    (3.60, "Bạn cứ nhìn một nồi nước đang sôi."),
+    (5.86, "Nước sôi ở khoảng 100 độ."),
+    (7.42, "Sôi rồi thì bạn vặn lửa to cỡ nào, nước cũng không nóng thêm,"),
+    (10.82, "nó chỉ bốc hơi nhanh hơn thôi."),
 ];
 const CAP3: &[(f32, &str)] = &[
-    (0.00, "Nhưng sao nó phải đổi?"),
-    (1.30, "Tuần lộc sống ở gần Bắc Cực."),
-    (2.86, "Mùa hè ở đó có nắng suốt ngày đêm,"),
-    (4.90, "còn mùa đông thì có nơi nhiều tuần liền mặt trời không mọc."),
-    (7.74, "Trong cảnh tối mờ mờ đó, chó sói vẫn đi săn."),
-    (10.60, "Con tuần lộc nào không nhìn thấy sói thì khó mà sống nổi."),
+    (0.00, "Nồi cơm cũng vậy."),
+    (1.44, "Còn nước thì đáy nồi chỉ nóng khoảng 100 độ."),
+    (3.56, "Tới khi gạo hút hết nước, đáy nồi mới nóng vọt lên."),
+    (6.30, "Vậy là chỉ cần có thứ gì đó nhận ra lúc đáy nồi nóng hơn 100 độ."),
 ];
 const CAP4: &[(f32, &str)] = &[
-    (0.00, "Khi bạn bước vào phòng tối, con ngươi của bạn mở to ra để đón thêm ánh sáng."),
-    (4.50, "Mắt tuần lộc cũng vậy, có điều nó phải mở to như thế suốt mấy tháng trời."),
+    (0.00, "Thứ đó là một cục nam châm."),
+    (1.74, "Bạn nhấc ruột nồi ra, sẽ thấy ở giữa có một cái nút tròn, ấn xuống được."),
+    (6.00, "Trong nút đó có một miếng nhỏ mà nam châm hít được."),
+    (8.50, "Khi bạn nhấn cần nấu, cục nam châm ở dưới được đẩy lên, hít chặt vào miếng này."),
+    (13.04, "Hai thứ còn dính nhau thì nồi còn nấu."),
 ];
 const CAP5: &[(f32, &str)] = &[
-    (0.00, "Các nhà khoa học cho rằng chính chuyện này làm mắt đổi màu."),
-    (2.90, "Con ngươi mở to quá lâu thì chèn vào đường thoát nước của mắt."),
-    (5.88, "Nước trong mắt không thoát ra được, nên mắt căng lên và ép vào tấm gương ở phía sau."),
+    (0.00, "Nhưng có một chuyện ít người biết."),
+    (1.88, "Sắt mà nóng quá thì nam châm không hít được nữa."),
+    (4.24, "Sắt thường phải nóng tới hơn 700 độ mới bị như vậy."),
+    (7.22, "Còn miếng nhỏ trong nồi cơm được làm riêng,"),
+    (9.20, "chỉ cần nóng hơn 100 độ một chút là nam châm hết hít được nó."),
 ];
 const CAP6: &[(f32, &str)] = &[
-    (0.00, "Tấm gương đó làm từ rất nhiều sợi nhỏ xếp cạnh nhau."),
-    (2.84, "Lúc các sợi nằm thưa, nó hắt ra màu vàng."),
-    (5.18, "Bị ép lại sát nhau, nó hắt ra màu xanh."),
-    (7.60, "Không có chút màu nhuộm nào ở đây cả, chỉ là các sợi nằm gần nhau hơn thôi."),
+    (0.00, "Cho nên lúc nồi cạn nước, đáy nồi nóng lên, miếng nhỏ đó nóng theo,"),
+    (3.26, "và cục nam châm không bám được nữa."),
+    (5.26, "Cái lò xo bên cạnh liền đẩy nó ra, làm cần nấu bật lên."),
+    (8.38, "Tách một tiếng."),
+    (9.64, "Đó là tiếng nhảy nút mà bạn vẫn nghe mỗi ngày."),
 ];
 const CAP7: &[(f32, &str)] = &[
-    (0.00, "Khi gương chuyển sang xanh, ánh sáng ít dội thẳng ra ngoài hơn, mà tản ra bên trong mắt,"),
-    (4.70, "nên mắt bắt được nhiều hơn."),
-    (6.28, "Người ta đo thử thì thấy mắt mùa đông nhạy với ánh sáng hơn mắt mùa hè khoảng 1.000 lần."),
-    (10.26, "Bù lại, nó nhìn hơi nhòe."),
-    (12.12, "Nhưng trong bóng tối,"),
-    (13.28, "thấy được một cái bóng đang tới gần thì quan trọng hơn là nhìn cho rõ nét."),
+    (0.00, "Vì vậy, bạn đổ nhiều nước thì nồi nấu lâu hơn, vì nó phải đợi hết nước."),
+    (4.30, "Nấu cháo thì đợi mãi nó không nhảy nút, vì nước vẫn còn."),
+    (7.78, "Và nhớ lau sạch cái nút tròn ở giữa."),
+    (9.92, "Chỉ một hạt cơm kẹt ở đó là nồi đo sai, cơm dễ bị sống hoặc bị khét."),
 ];
 const CAP8: &[(f32, &str)] = &[
-    (0.00, "Sang xuân, mặt trời trở lại, con ngươi thu nhỏ, nước trong mắt thoát ra,"),
-    (3.70, "và tấm gương lại thành màu vàng."),
-    (5.72, "Năm nào cũng vậy."),
-    (6.94, "Trong các loài thú, tới giờ người ta mới chỉ thấy tuần lộc làm được chuyện này."),
+    (0.00, "Cái nồi cơm tự tắt đầu tiên bán cho các gia đình lại không dùng nam châm,"),
+    (3.38, "mà dùng một cốc nước."),
+    (4.70, "Năm 1955, hãng Toshiba của Nhật bán loại nồi có hai lớp."),
+    (8.98, "Người ta đổ một cốc nước vào lớp ngoài."),
+    (10.94, "Khoảng 20 phút sau, nước cạn, cơm cũng vừa chín, và nồi tự tắt."),
+];
+const CAP9: &[(f32, &str)] = &[
+    (0.00, "Người nấu thử cái nồi đó suốt nhiều năm là bà Fumiko, một người nội trợ có 6 đứa con."),
+    (5.18, "Bà nấu trên mái nhà giữa trời nắng, nấu cạnh phòng tắm đầy hơi nước,"),
+    (8.86, "rồi nấu ngoài trời giữa mùa đông."),
+    (10.42, "Bà chỉ mong phụ nữ khỏi phải mất 3 tiếng mỗi ngày để canh nồi cơm."),
+];
+const CAP10: &[(f32, &str)] = &[
+    (0.00, "Bây giờ, loại nồi có màn hình thì dùng máy tính nhỏ để đo nhiệt độ."),
+    (3.52, "Còn cái nồi một nút vài trăm nghìn thì chỉ cần một cục nam châm với một cái lò xo."),
+    (7.86, "Nó không biết cơm chín."),
+    (9.50, "Nó chỉ đợi tới lúc hết nước."),
 ];
 
-// ─── 1. The same eye, gold in summer and blue in winter ──────────────────
-scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
-    let summer = c(3.08);
-    let gold = c(4.94);
-    let winter = c(6.10);
-    let blue = c(7.60);
-    let ask = c(8.60);
-    let trot = 30.0 * (t / D1) + 5.0 * (t * 7.0).sin();
-    let dy = 200.0 * (1.0 - ease(t, summer - 0.15, 0.35)) - 30.0;
-    let torch = |lit: bool| fframes::svgr!(
+/// Red marker cross over something the story rules out.
+fn cross<'a>(t: f32, x: f32, y: f32, r: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
+    }
+    let (p, q) = (ease(t, at, 0.18), ease(t, at + 0.15, 0.18));
+    let a = format!("M{},{} L{},{}", x - r, y - r, x - r + 2.0 * r * p, y - r + 2.0 * r * p);
+    let b = format!("M{},{} L{},{}", x + r, y - r, x + r - 2.0 * r * q, y - r + 2.0 * r * q);
+    fframes::svgr!(
         <g>
-            {if lit { beam(t, "495,1262 214,1030 262,955 342,1000", 0.0, 99.0) } else { empty() }}
-            {piece(ctx, 9.0 + t, "torch.png", 600.0, 1360.0, 330.0, 50.0, 0.0, 5)}
+            <path d={a} fill="none" stroke={ARROW} stroke-width="24" stroke-linecap="round" opacity="0.92" />
+            <path d={b} fill="none" stroke={ARROW} stroke-width="24" stroke-linecap="round" opacity={if q > 0.0 { 0.92 } else { 0.0 }} />
+        </g>
+    )
+}
+
+/// Slice of a clock face, `turn` of a full circle from twelve o'clock.
+fn slice<'a>(x: f32, y: f32, r: f32, turn: f32) -> Svgr<'a> {
+    if turn <= 0.0 {
+        return empty();
+    }
+    let a = std::f32::consts::TAU * turn;
+    let d = format!("M{x},{y} L{x},{} A{r},{r} 0 {} 1 {},{} Z", y - r, if turn > 0.5 { 1 } else { 0 }, x + r * a.sin(), y - r * a.cos());
+    fframes::svgr!(<path d={d} fill={ARROW} opacity="0.62" />)
+}
+
+/// What is inside a rice pot; `rice` and `water` are fill heights, 0 to 1.
+#[derive(Clone, Copy)]
+struct Pot {
+    rice: f32,
+    water: f32,
+    boil: bool,
+    hot: f32,
+}
+
+/// Rice pot with its front cut open, drawn in the pixel coordinates of inner.png.
+fn rice_pot<'a>(ctx: &FFramesContext<'a, '_>, t: f32, x: f32, y: f32, w: f32, at: f32, seed: u32, p: Pot) -> Svgr<'a> {
+    let (l, r, floor, tall) = (58.0, 346.0, 252.0, 150.0);
+    let fill = |top: f32| format!("M{l},{top} L{r},{top} L{r},226 Q{r},{floor} 320,{floor} L84,{floor} Q{l},{floor} {l},226 Z");
+    let (rt, wt) = ((floor - tall * p.rice).min(225.0), (floor - tall * p.water).min(225.0));
+    let grains: Vec<Svgr> = (0..46)
+        .map(|i| {
+            let gx = l + 14.0 + (r - l - 28.0) * hash(i, seed + 3);
+            let gy = rt + 9.0 + (floor - rt - 18.0).max(0.0) * hash(i, seed + 5);
+            let tr = format!("translate({gx} {gy}) rotate({})", 180.0 * hash(i, seed + 9));
+            fframes::svgr!(<ellipse cx="0" cy="0" rx="9" ry="4" fill="#FFFEF8" stroke="#CDBF9A" stroke-width="1.5" transform={tr} />)
+        })
+        .collect();
+    let bubbles: Vec<Svgr> = (0..if p.boil && wt < rt - 6.0 { 12 } else { 0 })
+        .map(|i| {
+            let u = (t * 1.1 + hash(i, 31)).fract();
+            fframes::svgr!(<circle cx={l + 18.0 + (r - l - 36.0) * hash(i, 47)} cy={rt - (rt - wt - 6.0) * u} r={3.0 + 4.0 * hash(i, 5)} fill="#EAF6FF" stroke="#4C8FC4" stroke-width="1.5" />)
+        })
+        .collect();
+    let base = "M36,196 L368,196 L366,232 Q362,274 318,274 L86,274 Q42,274 38,232 Z";
+    let top = fframes::svgr!(
+        <g>
+            <rect x="52" y="86" width="300" height="172" rx="28" fill={CREAM} />
+            <rect x={l} y="92" width={r - l} height="160" rx="24" fill="#4A3A2C" />
+            <path d={fill(wt)} fill="#6FB1E2" opacity={if wt < rt { 0.9 } else { 0.0 }} />
+            <path d={fill(rt)} fill="#F3EAD2" />
+            {grains}
+            {bubbles}
+            <path d={base} fill="url(#heat)" opacity={p.hot * (0.9 + 0.1 * (t * 6.0).sin())} />
         </g>
     );
-    vec![
-        title(t, "MẮT ĐỔI MÀU?", 1),
-        fframes::svgr!(<line x1={500.0 + trot} y1={600.0 + dy} x2={760.0 + trot} y2={560.0 + dy} stroke="#8E2A20" stroke-width="9" stroke-linecap="round" />),
-        piece(ctx, t, "sleigh.png", 275.0 + trot, 610.0 + dy, 470.0, 0.0, 0.0, 2),
-        piece(ctx, t, "reindeer.png", 770.0 + trot, 555.0 + dy, 400.0, 0.0, 0.0, 3),
-        if t < summer { note(t, "chuyện lạ mà có thật", 540.0, 1200.0, 92.0, -2.0, 0.3) } else { empty() },
-        deer_eye(ctx, t, 285.0, 1010.0, 470.0, summer, 6, ease(t, gold, 0.2), 0.0),
-        note_c(t, "mùa hè", 285.0, 822.0, 70.0, -3.0, summer, GOLD),
-        deer_eye(ctx, t, 795.0, 1010.0, 470.0, winter, 7, 0.0, ease(t, blue, 0.2)),
-        note_c(t, "mùa đông", 795.0, 822.0, 70.0, 3.0, winter, BLUE),
-        if t < summer + 0.2 || t >= ask { empty() } else if t < winter { torch(t >= gold) } else { flipped(540.0, torch(t >= blue)) },
-        note_c(t, "cùng một con mắt", 540.0, 1330.0, 72.0, -1.0, ask, INK),
-        note_c(t, "?", 540.0, 1120.0, 330.0, 6.0, ask, ARROW),
-    ]
-});
+    piece_with(ctx, t, "inner.png", x, y, w, 0.0, at, seed, top)
+}
 
-// ─── 2. The mirror at the back of the eye ────────────────────────────────
-scene!(Mirror, "s02_mirror.wav", D2, CAP2, |t, ctx| {
-    let car = c(1.80);
-    let lit = c(3.34);
-    let inside = c(4.50);
-    let deer = c(13.72);
-    if t < inside {
-        let eyes = ease(t, lit, 0.12);
-        let cat = fframes::svgr!(<g>{shine(134.0, 135.0, 13.0, 13.0, eyes, 0.0)}{shine(212.7, 135.0, 13.0, 13.0, eyes, 0.0)}</g>);
-        vec![
-            title(t, "MẮT MÈO BUỔI TỐI", 10),
-            card(540.0, 890.0, 980.0, 1060.0, "#1B2438"),
-            note_c(t, "buổi tối", 230.0, 470.0, 72.0, -3.0, 0.1, CREAM),
-            piece(ctx, t, "car.png", 280.0, 1080.0, 420.0, 0.0, car, 11),
-            beam(t, "427,1102 640,640 860,790", car + 0.25, 99.0),
-            piece_with(ctx, t, "cat.png", 760.0, 890.0, 370.0, 0.0, 0.0, 12, cat),
-            note_c(t, "sáng rực!", 740.0, 480.0, 86.0, 3.0, lit, LIGHT),
-        ]
-    } else if t < deer {
-        let back = c(6.62);
-        let go = c(7.52);
-        let bounce = c(9.72);
-        let night = c(11.84);
-        let s = Side { x: 570.0, y: 800.0, layer: 0.0, ..SIDE };
-        vec![
-            title(9.0, "TẤM GƯƠNG TRONG MẮT", 10),
-            note(t, "cắt ngang con mắt", 420.0, 410.0, 60.0, -2.0, inside),
-            eye_side(t, s),
-            note(t, "đáy mắt", 905.0, 1100.0, 56.0, 3.0, c(5.13)),
-            arrow(t, 905.0, 1040.0, 870.0, 945.0, c(5.13)),
-            piece(ctx, t, "mirror.png", 770.0, 850.0, 185.0, 0.0, back, 13),
-            ray(t, &[(50.0, 700.0), (340.0, 780.0), (752.0, 790.0)], go, 0.9, LIGHT),
-            ray(t, &[(752.0, 830.0), (430.0, 960.0)], bounce, 0.5, LIGHT),
-            note(t, "lần 1", 150.0, 650.0, 60.0, 8.0, go + 0.3),
-            note(t, "lần 2", 560.0, 1025.0, 60.0, -14.0, bounce + 0.3),
-            note(t, "mắt bắt sáng được hai lần", 540.0, 1215.0, 70.0, -1.0, c(10.68)),
-            piece(ctx, t, "cat.png", 165.0, 1375.0, 115.0, 0.0, night, 14),
-            note(t, "nhìn trong tối tốt hơn mình", 620.0, 1395.0, 58.0, -1.0, night + 0.3),
-        ]
-    } else {
-        let turn = c(15.90);
-        let b = ease(t, turn + 0.3, 0.8);
-        let eyes = fframes::svgr!(<g>{shine(163.0, 351.0, 9.0, 9.0, 1.0 - b, b)}{shine(273.0, 350.0, 9.0, 9.0, 1.0 - b, b)}</g>);
-        let s = Side { x: 800.0, y: 820.0, r: 195.0, blue: b, ..SIDE };
-        vec![
-            title(9.0, "TẤM GƯƠNG TRONG MẮT", 10),
-            note(t, "tuần lộc cũng có", 540.0, 410.0, 76.0, -2.0, deer),
-            piece_with(ctx, t, "head.png", 300.0, 860.0, 480.0, 0.0, deer, 15, eyes),
-            eye_side(t, s),
-            arrow(t, 930.0, 1130.0, 965.0, 960.0, c(14.60)),
-            note(t, "tấm gương", 850.0, 1190.0, 62.0, -2.0, c(14.60)),
-            note_c(t, "thứ đổi màu là tấm gương!", 540.0, 1370.0, 68.0, -1.0, turn, ARROW),
-        ]
+/// Paper thermometer; `temp` 1.0 stands at the 100 mark.
+fn thermo<'a>(t: f32, x: f32, y: f32, h: f32, temp: f32, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
     }
-});
+    let (_, o) = drop_in(t, at);
+    let (top, bot) = (y - h / 2.0, y + h / 2.0);
+    let mark = bot - h * 0.62;
+    let level = bot - h * 0.62 * temp;
+    let red = if temp > 1.05 { HEAT } else { RED };
+    fframes::svgr!(
+        <g opacity={o}>
+            <rect x={x - 36.0} y={top} width="72" height={h + 20.0} rx="36" fill={CREAM} filter="url(#sh)" />
+            <circle cx={x} cy={bot + 30.0} r="62" fill={CREAM} filter="url(#sh)" />
+            <rect x={x - 15.0} y={top + 22.0} width="30" height={h} rx="15" fill="#D9CDB4" />
+            <rect x={x - 15.0} y={level} width="30" height={bot - level + 20.0} rx="15" fill={red} />
+            <circle cx={x} cy={bot + 30.0} r="44" fill={red} />
+            <line x1={x - 62.0} y1={mark} x2={x + 36.0} y2={mark} stroke={INK} stroke-width="9" stroke-linecap="round" />
+            <text x={x - 76.0} y={mark + 20.0} font-family={HAND} font-size="58" font-weight="700" fill={INK} stroke={INK} stroke-width="2" text-anchor="end">{"100°"}</text>
+        </g>
+    )
+}
 
-// ─── 3. Weeks without a sunrise, and a wolf ──────────────────────────────
-scene!(Dark, "s03_dark.wav", D3, CAP3, |t, ctx| {
-    let summer = c(2.86);
-    let winter = c(5.00);
-    let dim = c(7.74);
-    if t < dim {
-        vec![
-            title(t, "Ở GẦN BẮC CỰC", 20),
-            if t < summer { piece(ctx, t, "reindeer.png", 540.0, 850.0, 620.0, 0.0, 0.0, 21) } else { empty() },
-            if t < summer { note(t, "sao phải đổi màu?", 540.0, 1300.0, 88.0, -2.0, 0.2) } else { empty() },
-            piece(ctx, t, "summer.jpg", 540.0, 580.0, 780.0, -2.0, summer, 22),
-            note_c(t, "mùa hè: nắng suốt ngày đêm", 540.0, 880.0, 66.0, -1.0, c(3.70), GOLD),
-            piece(ctx, t, "night.jpg", 540.0, 1150.0, 780.0, 2.0, winter, 23),
-            note_c(t, "mùa đông: nhiều tuần không có nắng", 540.0, 1455.0, 52.0, -1.0, c(5.90), BLUE),
-        ]
-    } else {
-        let hunt = c(9.16);
-        let near = ease(t, hunt, 4.0);
-        vec![
-            title(9.0, "Ở GẦN BẮC CỰC", 20),
-            piece(ctx, 9.0 + t, "night.jpg", 540.0, 830.0, 1000.0, 0.0, 0.0, 24),
-            piece(ctx, t, "reindeer.png", 265.0, 880.0, 370.0, 0.0, dim, 25),
-            if t >= hunt { piece(ctx, 9.0 + t, "wolf.png", 1080.0 - 300.0 * near, 960.0, 430.0, 0.0, 0.0, 26) } else { empty() },
-            note(t, "chó sói vẫn đi săn", 540.0, 1290.0, 82.0, -2.0, hunt),
-            note_c(t, "không thấy sói thì khó sống", 540.0, 1410.0, 66.0, 1.0, c(11.30), ARROW),
-        ]
+/// Cooker from the side: pot, small piece, magnet, spring and cooking lever.
+/// `tilt` 0.28 = pressed down and stuck, -0.16 = popped up.
+#[derive(Clone, Copy)]
+struct Works {
+    tilt: f32,
+    pot: Pot,
+    disc: f32, // heat of the small piece
+    on: f32,   // heating plate
+}
+
+const STUCK: f32 = 0.28;
+const LOOSE: f32 = -0.16;
+
+fn works<'a>(ctx: &FFramesContext<'a, '_>, t: f32, m: Works, at: f32) -> Svgr<'a> {
+    if t < at {
+        return empty();
     }
-});
+    let bar = |x: f32| 1150.0 + (x - 790.0) * m.tilt;
+    let (_, o) = drop_in(t, at);
+    let spring = ctx.get_image("spring.png").map_or(empty(), |img| {
+        let tr = format!("translate(395 862) scale(0.56 {})", (bar(395.0) - 866.0) / 326.0);
+        fframes::svgr!(<g transform={tr}><image href={img.href()} x="-96" y="0" width="192" height="326" filter="url(#sh)" /></g>)
+    });
+    let mix = |a: f32, b: f32| (a + (b - a) * m.on) as u8;
+    let plate = format!("#{:02x}{:02x}{:02x}", mix(140.0, 232.0), mix(133.0, 87.0), mix(120.0, 28.0));
+    let hot = fframes::svgr!(<ellipse cx="166" cy="110" rx="146" ry="88" fill="#FF6A1A" opacity={0.62 * m.disc} />);
+    let knob = format!("translate(955 {}) rotate({})", bar(955.0), m.tilt.atan().to_degrees());
+    fframes::svgr!(
+        <g>
+            <g opacity={o}>
+                <line x1="868" y1="850" x2="868" y2="1330" stroke={INK} stroke-width="8" stroke-dasharray="22 16" opacity="0.4" />
+                {spring}
+                <line x1="365" y1={bar(365.0)} x2="955" y2={bar(955.0)} stroke={CREAM} stroke-width="36" stroke-linecap="round" filter="url(#sh)" />
+                <line x1="365" y1={bar(365.0)} x2="955" y2={bar(955.0)} stroke="#6E675C" stroke-width="20" stroke-linecap="round" />
+                <circle cx="790" cy="1150" r="24" fill={INK} stroke={CREAM} stroke-width="8" />
+                <g transform={knob}>
+                    <rect x="-56" y="-34" width="112" height="68" rx="14" fill="#241C16" stroke={CREAM} stroke-width="9" filter="url(#sh)" />
+                </g>
+                <rect x="250" y="838" width="190" height="28" rx="6" fill={plate.clone()} stroke={CREAM} stroke-width="7" />
+                <rect x="640" y="838" width="190" height="28" rx="6" fill={plate} stroke={CREAM} stroke-width="7" />
+            </g>
+            {rice_pot(ctx, 9.0 + t, 540.0, 640.0, 560.0, 0.0, 41, m.pot)}
+            {piece_with(ctx, 9.0 + t, "disc.png", 540.0, 890.0, 190.0, 0.0, 0.0, 42, hot)}
+            {piece(ctx, 9.0 + t, "ring.png", 540.0, bar(540.0) - 62.0, 210.0, 0.0, 0.0, 43)}
+        </g>
+    )
+}
 
-// ─── 4. Pupils wide open for months ──────────────────────────────────────
-scene!(Pupil, "s04_pupil.wav", D4, CAP4, |t, ctx| {
-    let grow = c(2.02);
-    let deer = c(4.50);
-    let months = c(7.12);
-    let p = ease(t, grow, 0.7);
-    let pupil = fframes::svgr!(<circle cx="238.5" cy="184.5" r={23.0 + 33.0 * p} fill="#0A0706" />);
-    let q = ease(t, c(6.22), 0.7);
-    let ring = fframes::svgr!(<ellipse cx="236" cy="191" rx={26.0 + 38.0 * q} ry={23.0 + 35.0 * q} fill="#05070C" stroke={CREAM} stroke-width="5" stroke-dasharray="12 8" />);
-    vec![
-        title(t, "CON NGƯƠI MỞ TO", 30),
-        piece(ctx, t, "door.png", 195.0, 610.0, 250.0, 0.0, 0.0, 31),
-        note(t, "phòng tối", 200.0, 875.0, 56.0, -2.0, c(0.64)),
-        piece_with(ctx, t, "eye_human.png", 690.0, 600.0, 640.0, 0.0, 0.0, 32, pupil),
-        note(t, "mắt người: mở to ra", 690.0, 900.0, 62.0, -1.0, grow),
-        rule(80.0, 950.0, 1000.0, 950.0),
-        piece_with(ctx, t, "eye_deer.png", 300.0, 1195.0, 500.0, 0.0, deer, 33, ring),
-        note(t, "mắt tuần lộc", 300.0, 1455.0, 60.0, -2.0, deer),
-        month(t, "11", 635.0, 1160.0, -5.0, months),
-        month(t, "12", 790.0, 1150.0, 2.0, months + 0.25),
-        month(t, "1", 943.0, 1165.0, 6.0, months + 0.5),
-        note_c(t, "suốt mấy tháng trời", 795.0, 1370.0, 44.0, -2.0, months + 0.3, ARROW),
-    ]
-});
-
-// ─── 5. The drain closes and the eye swells ──────────────────────────────
-scene!(Pressure, "s05_pressure.wav", D5, CAP5, |t, _ctx| {
-    let wide = c(2.90);
-    let shut = c(4.28);
-    let stuck = c(5.88);
-    let swell = c(7.92);
-    let push = c(8.50);
-    let s = Side {
-        x: 570.0,
-        y: 850.0,
-        r: 320.0,
-        open: 0.1 + 0.9 * ease(t, wide + 0.3, 1.2),
-        block: ease(t, shut, 0.3),
-        water: 0.12 + 0.88 * ease(t, stuck, 1.4),
-        swell: ease(t, swell, 0.5),
-        blue: ease(t, push + 0.4, 0.9),
-        ..SIDE
-    };
-    let go = |k: f32| ray(t, &[(640.0, 850.0 + 60.0 * k), (800.0, 850.0 + 130.0 * k)], push, 0.35, "#3F9BF0");
-    vec![
-        title(t, "NƯỚC KẸT TRONG MẮT", 40),
-        if t < shut { note(t, "các nhà khoa học cho rằng...", 540.0, 410.0, 60.0, -1.0, 0.1) } else { empty() },
-        eye_side(t, s),
-        if t < stuck { note(t, "con ngươi mở to quá lâu", 540.0, 1300.0, 70.0, -1.0, wide) } else { empty() },
-        note_c(t, "đường thoát nước bị chèn", 450.0, 410.0, 62.0, -1.0, shut, ARROW),
-        arrow(t, 250.0, 440.0, 262.0, 540.0, shut),
-        note_c(t, "nước kẹt lại", 300.0, 1300.0, 74.0, -2.0, stuck, BLUE),
-        note_c(t, "mắt căng lên", 300.0, 1410.0, 74.0, -2.0, swell, ARROW),
-        go(-1.0),
-        go(0.0),
-        go(1.0),
-        note(t, "ép vào", 810.0, 1310.0, 74.0, -1.0, push),
-        note(t, "tấm gương", 810.0, 1405.0, 74.0, -1.0, push + 0.15),
-        arrow(t, 880.0, 1230.0, 868.0, 1035.0, push + 0.3),
-    ]
-});
-
-// ─── 6. Fibres apart, fibres together ────────────────────────────────────
-scene!(Fibres, "s06_fibres.wav", D6, CAP6, |t, ctx| {
-    let gold = c(3.96);
-    let press = c(5.18);
-    let blue = c(6.30);
-    let dye = c(7.60);
-    let p = ease(t, press, 0.6);
-    let gap = 132.0 - 68.0 * p;
-    let squeezed = t >= press;
-    let ropes: Vec<Svgr> = (0..7)
-        .map(|i| piece(ctx, t, "rope.png", 350.0, 890.0 + (i as f32 - 3.0) * gap, 540.0, 0.0, 0.12 * i as f32, 50 + i as u32))
+/// Pot inside a pot: the outer layer holds one cup of water.
+fn double_pot<'a>(ctx: &FFramesContext<'a, '_>, t: f32, water: f32, boil: bool, at: f32) -> Svgr<'a> {
+    let (x0, x1, top, bot) = (90.0, 730.0, 790.0, 1270.0);
+    let shell = |k: f32| format!("M{},{top} L{},{} Q{},{} {},{} L{},{} Q{},{} {},{} L{},{top} Z",
+        x0 + k, x0 + k, bot - 70.0, x0 + k, bot - k, x0 + 70.0 + k, bot - k, x1 - 70.0 - k, bot - k, x1 - k, bot - k, x1 - k, bot - 70.0, x1 - k);
+    let level = bot - 24.0 - 190.0 * water;
+    let (l, r) = (x0 + 24.0, x1 - 24.0);
+    let wet = format!("M{l},{level} L{r},{level} L{r},{} Q{r},{} {},{} L{},{} Q{l},{} {l},{} Z",
+        (bot - 70.0).max(level), bot - 24.0, r - 50.0, bot - 24.0, l + 50.0, bot - 24.0, bot - 24.0, (bot - 70.0).max(level));
+    let bubbles: Vec<Svgr> = (0..if boil && water > 0.05 { 14 } else { 0 })
+        .map(|i| {
+            let u = (t * 1.1 + hash(i, 61)).fract();
+            fframes::svgr!(<circle cx={l + 30.0 + (r - l - 60.0) * hash(i, 71)} cy={bot - 34.0 - (bot - 44.0 - level) * u} r={6.0 + 6.0 * hash(i, 5)} fill="#EAF6FF" stroke="#4C8FC4" stroke-width="3" />)
+        })
         .collect();
-    let (top, bottom) = (890.0 - 3.0 * gap - 70.0, 890.0 + 3.0 * gap + 70.0);
-    let light_in = |at: f32| ray(t, &[(1010.0, 520.0), (640.0, 850.0)], at, 0.35, "#FFFDF0");
+    let (_, o) = drop_in(t, at);
+    fframes::svgr!(
+        <g opacity={if t < at { 0.0 } else { o }}>
+            <path d={shell(0.0)} fill={CREAM} filter="url(#sh)" />
+            <path d={shell(12.0)} fill="#B9B2A4" />
+            <path d={shell(24.0)} fill="#5A4A3A" />
+            <path d={wet} fill="#6FB1E2" opacity={if water > 0.02 { 0.95 } else { 0.0 }} />
+            {bubbles}
+        </g>
+    )
+}
+
+// ─── 1. One button, no clock, no computer ────────────────────────────────
+scene!(Hook, "s01_hook.wav", D1, CAP1, |t, ctx| {
+    let no_clock = c(1.66);
+    let no_chip = c(2.72);
+    let one = c(4.72);
+    let three = c(5.48);
+    let click = c(6.84);
+    let ask = c(8.90);
+    let jump = if t >= click && t < click + 0.4 { -14.0 * ((t - click) * 8.0).sin().abs() } else { 0.0 };
+    let cans = |n: usize, x: f32, at: f32| {
+        let v: Vec<Svgr> = (0..n).map(|i| piece(ctx, t, "can.png", x + 150.0 * i as f32, 1270.0, 160.0, 0.0, at + 0.12 * i as f32, 10 + i as u32 + n as u32)).collect();
+        fframes::svgr!(<g>{v}</g>)
+    };
     vec![
-        title(t, "SỢI THƯA, SỢI SÁT", 41),
-        fframes::svgr!(<g>{ropes}</g>),
-        note(t, "sợi trong tấm gương", 775.0, 430.0, 48.0, 1.0, 0.8),
-        if !squeezed { note(t, "nằm thưa", 885.0, 908.0, 62.0, 0.0, c(3.32)) } else { empty() },
-        if !squeezed { light_in(gold - 0.3) } else { light_in(blue - 0.3) },
-        if !squeezed { ray(t, &[(640.0, 920.0), (1000.0, 1230.0)], gold + 0.05, 0.4, "#FFC21F") } else { empty() },
-        if !squeezed { note_c(t, "màu vàng", 840.0, 1330.0, 78.0, -2.0, gold + 0.2, GOLD) } else { empty() },
-        arrow(t, 350.0, 390.0, 350.0, top, press),
-        arrow(t, 350.0, 1350.0, 350.0, bottom, press),
-        note(t, "ép sát lại", 885.0, 908.0, 62.0, 0.0, press),
-        ray(t, &[(640.0, 920.0), (1000.0, 1230.0)], blue + 0.05, 0.4, "#3F9BF0"),
-        note_c(t, "màu xanh", 840.0, 1330.0, 78.0, -2.0, blue + 0.2, BLUE),
-        stamp(t, "không có màu nhuộm", 540.0, 1450.0, 760.0, 70.0, -1.0, dye),
+        title(t, "SAO NÓ BIẾT CƠM CHÍN?", 1),
+        piece(ctx, t, "cooker.png", 540.0, 760.0 + jump, 700.0, 0.0, 0.0, 2),
+        note(t, "chỉ có một nút", 820.0, 1120.0, 66.0, -3.0, c(0.98)),
+        if t < one { arrow(t, 720.0, 1070.0, 590.0, 985.0, c(0.98)) } else { empty() },
+        if t < one { piece(ctx, t, "clock.png", 200.0, 1290.0, 260.0, 0.0, no_clock, 3) } else { empty() },
+        if t < one { cross(t, 200.0, 1290.0, 105.0, no_clock + 0.35) } else { empty() },
+        if t < one { piece(ctx, t, "chip.png", 560.0, 1300.0, 300.0, 0.0, no_chip, 4) } else { empty() },
+        if t < one { cross(t, 560.0, 1300.0, 105.0, no_chip + 0.35) } else { empty() },
+        cans(1, 190.0, one),
+        note(t, "hay", 385.0, 1290.0, 66.0, 0.0, three - 0.15),
+        cans(3, 560.0, three),
+        steam(t, 540.0, 480.0, 300.0, click),
+        note_c(t, "tách!", 235.0, 480.0, 120.0, -8.0, click, ARROW),
+        note(t, "?", 890.0, 640.0, 300.0, 8.0, ask),
     ]
 });
 
-// ─── 7. A thousand times more sensitive, but blurry ──────────────────────
-scene!(Sensitive, "s07_sensitive.wav", D7, CAP7, |t, ctx| {
-    let measure = c(6.28);
-    let blurry = c(10.26);
-    if t < measure {
-        let spread = c(3.46);
-        let s = Side { x: 570.0, y: 830.0, r: 320.0, open: 1.0, blue: 1.0, block: 1.0, ..SIDE };
+// ─── 2. Boiling water never gets hotter ──────────────────────────────────
+scene!(Boil, "s02_boil.wav", D2, CAP2, |t, ctx| {
+    let look = c(3.60);
+    if t < look {
+        let wet = c(2.50);
+        let dry = c(3.06);
         vec![
-            title(t, "NHẠY HƠN 1.000 LẦN", 60),
-            eye_side(t, s),
-            ray(t, &[(40.0, 790.0), (820.0, 830.0)], 0.4, 0.7, LIGHT),
-            scatter(t, s, spread),
-            note(t, "ít dội ra ngoài hơn", 420.0, 410.0, 66.0, -2.0, c(1.74)),
-            note(t, "ánh sáng tản ra trong mắt", 540.0, 1270.0, 72.0, -1.0, spread),
-            note_c(t, "mắt bắt được nhiều hơn", 540.0, 1390.0, 78.0, 1.0, c(5.00), BLUE),
-        ]
-    } else if t < blurry {
-        let winter = c(7.16);
-        let many = c(9.20);
-        vec![
-            title(9.0, "NHẠY HƠN 1.000 LẦN", 60),
-            note_c(t, "mắt mùa hè", 300.0, 500.0, 76.0, -2.0, measure, GOLD),
-            if t >= measure { dots(620.0, 475.0, 1, 1.0, 23.0, 17.0, "#D98E04") } else { empty() },
-            fframes::svgr!(<circle cx="620" cy="475" r="44" fill="none" stroke={INK} stroke-width="6" opacity={ease(t, measure, 0.3)} />),
-            rule(80.0, 580.0, 1000.0, 580.0),
-            note_c(t, "mắt mùa đông", 330.0, 690.0, 76.0, -2.0, winter, BLUE),
-            dots(92.0, 760.0, 1000, ((t - winter) / (many + 0.9 - winter)).clamp(0.0, 1.0), 23.0, 17.0, BLUE),
-            note_c(t, "gấp khoảng 1.000 lần", 540.0, 1440.0, 88.0, -1.0, many, ARROW),
+            title(t, "NÓ CHỈ BIẾT MỘT CHUYỆN", 5),
+            piece(ctx, t, "cooker.png", 540.0, 590.0, 460.0, 0.0, 0.0, 6),
+            note_c(t, "không biết cơm chín", 540.0, 880.0, 82.0, -2.0, c(0.54), ARROW),
+            rice_pot(ctx, t, 285.0, 1150.0, 420.0, wet, 7, Pot { rice: 0.35, water: 0.75, boil: true, hot: 0.0 }),
+            note_c(t, "còn nước?", 285.0, 1400.0, 78.0, -2.0, wet, BLUE),
+            rice_pot(ctx, t, 795.0, 1150.0, 420.0, dry, 8, Pot { rice: 0.6, water: 0.0, boil: false, hot: 0.0 }),
+            note_c(t, "hết nước?", 795.0, 1400.0, 78.0, 2.0, dry, HEAT),
         ]
     } else {
-        let dark = c(12.12);
-        let near = ease(t, dark, 4.5);
-        let w = 230.0 + 330.0 * near;
-        let shadow = ctx.get_image("wolf_dark.png").map_or(empty(), |img| {
-            let h = w * 390.0 / 608.0;
-            fframes::svgr!(<image href={img.href()} x={690.0 - 120.0 * near - w / 2.0} y={1010.0 - h} width={w} height={h} filter="url(#blur)" />)
-        });
+        let hundred = c(5.86);
+        let more = c(8.26);
+        let same = c(9.54);
+        let fast = c(11.06);
+        let up = ease(t, more, 0.6);
         vec![
-            title(9.0, "NHẠY HƠN 1.000 LẦN", 60),
-            note(t, "nhìn hơi nhòe", 540.0, 430.0, 82.0, -2.0, blurry),
-            piece(ctx, 9.0 + t, "night.jpg", 540.0, 810.0, 1000.0, 0.0, 0.0, 61),
-            shadow,
-            note_c(t, "nhưng thấy có gì đó", 540.0, 1230.0, 82.0, -1.0, c(13.28), INK),
-            note_c(t, "đang tới gần!", 540.0, 1350.0, 100.0, 2.0, c(14.22), ARROW),
+            title(9.0, "NƯỚC SÔI: 100 ĐỘ", 5),
+            steam(t, 390.0, 640.0, 330.0, look),
+            if t >= fast { steam(t * 2.2, 390.0, 600.0, 460.0, fast * 2.2) } else { empty() },
+            piece(ctx, t, "pot.png", 390.0, 860.0, 600.0, 0.0, look, 9),
+            piece(ctx, t, "burner.png", 390.0, 1165.0, 600.0, 0.0, look, 10),
+            flames(t, 390.0, 1135.0, 290.0 + 130.0 * up, 110.0 + 120.0 * up, 8, look + 0.2),
+            thermo(t, 930.0, 880.0, 560.0, 0.55 + 0.45 * ease(t, look + 0.3, hundred + 0.6 - look), look),
+            note(t, "nước đang sôi", 390.0, 440.0, 72.0, -2.0, c(5.00)),
+            note_c(t, "lửa to hơn", 270.0, 1385.0, 76.0, -2.0, more, HEAT),
+            note_c(t, "vẫn 100 độ!", 800.0, 1385.0, 84.0, 2.0, same, ARROW),
+            arrow(t, 880.0, 1310.0, 925.0, 1245.0, same),
         ]
     }
 });
 
-// ─── 8. Spring turns it back to gold ─────────────────────────────────────
-scene!(Spring, "s08_spring.wav", D8, CAP8, |t, ctx| {
-    let year = c(5.72);
-    let last = c(6.94);
-    let gold = c(4.10);
-    if t < year {
-        let drain = c(2.74);
-        let s = Side {
-            x: 620.0,
-            y: 1010.0,
-            r: 235.0,
-            open: 1.0 - 0.9 * ease(t, c(1.88), 0.8),
-            block: 1.0 - ease(t, drain, 0.3),
-            water: 1.0 - 0.88 * ease(t, drain, 1.0),
-            swell: 1.0 - ease(t, drain, 0.8),
-            blue: 1.0 - ease(t, gold, 0.8),
-            ..SIDE
+// ─── 3. The base only heats up once the water is gone ────────────────────
+scene!(Dry, "s03_dry.wav", D3, CAP3, |t, ctx| {
+    let soak = c(3.56);
+    let gone = c(4.34);
+    let leap = c(5.44);
+    let need = c(6.30);
+    let out = ease(t, soak, gone + 0.35 - soak);
+    let p = Pot { rice: 0.35 + 0.27 * out, water: 0.78 * (1.0 - out), boil: t < gone, hot: 0.25 + 0.75 * ease(t, leap, 0.5) };
+    let seek = 14.0 * (t * 3.0).sin();
+    vec![
+        title(t, "HẾT NƯỚC MỚI NÓNG HƠN", 11),
+        steam(t, 400.0, 520.0, 330.0, 0.0),
+        rice_pot(ctx, t, 400.0, 790.0, 660.0, 0.0, 12, p),
+        thermo(t, 940.0, 790.0, 560.0, 1.0 + 0.42 * ease(t, leap, 0.6), 0.1),
+        if t < soak { note_c(t, "còn nước: khoảng 100 độ", 420.0, 1130.0, 66.0, -2.0, c(2.18), BLUE) } else { empty() },
+        note_c(t, "hết nước", 250.0, 1130.0, 78.0, -2.0, gone, INK),
+        note_c(t, "nóng vọt lên!", 700.0, 1130.0, 84.0, 2.0, leap, HEAT),
+        if t >= need { fframes::svgr!(<circle cx={400.0 + seek} cy="1310" r="92" fill={CREAM} stroke={INK} stroke-width="16" filter="url(#sh)" />) } else { empty() },
+        note_c(t, "?", 400.0 + seek, 1362.0, 150.0, 0.0, need, ARROW),
+        note(t, "cái gì nhận ra", 740.0, 1290.0, 64.0, 1.0, c(7.24)),
+        note(t, "được lúc này?", 740.0, 1370.0, 64.0, 1.0, c(7.24)),
+    ]
+});
+
+// ─── 4. The magnet under the pot ─────────────────────────────────────────
+scene!(Magnet, "s04_magnet.wav", D4, CAP4, |t, ctx| {
+    let lift = c(1.74);
+    let button = c(4.04);
+    let inside = c(6.00);
+    if t < lift {
+        vec![
+            title(t, "MỘT CỤC NAM CHÂM", 15),
+            piece(ctx, t, "ring.png", 540.0, 860.0, 640.0, 0.0, 0.0, 16),
+            note(t, "nam châm", 540.0, 1240.0, 120.0, -2.0, c(0.94)),
+        ]
+    } else if t < inside {
+        let up = 230.0 * (1.0 - ease(t, lift, 0.8));
+        let press = 9.0 * (ease(t, c(4.76), 0.2) - ease(t, c(4.76) + 0.35, 0.2));
+        vec![
+            title(9.0, "MỘT CỤC NAM CHÂM", 15),
+            piece(ctx, t, "open.png", 370.0, 930.0, 590.0, 0.0, lift, 17),
+            piece(ctx, 9.0 + t, "lift.png", 800.0, 590.0 + up, 600.0, 0.0, 0.0, 18),
+            note(t, "nhấc ruột nồi ra", 420.0, 400.0, 70.0, -2.0, lift + 0.2),
+            fframes::svgr!(<ellipse cx="408" cy={1087.0 + press} rx="62" ry="40" fill="none" stroke={ARROW} stroke-width="11" opacity={ease(t, button, 0.25)} />),
+            arrow(t, 720.0, 1190.0, 490.0, 1100.0, button),
+            note_c(t, "nút tròn", 850.0, 1190.0, 78.0, 2.0, button, ARROW),
+            note(t, "ấn xuống được", 850.0, 1275.0, 60.0, 2.0, c(4.76)),
+        ]
+    } else {
+        let press = c(8.80);
+        let grip = c(11.52);
+        let on = c(14.08);
+        let m = Works {
+            tilt: LOOSE + (STUCK - LOOSE) * ease(t, press + 0.2, grip - press - 0.2),
+            pot: Pot { rice: 0.35, water: 0.75, boil: t >= on, hot: 0.4 * ease(t, on, 0.6) },
+            disc: 0.0,
+            on: ease(t, grip + 0.3, 0.6),
         };
         vec![
-            title(t, "SANG XUÂN", 70),
-            piece(ctx, t, "summer.jpg", 540.0, 490.0, 590.0, -2.0, 0.0, 71),
-            note_c(t, "mặt trời trở lại", 800.0, 742.0, 56.0, 3.0, c(0.78), GOLD),
-            eye_side(t, s),
-            note(t, "con ngươi", 180.0, 985.0, 50.0, -3.0, c(1.88)),
-            note(t, "thu nhỏ", 180.0, 1045.0, 50.0, -3.0, c(1.88)),
-            note_c(t, "nước thoát ra", 260.0, 1340.0, 56.0, -3.0, drain, BLUE),
-            note_c(t, "lại thành màu vàng!", 580.0, 1450.0, 72.0, -1.0, gold, GOLD),
+            title(9.0, "MỘT CỤC NAM CHÂM", 15),
+            works(ctx, t, m, inside),
+            note(t, "miếng nhỏ", 770.0, 960.0, 56.0, -2.0, c(6.58)),
+            arrow(t, 690.0, 930.0, 640.0, 902.0, c(6.58)),
+            note(t, "nam châm", 540.0, 1330.0, 66.0, -1.0, c(7.30)),
+            arrow(t, 540.0, 1275.0, 540.0, 1205.0, c(7.30)),
+            note(t, "cần nấu", 960.0, 1310.0, 52.0, 2.0, press - 0.1),
+            arrow(t, 955.0, 960.0, 955.0, 1070.0, press),
+            note_c(t, "hít chặt!", 215.0, 960.0, 76.0, -5.0, grip, ARROW),
+            note_c(t, "còn dính nhau = còn nấu", 540.0, 1440.0, 76.0, -1.0, c(13.04), HEAT),
         ]
-    } else if t < last {
-        let k = (((t - year) / 0.45) as i32) % 2 == 0;
-        let (g, b) = if k { (1.0, 0.0) } else { (0.0, 1.0) };
+    }
+});
+
+// ─── 5. Hot iron stops sticking ──────────────────────────────────────────
+scene!(Curie, "s05_curie.wav", D5, CAP5, |t, ctx| {
+    let hot = c(2.18);
+    let drop = c(3.08);
+    let small = c(7.22);
+    let low = c(9.20);
+    let free = c(11.18);
+    let fall = ease(t, drop, 0.28);
+    let slip = ease(t, free, 0.28);
+    let warm = fframes::svgr!(<ellipse cx="166" cy="110" rx="146" ry="88" fill="#FF6A1A" opacity={0.62 * ease(t, low, 0.8)} />);
+    vec![
+        title(t, "NÓNG QUÁ LÀ HẾT HÍT", 20),
+        piece(ctx, t, "magnet.png", 290.0, 510.0, 220.0, 180.0, 0.0, 21),
+        if t < hot { piece(ctx, t, "nail_cold.png", 290.0, 662.0, 460.0, 0.0, 0.2, 22) } else { empty() },
+        if t >= hot { piece(ctx, 9.0 + t, "nail.png", 290.0, 662.0 + 175.0 * fall, 460.0, 6.0 * fall, 0.0, 22) } else { empty() },
+        if t < drop { flames(t, 400.0, 850.0, 230.0, 120.0, 6, hot) } else { empty() },
+        if t < hot { note(t, "sắt nguội: hít", 780.0, 620.0, 72.0, -2.0, 0.4) } else { empty() },
+        note_c(t, "sắt nóng quá:", 780.0, 500.0, 70.0, -2.0, hot, HEAT),
+        note_c(t, "hết hít!", 780.0, 600.0, 100.0, -2.0, drop, ARROW),
+        note(t, "phải hơn 700 độ", 780.0, 740.0, 66.0, 1.0, c(5.16)),
+        if t >= small { rule(80.0, 930.0, 1000.0, 930.0) } else { empty() },
+        piece_with(ctx, t, "disc.png", 290.0, 1060.0, 240.0, 0.0, small, 23, warm),
+        piece(ctx, t, "ring.png", 290.0, 1195.0 + 150.0 * slip, 260.0, -5.0 * slip, small + 0.15, 24),
+        note(t, "miếng nhỏ", 780.0, 1030.0, 70.0, -1.0, small),
+        note(t, "trong nồi cơm", 780.0, 1110.0, 70.0, -1.0, small),
+        note_c(t, "hơn 100 độ một chút", 760.0, 1235.0, 60.0, 1.0, c(9.56), HEAT),
+        note_c(t, "là hết hít!", 780.0, 1370.0, 96.0, -2.0, free, ARROW),
+    ]
+});
+
+// ─── 6. Click ────────────────────────────────────────────────────────────
+scene!(Click, "s06_click.wav", D6, CAP6, |t, ctx| {
+    let hot = c(1.22);
+    let warm = c(2.28);
+    let weak = c(4.30);
+    let push = c(6.54);
+    let up = c(7.52);
+    let click = c(8.38);
+    let out = ease(t, 0.1, hot - 0.1);
+    let shake = if t >= weak && t < push { 0.012 * (t * 40.0).sin() - 0.02 } else { 0.0 };
+    let m = Works {
+        tilt: STUCK + shake + (LOOSE - STUCK) * ease(t, push, 0.2),
+        pot: Pot { rice: 0.45 + 0.17 * out, water: 0.6 * (1.0 - out), boil: t < hot, hot: 0.35 + 0.65 * ease(t, hot, 0.7) - 0.7 * ease(t, click + 0.4, 1.5) },
+        disc: ease(t, warm, 0.8) - 0.5 * ease(t, click + 0.6, 1.5),
+        on: 1.0 - ease(t, push + 0.1, 0.4),
+    };
+    vec![
+        title(t, "TÁCH! NHẢY NÚT", 30),
+        works(ctx, t, m, 0.0),
+        note(t, "cạn nước", 230.0, 405.0, 68.0, -3.0, c(0.66)),
+        note_c(t, "đáy nồi nóng lên", 760.0, 405.0, 66.0, 2.0, hot, HEAT),
+        note_c(t, "nóng theo", 775.0, 960.0, 58.0, -2.0, warm, HEAT),
+        note(t, "lò xo đẩy", 195.0, 990.0, 62.0, -4.0, c(5.58)),
+        arrow(t, 300.0, 1080.0, 300.0, 1210.0, push),
+        if t < click { note(t, "nam châm hết bám", 540.0, 1400.0, 70.0, -1.0, weak) } else { empty() },
+        arrow(t, 1020.0, 1290.0, 1020.0, 1130.0, up),
+        note(t, "bật lên", 930.0, 1360.0, 60.0, 2.0, up),
+        stamp(t, "TÁCH!", 480.0, 1440.0, 460.0, 150.0, -4.0, click),
+    ]
+});
+
+// ─── 7. In your kitchen ──────────────────────────────────────────────────
+scene!(Kitchen, "s07_kitchen.wav", D7, CAP7, |t, ctx| {
+    let porridge = c(4.30);
+    let wipe = c(7.78);
+    if t < wipe {
+        let more = c(1.00);
+        let long = c(1.88);
         vec![
-            title(9.0, "SANG XUÂN", 70),
-            deer_eye(ctx, 9.0 + t, 540.0, 830.0, 820.0, 0.0, 72, g, b),
-            note(t, "năm nào cũng vậy", 540.0, 1290.0, 96.0, -2.0, year),
+            title(t, "NHIỀU NƯỚC, NẤU LÂU", 35),
+            rice_pot(ctx, t, 330.0, 640.0, 500.0, 0.0, 36, Pot { rice: 0.3, water: 0.4 + 0.58 * ease(t, more, 0.8), boil: t > long, hot: 0.35 }),
+            piece(ctx, t, "glass.png", 640.0, 420.0, 130.0, -38.0, more - 0.2, 37),
+            piece(ctx, t, "clock.png", 870.0, 640.0, 260.0, 0.0, long, 38),
+            if t >= long { slice(870.0, 640.0, 84.0, 0.75 * ease(t, long + 0.2, 1.2)) } else { empty() },
+            note(t, "nấu lâu hơn", 830.0, 850.0, 66.0, -2.0, long),
+            note_c(t, "phải đợi hết nước", 330.0, 890.0, 58.0, -1.0, c(3.10), BLUE),
+            if t >= porridge { rule(80.0, 960.0, 1000.0, 960.0) } else { empty() },
+            piece(ctx, t, "chao.png", 300.0, 1200.0, 440.0, 0.0, porridge, 39),
+            steam(t, 300.0, 1070.0, 230.0, porridge + 0.3),
+            note(t, "nấu cháo:", 770.0, 1090.0, 70.0, -1.0, porridge),
+            note_c(t, "không nhảy nút", 770.0, 1210.0, 72.0, 1.0, c(5.42), ARROW),
+            note_c(t, "vì vẫn còn nước", 770.0, 1330.0, 64.0, -1.0, c(6.38), BLUE),
         ]
     } else {
-        let only = c(8.98);
-        let k = (((t - last) / 0.7) as i32) % 2 == 0;
-        let (g, b) = if k { (1.0, 0.0) } else { (0.0, 1.0) };
-        let eyes = fframes::svgr!(<g>{shine(163.0, 351.0, 9.0, 9.0, g, b)}{shine(273.0, 350.0, 9.0, 9.0, g, b)}</g>);
-        let rest = 1.0 - 0.6 * ease(t, only, 0.4);
+        let stuck = c(9.92);
+        let wrong = c(11.38);
+        let sway = if t < stuck { 34.0 * ((t - wipe) * 7.0).sin() } else { 330.0 * ease(t, stuck, 0.35) };
+        let gone = 1.0 - ease(t, stuck, 0.35);
         vec![
-            title(9.0, "SANG XUÂN", 70),
-            fade(rest, piece(ctx, t, "cat.png", 175.0, 960.0, 250.0, 0.0, last, 73)),
-            fade(rest, piece(ctx, t, "wolf.png", 850.0, 1030.0, 400.0, 0.0, last + 0.2, 74)),
-            if t >= only { piece_with(ctx, t, "head.png", 530.0, 830.0, 620.0, 0.0, only, 75, eyes) } else { empty() },
-            note_c(t, "mới chỉ thấy ở tuần lộc", 540.0, 1420.0, 76.0, -1.0, only, ARROW),
+            title(9.0, "NHỚ LAU NÚT TRÒN", 35),
+            piece(ctx, t, "open.png", 370.0, 890.0, 600.0, 0.0, wipe, 40),
+            fade(gone, piece(ctx, t, "cloth.png", 500.0 + sway, 985.0, 420.0, 0.0, wipe + 0.2, 41)),
+            if t < stuck { note(t, "lau sạch chỗ này", 790.0, 1240.0, 66.0, -2.0, c(8.08)) } else { empty() },
+            piece(ctx, t, "grain.png", 406.0, 1040.0, 60.0, 0.0, stuck + 0.2, 42),
+            if t >= stuck + 0.4 { fframes::svgr!(<g opacity={ease(t, stuck + 0.4, 0.25)}>
+                <line x1="455" y1="1030" x2="660" y2="860" stroke={INK} stroke-width="9" />
+                <circle cx="820" cy="760" r="215" fill="#EADBBB" stroke={CREAM} stroke-width="18" filter="url(#sh)" />
+            </g>) } else { empty() },
+            piece(ctx, t, "disc.png", 820.0, 835.0, 290.0, 0.0, stuck + 0.4, 43),
+            piece(ctx, t, "grain.png", 815.0, 715.0, 170.0, 0.0, c(10.18) + 0.3, 44),
+            note_c(t, "nồi đo sai", 820.0, 1060.0, 78.0, -2.0, wrong, ARROW),
+            stamp(t, "cơm sống", 290.0, 1425.0, 380.0, 84.0, -3.0, c(12.72)),
+            stamp(t, "cơm khét", 780.0, 1425.0, 380.0, 84.0, 3.0, c(13.38)),
+        ]
+    }
+});
+
+// ─── 8. 1955: one cup of water as the timer ──────────────────────────────
+scene!(Toshiba, "s08_history.wav", D8, CAP8, |t, ctx| {
+    // The old cooker is a generated stand-in, hence the on-screen label.
+    let label = note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0);
+    let year = c(4.70);
+    if t < year {
+        let no = c(2.40);
+        let cup = c(3.86);
+        vec![
+            title(t, "NỒI CƠM NĂM 1955", 45),
+            label,
+            piece(ctx, t, "old.png", 540.0, 680.0, 640.0, 0.0, 0.0, 46),
+            note(t, "tự tắt đầu tiên", 540.0, 1010.0, 78.0, -2.0, c(0.60)),
+            piece(ctx, t, "ring.png", 280.0, 1260.0, 300.0, 0.0, no, 47),
+            cross(t, 280.0, 1260.0, 105.0, no + 0.35),
+            piece(ctx, t, "glass.png", 790.0, 1240.0, 230.0, 0.0, cup, 48),
+            note_c(t, "một cốc nước!", 790.0, 1460.0, 70.0, 2.0, cup + 0.1, BLUE),
+        ]
+    } else {
+        let two = c(8.08);
+        let pour = c(9.22);
+        let wait = c(10.94);
+        let empty_at = c(11.92);
+        let done = c(12.62);
+        let off = c(13.96);
+        let gone = ease(t, wait, empty_at + 0.3 - wait);
+        let water = ease(t, pour + 0.3, 0.9) * (1.0 - gone);
+        let tip = ease(t, pour, 0.5);
+        let p = Pot { rice: 0.35 + 0.27 * gone, water: 0.7 * (1.0 - gone), boil: t >= wait && t < empty_at, hot: 0.0 };
+        vec![
+            title(9.0, "NỒI CƠM NĂM 1955", 45),
+            label,
+            piece(ctx, t, "old.png", 210.0, 530.0, 300.0, 0.0, year, 49),
+            note_c(t, "năm 1955", 610.0, 480.0, 104.0, -2.0, year, ARROW),
+            note(t, "hãng Toshiba, Nhật", 610.0, 580.0, 60.0, -1.0, c(5.76)),
+            double_pot(ctx, t, water, t >= wait, two),
+            rice_pot(ctx, t, 410.0, 985.0, 500.0, two + 0.15, 50, p),
+            if t < wait { note(t, "lớp trong", 905.0, 960.0, 60.0, 2.0, two + 0.2) } else { empty() },
+            if t < wait { note(t, "lớp ngoài", 905.0, 1215.0, 60.0, -2.0, two + 0.35) } else { empty() },
+            if t < wait { arrow(t, 800.0, 1200.0, 715.0, 1215.0, two + 0.4) } else { empty() },
+            if t < wait { arrow(t, 800.0, 950.0, 665.0, 950.0, two + 0.3) } else { empty() },
+            if t < wait { piece(ctx, t, "glass.png", 790.0, 740.0, 150.0, -55.0 * tip, pour - 0.2, 51) } else { empty() },
+            piece(ctx, t, "clock.png", 905.0, 960.0, 280.0, 0.0, wait, 52),
+            if t >= wait { slice(905.0, 960.0, 92.0, 0.333 * gone) } else { empty() },
+            note_c(t, "khoảng 20 phút", 865.0, 1180.0, 54.0, 2.0, wait, INK),
+            if t >= wait && t < off { steam(t, 410.0, 780.0, 300.0, wait) } else { empty() },
+            note_c(t, "nước cạn", 230.0, 1365.0, 70.0, -2.0, empty_at, BLUE),
+            note_c(t, "cơm chín", 545.0, 1365.0, 70.0, 1.0, done, HEAT),
+            stamp(t, "nồi tự tắt", 830.0, 1385.0, 380.0, 76.0, -3.0, off),
+        ]
+    }
+});
+
+// ─── 9. Fumiko ───────────────────────────────────────────────────────────
+scene!(Fumiko, "s09_fumiko.wav", D9, CAP9, |t, ctx| {
+    // Woman, cooker and places are generated stand-ins, hence the label.
+    let label = note(9.0, "(ảnh minh họa)", 890.0, 350.0, 36.0, 0.0, 0.0);
+    let roof = c(5.18);
+    let bath = c(7.08);
+    let snow = c(8.86);
+    let wish = c(10.42);
+    if t < roof {
+        vec![
+            title(t, "BÀ FUMIKO NẤU THỬ", 55),
+            label,
+            piece(ctx, t, "fumiko.png", 620.0, 850.0, 660.0, 0.0, 0.0, 56),
+            piece(ctx, t, "old.png", 235.0, 1130.0, 380.0, 0.0, 0.1, 57),
+            steam(t, 235.0, 970.0, 170.0, 0.5),
+            note(t, "bà Fumiko", 250.0, 520.0, 82.0, -3.0, c(1.92)),
+            note_c(t, "có 6 đứa con", 540.0, 1400.0, 92.0, -1.0, c(4.04), ARROW),
+        ]
+    } else if t < wish {
+        vec![
+            title(9.0, "BÀ FUMIKO NẤU THỬ", 55),
+            label,
+            piece(ctx, t, "roof.jpg", 370.0, 580.0, 620.0, -3.0, roof, 58),
+            note(t, "trên mái nhà", 860.0, 560.0, 60.0, 3.0, c(5.48)),
+            note_c(t, "trời nắng", 860.0, 645.0, 60.0, 3.0, c(6.22), HEAT),
+            piece(ctx, t, "bath.jpg", 700.0, 935.0, 620.0, 2.0, bath, 59),
+            note(t, "phòng tắm", 195.0, 925.0, 60.0, -3.0, bath + 0.2),
+            note_c(t, "đầy hơi nước", 195.0, 1010.0, 54.0, -3.0, c(8.08), BLUE),
+            piece(ctx, t, "snow.jpg", 370.0, 1285.0, 620.0, -2.0, snow, 60),
+            note(t, "ngoài trời", 860.0, 1260.0, 60.0, 3.0, snow + 0.2),
+            note_c(t, "giữa mùa đông", 865.0, 1345.0, 54.0, 3.0, c(9.68), BLUE),
+        ]
+    } else {
+        let three = c(11.78);
+        vec![
+            title(9.0, "BÀ FUMIKO NẤU THỬ", 55),
+            label,
+            piece(ctx, 9.0 + t, "fumiko.png", 310.0, 820.0, 560.0, 0.0, 0.0, 56),
+            piece(ctx, t, "clock.png", 800.0, 700.0, 400.0, 0.0, wish, 61),
+            if t >= three { slice(800.0, 700.0, 132.0, 0.25 * ease(t, three, 0.6)) } else { empty() },
+            note_c(t, "3 tiếng", 800.0, 1010.0, 110.0, -2.0, three, ARROW),
+            note(t, "mỗi ngày", 800.0, 1110.0, 76.0, -1.0, c(12.16)),
+            note(t, "khỏi phải canh nồi cơm", 540.0, 1375.0, 84.0, -1.0, c(12.48)),
+        ]
+    }
+});
+
+// ─── 10. It only waits for the water to run out ──────────────────────────
+scene!(Outro, "s10_outro.wav", D10, CAP10, |t, ctx| {
+    let one = c(3.52);
+    let magnet = c(6.44);
+    let spring = c(7.22);
+    let end = c(7.86);
+    if t < end {
+        vec![
+            title(t, "CHỈ ĐỢI HẾT NƯỚC", 65),
+            piece(ctx, t, "digital.png", 280.0, 610.0, 420.0, 0.0, 0.0, 66),
+            piece(ctx, t, "chip.png", 790.0, 570.0, 340.0, 0.0, c(2.08), 67),
+            note(t, "máy tính nhỏ", 790.0, 780.0, 66.0, -1.0, c(2.08)),
+            if t >= one { rule(80.0, 880.0, 1000.0, 880.0) } else { empty() },
+            piece(ctx, t, "cooker.png", 280.0, 1140.0, 420.0, 0.0, one, 68),
+            piece(ctx, t, "ring.png", 670.0, 1130.0, 270.0, 0.0, magnet, 69),
+            note(t, "+", 838.0, 1155.0, 110.0, 0.0, spring - 0.15),
+            piece(ctx, t, "spring.png", 945.0, 1130.0, 150.0, 0.0, spring, 70),
+            note(t, "nam châm", 670.0, 1330.0, 62.0, -2.0, magnet),
+            note(t, "lò xo", 945.0, 1330.0, 62.0, 2.0, spring),
+        ]
+    } else {
+        let wait = c(9.62);
+        let out = ease(t, wait, 1.0);
+        vec![
+            title(9.0, "CHỈ ĐỢI HẾT NƯỚC", 65),
+            piece(ctx, 9.0 + t, "cooker.png", 540.0, 700.0, 640.0, 0.0, 0.0, 71),
+            note(t, "không biết cơm chín", 540.0, 1060.0, 80.0, -1.0, end),
+            rice_pot(ctx, t, 280.0, 1290.0, 380.0, wait - 0.2, 72, Pot { rice: 0.35 + 0.27 * out, water: 0.78 * (1.0 - out), boil: out < 0.95, hot: 0.0 }),
+            note_c(t, "chỉ đợi", 770.0, 1250.0, 92.0, -2.0, wait, ARROW),
+            note_c(t, "hết nước", 770.0, 1370.0, 104.0, -2.0, c(10.28), ARROW),
         ]
     }
 });
@@ -926,18 +1022,20 @@ scene!(Spring, "s08_spring.wav", D8, CAP8, |t, ctx| {
 pub struct FframesVidVideo<'a> {
     pub media: &'a FframesVidMedia,
     s1: Hook,
-    s2: Mirror,
-    s3: Dark,
-    s4: Pupil,
-    s5: Pressure,
-    s6: Fibres,
-    s7: Sensitive,
-    s8: Spring,
+    s2: Boil,
+    s3: Dry,
+    s4: Magnet,
+    s5: Curie,
+    s6: Click,
+    s7: Kitchen,
+    s8: Toshiba,
+    s9: Fumiko,
+    s10: Outro,
 }
 
 impl<'a> FframesVidVideo<'a> {
     pub fn new(media: &'a FframesVidMedia, _title: &str) -> Self {
-        Self { media, s1: Hook, s2: Mirror, s3: Dark, s4: Pupil, s5: Pressure, s6: Fibres, s7: Sensitive, s8: Spring }
+        Self { media, s1: Hook, s2: Boil, s3: Dry, s4: Magnet, s5: Curie, s6: Click, s7: Kitchen, s8: Toshiba, s9: Fumiko, s10: Outro }
     }
 }
 
@@ -971,6 +1069,8 @@ impl Video for FframesVidVideo<'_> {
             &self.s6,
             &self.s7,
             &self.s8,
+            &self.s9,
+            &self.s10,
         ])
     }
 
