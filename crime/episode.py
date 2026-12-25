@@ -220,6 +220,8 @@ Style: Credit,Be Vietnam Pro,24,&H50FFFFFF,&H00FFFFFF,&H60000000,&H00000000,0,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
+FADE = 1.5   # seconds: the last picture and sound fade out, so the film does not stop on a hard cut
+
 def ranges(p, n):
     """Split the shots into n runs of about equal length: [(first shot, last shot + 1)]."""
     out, first = [], 0
@@ -235,6 +237,7 @@ def signature(p, k, n):
     lo, hi = ranges(p, n)[k]; a, z = p['shots'][lo][0], sum(p['shots'][hi - 1][:2])
     png = [hashlib.md5(card_file(i).read_bytes()).hexdigest() for i in range(lo, hi) if p['shots'][i][2][0] == 'card']
     txt = [[x for x in p['subs'] if x[0] * FPS < z and x[1] * FPS > a], [x for x in p['credits'] if a <= x[0] < z]]
+    if k == n - 1: txt.append(f'fade {FADE}')
     return hashlib.md5(json.dumps([p['shots'][lo:hi], p['filters'][lo:hi], png, txt]).encode()).hexdigest()
 
 def part(k, n=N):
@@ -253,8 +256,8 @@ def part(k, n=N):
         assert count(o) == m, ('shot', i, count(o), 'frames, wanted', m)
     with ThreadPoolExecutor(3) as ex: list(ex.map(shot, range(lo, hi)))
     (w / 'v.txt').write_text(''.join(f"file '{i:03d}.mp4'\n" for i in range(lo, hi)))
-    o = PACK / f'part{k}.mp4'
-    run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', w / 'v.txt', '-an', '-vf', f"pad=1920:1080:0:0:black,setpts=PTS+{t0}/TB,subtitles={w / 'subs.ass'}:fontsdir={FONTS},setpts=PTS-{t0}/TB",
+    o = PACK / f'part{k}.mp4'; end = f',fade=t=out:st={frames / FPS - FADE:.3f}:d={FADE}' if k == n - 1 else ''
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', w / 'v.txt', '-an', '-vf', f"pad=1920:1080:0:0:black,setpts=PTS+{t0}/TB,subtitles={w / 'subs.ass'}:fontsdir={FONTS},setpts=PTS-{t0}/TB{end}",
          '-c:v', 'libx264', '-preset', 'faster', '-crf', 19, '-pix_fmt', 'yuv420p', '-video_track_timescale', 15360, o])
     assert count(o) == frames, ('part', k, count(o), 'frames, wanted', frames)
     (PACK / f'part{k}.txt').write_text(signature(p, k, n)); shutil.rmtree(w); print('part', k, frames, 'frames')
@@ -275,7 +278,7 @@ def join():
         if (PACK / f'b{i:03d}.wav').exists(): add(PACK / f'b{i:03d}.wav', s, f'loudnorm=I=-31:TP=-9:LRA=7,afade=t=in:d=0.05,afade=t=out:st={max(0, n / FPS - .25):.2f}:d=0.25')
     (w / 'mix.f32').write_bytes(mix.tobytes()); (w / 'p.txt').write_text(''.join(f"file '{PACK / f'part{k}.mp4'}'\n" for k in range(N)))
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', 0, '-i', w / 'p.txt', '-f', 'f32le', '-ar', SR, '-ac', 1, '-i', w / 'mix.f32', '-map', '0:v', '-map', '1:a',
-         '-c:v', 'copy', '-af', 'alimiter=limit=0.89:level=0,pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
+         '-c:v', 'copy', '-af', f'alimiter=limit=0.89:level=0,afade=t=out:st={p["frames"] / FPS - FADE:.3f}:d={FADE},pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT])
     shutil.rmtree(w); check()
 
 def check():
@@ -283,7 +286,7 @@ def check():
     assert count(OUT) == p['frames'], (count(OUT), 'frames, wanted', p['frames']); assert abs(dur(OUT) - p['frames'] / FPS) < .15, dur(OUT)
     e = subprocess.run(['ffmpeg', '-nostats', '-i', str(OUT), '-vf', 'fps=5,scale=320:-2,blackdetect=d=0.4:pix_th=0.05', '-af', 'silencedetect=n=-45dB:d=2,ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
     level = float(re.findall(r'I: +(-?[\d.]+) LUFS', e)[-1]); peak = float(re.findall(r'Peak: +(-?[\d.]+) dBFS', e)[-1])
-    quiet = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', e) if float(x) < p['frames'] / FPS - 4]; black = re.findall(r'black_start:([\d.]+)', e)
+    quiet = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', e) if float(x) < p['frames'] / FPS - 4]; black = [x for x in re.findall(r'black_start:([\d.]+)', e) if float(x) < p['frames'] / FPS - FADE]
     run(['ffmpeg', '-v', 'error', '-y', '-i', OUT, '-vf', 'fps=1/8,scale=384:-2,' + LABEL.format('%{pts\\:hms}', 18) + ',tile=6x9', '-q:v', 3, d / '%d.jpg'])
     ok = -17 < level < -13 and peak < -.5 and not quiet and not black
     print('GOOD' if ok else 'PROBLEM', OUT, f'{dur(OUT) / 60:.2f} min, {p["frames"]} frames, loudness {level}, peak {peak}, silent at {quiet}, black at {black}'); print(*sorted(d.glob('*.jpg')), sep='\n')
