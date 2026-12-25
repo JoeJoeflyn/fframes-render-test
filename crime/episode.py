@@ -174,7 +174,9 @@ def pack():
     def wav(src, t, n): return lambda o: run(['ffmpeg', '-v', 'error', '-y', '-ss', t, '-i', SRC / f'{src}.mp4', '-t', f'{n / FPS:.3f}', '-vn', '-af', c.CLEAN.get(src, 'anull'), '-ac', 1, '-ar', SR, '-c:a', 'pcm_s16le', o])
     def one(i):
         s, n, (k, src, t, _, crop) = p['shots'][i]
-        if k == 'card': keep.add(f's{i:03d}.png'); shutil.copy(PNG / f'{src}.png', PACK / f's{i:03d}.png'); return
+        if k == 'card':   # a moving card (evidence/build.py) wins over the still one
+            f = next(f for f in (PNG / f'{src}.mp4', PNG / f'{src}.png') if f.exists()); o = f's{i:03d}{f.suffix}'
+            keep.add(o); shutil.copy(f, PACK / o); (PACK / 'tags' / o).unlink(missing_ok=True); return
         trim(f's{i:03d}.mp4', f'{src} {t} {n}', lambda o: run(['ffmpeg', '-v', 'error', '-y', *seek(src, t), '-t', f'{n / FPS + .2:.3f}', '-an', '-vf', f'fps={FPS}',
              '-threads', 2, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 17, '-pix_fmt', 'yuv420p', o]))
         if src in c.BED and not any(a <= s < a + m for a, m, *_ in p['sounds']): trim(f'b{i:03d}.wav', f'{src} {t} {n}', wav(src, t, n))
@@ -194,7 +196,7 @@ def sheet():
     def one(i):
         s, n, (k, src, t, *_) = p['shots'][i]; m = PACK / f's{i:03d}.mp4'
         cap = LABEL.format(f'{i} {src[:14]} {t:g} {s // FPS // 60}\\:{s // FPS % 60:02d}', 22)
-        run(['ffmpeg', '-v', 'error', '-y', *(['-i', PACK / f's{i:03d}.png'] if k == 'card' else ['-ss', n / FPS / 2, '-i', m]), '-frames:v', 1, '-vf', (f"{p['filters'][i]}," if k == 'clip' else '') + 'scale=480:-2,' + cap, d / f'{i:03d}.png'])
+        run(['ffmpeg', '-v', 'error', '-y', *(['-i', PNG / f'{src}.png'] if k == 'card' else ['-ss', n / FPS / 2, '-i', m]), '-frames:v', 1, '-vf', (f"{p['filters'][i]}," if k == 'clip' else '') + 'scale=480:-2,' + cap, d / f'{i:03d}.png'])
         if k == 'card' or src in edited: return
         r = subprocess.run(['ffmpeg', '-i', str(m), '-vf', "select='gt(scene,0.25)',showinfo", '-f', 'null', '-'], capture_output=True, text=True).stderr
         hits = [round(float(x), 2) for x in re.findall(r'pts_time:([\d.]+)', r) if float(x) < n / FPS]
@@ -226,10 +228,12 @@ def ranges(p, n):
         out.append((first, last)); first = last
     assert out[-1][1] == len(p['shots']) and all(a < b for a, b in out); return out
 
+def card_file(i): return next(f for f in (PACK / f's{i:03d}.mp4', PACK / f's{i:03d}.png') if f.exists())
+
 def signature(p, k, n):
     """Everything that decides how part k looks. Same signature = the part need not be rendered again."""
     lo, hi = ranges(p, n)[k]; a, z = p['shots'][lo][0], sum(p['shots'][hi - 1][:2])
-    png = [hashlib.md5((PACK / f's{i:03d}.png').read_bytes()).hexdigest() for i in range(lo, hi) if p['shots'][i][2][0] == 'card']
+    png = [hashlib.md5(card_file(i).read_bytes()).hexdigest() for i in range(lo, hi) if p['shots'][i][2][0] == 'card']
     txt = [[x for x in p['subs'] if x[0] * FPS < z and x[1] * FPS > a], [x for x in p['credits'] if a <= x[0] < z]]
     return hashlib.md5(json.dumps([p['shots'][lo:hi], p['filters'][lo:hi], png, txt]).encode()).hexdigest()
 
@@ -242,7 +246,7 @@ def part(k, n=N):
     (w / 'subs.ass').write_text(HEAD + '\n'.join(ev) + '\n')
     def shot(i):
         s, m, (kind, *_) = p['shots'][i]; o = w / f'{i:03d}.mp4'
-        inp = ['-loop', 1, '-framerate', FPS, '-i', PACK / f's{i:03d}.png'] if kind == 'card' else ['-i', PACK / f's{i:03d}.mp4']
+        src = card_file(i) if kind == 'card' else PACK / f's{i:03d}.mp4'; inp = ['-loop', 1, '-framerate', FPS, '-i', src] if src.suffix == '.png' else ['-i', src]
         f = p['filters'][i] or f'scale=1920:{PIC_H},setsar=1'
         run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', f'{f},fps={FPS},tpad=stop=-1:stop_mode=clone,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,{BT709}', '-frames:v', m, '-an',
              '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 12, '-threads', 2, '-video_track_timescale', 15360, o])
