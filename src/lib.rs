@@ -678,7 +678,7 @@ scene!(Powder, "s07_powder.wav", D7, CAP7, |t, ctx| {
             if t < fold { stamp(t, "giống phấn em bé", 540.0, 1130.0, 960.0, 100.0, -2.0, c(5.38)) } else { empty() },
             fade(ease(t, fold, 0.3), fframes::svgr!(<g><g filter="url(#sh)">{layers}</g>{dust}</g>)),
             note(t, "túi gấp lại", 540.0, 1480.0, 70.0, 0.0, c(8.76)),
-            note_c(t, "không dính", 900.0, 1040.0, 54.0, 4.0, c(7.84), ARROW),
+            note_c(t, "không dính", 850.0, 1040.0, 54.0, 4.0, c(7.84), ARROW),
         ]
     }
 });
