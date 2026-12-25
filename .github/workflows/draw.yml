@@ -19,6 +19,7 @@ jobs:
           git clone -q --filter=blob:none --no-checkout https://github.com/lemomo-ai/lemo-opuscar.git lib && cd lib
           git sparse-checkout set core && git checkout -q 439b98af08b04400f8fd8a8dd19cd773c0c96532 && npm install --silent --no-audit --no-fund
       - run: mkdir page && gh release download draw-pack -p page.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C page
+      - run: if [ -f page/part.py ]; then cd page && python3 part.py ${{ matrix.k }} 16; fi   # unpack film frames for this slice
       - name: draw this part only
         run: |
           python3 - ${{ matrix.k }} 16 <<'PY'
