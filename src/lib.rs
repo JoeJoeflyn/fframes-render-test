@@ -576,7 +576,7 @@ scene!(Wave, "s02_wave.wav", D2, CAP2, |t, ctx| {
             wave(t, 460.0, 940.0, 1010.0, 1040.0, on + 0.2),
             title(t, "CÁI GÌ LÀM NÓNG?", 2),
             note_c(t, "sóng", 760.0, 1210.0, 120.0, -3.0, on + 0.3, ARROW),
-            stamp(t, "mắt không nhìn thấy", 540.0, 1430.0, 980.0, 100.0, -2.0, c(3.96)),
+            stamp(t, "mắt không nhìn thấy", 540.0, 1430.0, 920.0, 84.0, -2.0, c(3.96)),
         ]
     } else {
         let glass = c(6.42);
@@ -585,7 +585,7 @@ scene!(Wave, "s02_wave.wav", D2, CAP2, |t, ctx| {
         vec![
             piece(ctx, t, "glass.png", 460.0, 480.0, 420.0, 0.0, glass, 6),
             wave(t, 50.0, 480.0, 1030.0, 480.0, glass + 0.2),
-            note(t, "thủy tinh", 880.0, 410.0, 74.0, 2.0, glass + 0.1),
+            note(t, "thủy tinh", 880.0, 410.0, 64.0, 2.0, glass + 0.1),
             piece(ctx, t, "paperbox.png", 460.0, 800.0, 340.0, 0.0, paper, 7),
             wave(t, 50.0, 810.0, 1030.0, 810.0, paper + 0.2),
             note(t, "giấy", 880.0, 740.0, 74.0, -2.0, paper + 0.1),
@@ -593,7 +593,7 @@ scene!(Wave, "s02_wave.wav", D2, CAP2, |t, ctx| {
             piece(ctx, t, "soup.png", 640.0, 1180.0, 480.0, 0.0, food, 8),
             wave(t, 50.0, 1190.0, 410.0, 1190.0, food + 0.2),
             title(9.0, "SÓNG ĐI XUYÊN QUA", 2),
-            stamp(t, "đồ ăn giữ sóng lại", 540.0, 1480.0, 860.0, 92.0, -2.0, c(9.36)),
+            stamp(t, "đồ ăn giữ sóng lại", 540.0, 1460.0, 860.0, 88.0, -2.0, c(9.36)),
         ]
     }
 });
@@ -607,7 +607,7 @@ scene!(Water, "s03_water.wav", D3, CAP3, |t, ctx| {
     let back = c(7.60);
     let k = 12.0 + 70.0 * ease(t, shake, 0.4);
     let mut v = if t >= hand && t < back {
-        vec![piece(ctx, t, "hands.png", 730.0 + 22.0 * (t * 16.0).sin(), 560.0, 740.0, 0.0, hand, 9), note(t, "xoa hai tay", 250.0, 420.0, 80.0, -4.0, c(6.52))]
+        vec![piece(ctx, t, "hands.png", 730.0 + 22.0 * (t * 16.0).sin(), 560.0, 740.0, 0.0, hand, 9), note(t, "xoa hai tay", 250.0, 420.0, 68.0, -4.0, c(6.52))]
     } else {
         vec![piece(ctx, t, "soup.png", 540.0, 560.0, 520.0, 0.0, 0.0, 10), puffs(t, 540.0, 480.0, 0.0, -160.0, 420.0, 34.0, 12, back, 99.0)]
     };
@@ -618,7 +618,7 @@ scene!(Water, "s03_water.wav", D3, CAP3, |t, ctx| {
     }
     v.push(note(t, "nước", 150.0, 960.0, 84.0, -4.0, c(2.14)));
     v.push(wave(t, 40.0, 1160.0, 230.0, 1160.0, c(1.68)));
-    v.push(note_c(t, "nóng!", 930.0, 960.0, 90.0, 4.0, hot, ARROW));
+    v.push(note_c(t, "nóng!", 915.0, 950.0, 78.0, 4.0, hot, ARROW));
     v
 });
 
@@ -721,7 +721,7 @@ scene!(Never, "s07_never.wav", D7, CAP7, |t, ctx| {
         vec![
             piece(ctx, t, "fork.png", 540.0, 860.0, 185.0, 0.0, fork, 17),
             arrow(t, 800.0, 640.0, 610.0, 500.0, c(2.52)),
-            note(t, "đầu nhọn", 860.0, 730.0, 84.0, 3.0, c(2.52)),
+            note(t, "đầu nhọn", 835.0, 730.0, 74.0, 3.0, c(2.52)),
             sparks(t, 540.0, 480.0, 210.0, fire),
             title(9.0, "NĨA KIM LOẠI", 7),
             stamp(t, "tóe lửa!", 540.0, 1450.0, 520.0, 116.0, -3.0, fire),
@@ -751,7 +751,7 @@ scene!(Cup, "s08_cup.wav", D8, CAP8, |t, ctx| {
         vec![
             splash(t, 450.0, 760.0 - up, out),
             piece(ctx, t, "cup.png", 510.0, 960.0 - up, 620.0, 0.0, 0.0, 20),
-            title(t, "HÂM NƯỚC CŨNG NGUY HIỂM", 8),
+            title(t, "COI CHỪNG LY NƯỚC", 8),
             if t < lift { note_c(t, "nóng quá mức sôi", 540.0, 520.0, 92.0, -2.0, c(2.70), ARROW) } else { empty() },
             if t < lift { note(t, "mà vẫn im re", 540.0, 1400.0, 96.0, 2.0, c(4.04)) } else { empty() },
             stamp(t, "coi chừng bỏng!", 540.0, 1450.0, 840.0, 112.0, -2.0, c(6.86)),
@@ -769,8 +769,8 @@ scene!(Cup, "s08_cup.wav", D8, CAP8, |t, ctx| {
             fade(ease(t, pour, 0.2), fframes::svgr!(<g>{grains}</g>)),
             piece(ctx, t, "coffee.png", 690.0, 560.0, 620.0, -4.0, pour - 0.1, 22),
             title(9.0, "LÀM SAO CHO AN TOÀN?", 8),
-            stamp(t, "bỏ vào trước khi hâm", 540.0, 1380.0, 960.0, 96.0, -2.0, c(9.42)),
-            note(t, "đừng hâm quá lâu", 540.0, 1510.0, 80.0, 0.0, c(10.60)),
+            stamp(t, "bỏ vào trước khi hâm", 540.0, 1375.0, 920.0, 82.0, -2.0, c(9.42)),
+            note(t, "đừng hâm quá lâu", 540.0, 1498.0, 72.0, 0.0, c(10.60)),
         ]
     }
 });
@@ -794,10 +794,10 @@ scene!(Spencer, "s09_spencer.wav", D9, CAP9, |t, ctx| {
             wave(t, 340.0, 720.0, 560.0, 720.0, c(7.14) + 0.2),
             wave(t, 340.0, 860.0, 560.0, 860.0, c(7.14) + 0.3),
             title(9.0, "THANH KẸO TRONG TÚI", 9),
-            stamp(t, "khoảng 1945", 300.0, 470.0, 480.0, 84.0, -4.0, c(4.82)),
+            stamp(t, "khoảng 1945", 320.0, 470.0, 520.0, 72.0, -4.0, c(4.82)),
             piece(ctx, t, "candy.png", 480.0, 1370.0, 420.0, 0.0, candy, 25),
             arrow(t, 640.0, 1250.0, 800.0, 850.0, c(8.70)),
-            note_c(t, "chảy ra!", 890.0, 1400.0, 88.0, 3.0, c(9.06), ARROW),
+            note_c(t, "chảy ra!", 870.0, 1400.0, 74.0, 3.0, c(9.06), ARROW),
         ]
     } else if t < egg {
         let pop = c(11.32);
@@ -814,7 +814,7 @@ scene!(Spencer, "s09_spencer.wav", D9, CAP9, |t, ctx| {
             if t < boom { piece(ctx, t, "egg.png", 330.0, 620.0, 300.0, 0.0, egg + 0.2, 28) } else { empty() },
             burst(ctx, t, "burst.png", 400.0, 600.0, 640.0, boom, 0.25, 29),
             title(9.0, "THỬ VỚI QUẢ TRỨNG", 9),
-            stamp(t, "nổ ngay vào mặt!", 540.0, 1470.0, 880.0, 108.0, -2.0, c(14.06)),
+            stamp(t, "nổ ngay vào mặt!", 540.0, 1455.0, 900.0, 92.0, -2.0, c(14.06)),
         ]
     };
     v.push(credit("Hình minh họa"));
@@ -831,15 +831,15 @@ scene!(End, "s10_end.wav", D10, CAP10, |t, ctx| {
             piece(ctx, t, "man.png", 820.0, 850.0, 310.0, 0.0, 0.3, 31),
             title(t, "CÁI LÒ ĐẦU TIÊN", 10),
             fade(ease(t, tall, 0.3), fframes::svgr!(<g stroke={ARROW} stroke-width="12" stroke-linecap="round"><line x1="120" y1="420" x2="120" y2="1240" /><line x1="85" y1="420" x2="155" y2="420" /><line x1="85" y1="1240" x2="155" y2="1240" /></g>)),
-            note_c(t, "gần 2 mét", 290.0, 1400.0, 92.0, -2.0, tall, ARROW),
-            note_c(t, "hơn 300 ký", 790.0, 1400.0, 92.0, 2.0, c(2.32), ARROW),
+            note_c(t, "gần 2 mét", 285.0, 1400.0, 74.0, -2.0, tall, ARROW),
+            note_c(t, "hơn 300 ký", 785.0, 1400.0, 74.0, 2.0, c(2.32), ARROW),
         ]
     } else {
         vec![
             piece(ctx, t, "engineer.png", 540.0, 780.0, 700.0, 0.0, him, 32),
             title(9.0, "CÒN ÔNG THÌ SAO?", 10),
             note(t, "không được chia tiền", 540.0, 1290.0, 92.0, -2.0, c(4.04)),
-            stamp(t, "thưởng 2 đô la", 540.0, 1460.0, 780.0, 116.0, -2.0, c(6.20)),
+            stamp(t, "thưởng 2 đô la", 540.0, 1460.0, 820.0, 98.0, -2.0, c(6.20)),
         ]
     };
     v.push(credit("Hình minh họa"));
