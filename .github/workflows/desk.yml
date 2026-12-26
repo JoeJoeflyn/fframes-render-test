@@ -1,0 +1,39 @@
+# Copied to the render repo by desk.py. Edit it here, not there. The case travels in a draft release, never in the repo or the log.
+name: desk
+run-name: ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs: { tag: { required: true, type: string } }
+permissions:
+  contents: write   # needed to read and write a draft release
+  actions: write    # look.py render starts the drawing workflow
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ inputs.tag }}
+jobs:
+  desk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - run: for i in 1 2 3 4; do timeout 100 sudo apt-get update -qq && timeout 200 sudo apt-get install -y -qq ffmpeg imagemagick fonts-dejavu-core && break; sleep 5; done; ffmpeg -version > /dev/null && montage -version > /dev/null
+      - run: |
+          git clone -q --filter=blob:none --no-checkout https://github.com/lemomo-ai/lemo-opuscar.git ~/.cache/lemo-opuscar && cd ~/.cache/lemo-opuscar
+          git sparse-checkout set core && git checkout -q 439b98af08b04400f8fd8a8dd19cd773c0c96532 && npm install --silent --no-audit --no-fund
+      - run: |
+          gh release download "$TAG" -p work.tar -O - | tar xf -
+          mkdir -p "public/assets/${TAG#desk-}/src" && gh release download "$TAG" -p '*.mp4' -D "public/assets/${TAG#desk-}/src"
+      - name: work
+        run: |
+          gh auth setup-git; export PLAYWRIGHT_CHROME="$(command -v google-chrome)" LEMO_ANGLE=swiftshader
+          python3 - <<'PY'
+          import json, os, shutil, subprocess, tarfile
+          from pathlib import Path
+          slug, what, *args = json.load(open('job.json')); pack = Path.home() / f'.cache/{slug}-pack'; o = Path('o'); o.mkdir(); pack.mkdir(parents=True, exist_ok=True)
+          r = subprocess.run(['python3', f'.agents/skills/video-true-crime/{what}.py', slug, *args], stdout=open(o / 'log.txt', 'w'), stderr=subprocess.STDOUT); (o / 'code.txt').write_text(str(r.returncode))
+          if (s := Path('content') / slug / 'shots.json').exists(): shutil.copy(s, o)
+          for f in [*pack.glob('*.jpg'), *pack.glob('sheet/sheet*.jpg'), *pack.glob('look/out/*.jpg'), *pack.glob('check/*.jpg'), *pack.glob('out.mp4')]:
+              t = o / 'pack' / f.relative_to(pack); t.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, t)
+          with tarfile.open('out.tar', 'w') as t: [t.add(x, x.name) for x in o.iterdir()]
+          PY
+      - run: gh release upload "$TAG" out.tar --clobber
