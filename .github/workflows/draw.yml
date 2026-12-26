@@ -2,31 +2,33 @@
 name: draw
 on:
   workflow_dispatch:
+    inputs: { os: { required: true, type: string }, parts: { required: true, type: string }, n: { required: true, type: string } }
 permissions:
   contents: write   # needed to read and write a draft release
 env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   part:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.os }}   # macos-latest has a graphics chip: 3D pages need it, a Linux machine takes 30 s per 3D frame
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
+      matrix: { k: "${{ fromJSON(inputs.parts) }}" }
     steps:
-      - run: for i in 1 2 3 4; do timeout 100 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg && break; sleep 5; done; ffmpeg -version > /dev/null
+      - run: if [ "$RUNNER_OS" = macOS ]; then brew install -q ffmpeg; exit; fi; for i in 1 2 3 4; do timeout 100 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg && break; sleep 5; done; ffmpeg -version > /dev/null
       - run: |
           git clone -q --filter=blob:none --no-checkout https://github.com/lemomo-ai/lemo-opuscar.git lib && cd lib
           git sparse-checkout set core && git checkout -q 439b98af08b04400f8fd8a8dd19cd773c0c96532 && npm install --silent --no-audit --no-fund
       - run: mkdir page && gh release download draw-pack -p page.tar -O - -R "$GITHUB_REPOSITORY" | tar xf - -C page
-      - run: if [ -f page/part.py ]; then cd page && python3 part.py ${{ matrix.k }} 16; fi   # unpack film frames for this slice
+      - run: if [ -f page/part.py ]; then cd page && python3 part.py ${{ matrix.k }} ${{ inputs.n }}; fi   # unpack film frames for this slice
       - name: draw this part only
         run: |
-          python3 - ${{ matrix.k }} 16 <<'PY'
+          python3 - ${{ matrix.k }} ${{ inputs.n }} <<'PY'
           import sys
           k, n = sys.argv[1:]; p = 'page/index.html'; s = open(p).read(); assert '<head>' in s
           js = f"<script>{{let r=false;Object.defineProperty(window,'READY',{{get:()=>r,set(v){{if(v){{const T=Math.round(window.DUR*30),a=Math.round(T*{k}/{n}),b=Math.round(T*({k}+1)/{n}),R=window.render;window.render=t=>R(t+a/30);window.DUR=(b-a)/30}}r=v}}}})}}</script>"
           open(p, 'w').write(s.replace('<head>', '<head>' + js, 1))
           PY
-          cd lib && time PLAYWRIGHT_CHROME="$(command -v google-chrome)" LEMO_ANGLE=swiftshader node core/render/video.mjs ../page --fps 30 --workers 2 --size "$(cat ../page/size.txt)" --q "$(cat ../page/q.txt)" --out "$GITHUB_WORKSPACE/draw${{ matrix.k }}.mp4" | tail -2
+          if [ "$RUNNER_OS" = macOS ]; then export PLAYWRIGHT_CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' LEMO_ANGLE=metal; else export PLAYWRIGHT_CHROME="$(command -v google-chrome)" LEMO_ANGLE=swiftshader; fi
+          set -o pipefail; cd lib && time node core/render/video.mjs ../page --fps 30 --workers 2 --size "$(cat ../page/size.txt)" --q "$(cat ../page/q.txt)" --out "$GITHUB_WORKSPACE/draw${{ matrix.k }}.mp4" | tail -3
       - run: gh release upload draw-pack draw${{ matrix.k }}.mp4 --clobber -R "$GITHUB_REPOSITORY"
