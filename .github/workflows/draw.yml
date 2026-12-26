@@ -28,5 +28,5 @@ jobs:
           js = f"<script>{{let r=false;Object.defineProperty(window,'READY',{{get:()=>r,set(v){{if(v){{const T=Math.round(window.DUR*30),a=Math.round(T*{k}/{n}),b=Math.round(T*({k}+1)/{n}),R=window.render;window.render=t=>R(t+a/30);window.DUR=(b-a)/30}}r=v}}}})}}</script>"
           open(p, 'w').write(s.replace('<head>', '<head>' + js, 1))
           PY
-          cd lib && time PLAYWRIGHT_CHROME="$(command -v google-chrome)" LEMO_ANGLE=swiftshader node core/render/video.mjs ../page --fps 30 --workers 2 --size "$(cat ../page/size.txt)" --out "$GITHUB_WORKSPACE/draw${{ matrix.k }}.mp4" | tail -2
+          cd lib && time PLAYWRIGHT_CHROME="$(command -v google-chrome)" LEMO_ANGLE=swiftshader node core/render/video.mjs ../page --fps 30 --workers 2 --size "$(cat ../page/size.txt)" --q "$(cat ../page/q.txt)" --out "$GITHUB_WORKSPACE/draw${{ matrix.k }}.mp4" | tail -2
       - run: gh release upload draw-pack draw${{ matrix.k }}.mp4 --clobber -R "$GITHUB_REPOSITORY"
