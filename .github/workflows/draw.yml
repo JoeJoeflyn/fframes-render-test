@@ -10,7 +10,7 @@ env:
 jobs:
   part:
     runs-on: ${{ inputs.os }}   # macos-latest has a graphics chip: 3D pages need it, a Linux machine takes 30 s per 3D frame
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix: { k: "${{ fromJSON(inputs.parts) }}" }
